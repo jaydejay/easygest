@@ -5,7 +5,6 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
-import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.UserModel;
 
 import java.util.Date;
@@ -19,14 +18,7 @@ public class AccessLocal {
     private static final String ACTIF = "actif";
     private static final String COMPTEUR = "compteur";
     private static final String UTILISATEUR = "utilisateur";
-    public static final String APPNUMBER = "appnumber";
-    public static final String APPPKEY = "apppkey";
-    public static final String OWNER = "owner";
-    public static final String TELEPHONE = "telephone";
-    public static final String ADRESSEELECTRO = "adresseelectro";
-    public static final String BASECODE = "basecode";
-    public static final String DATELICENCE = "datelicence";
-    public static final String DUREELICENCE = "dureelicence";
+
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase bd;
     private final PasswordHascher passwordHascher;
@@ -35,21 +27,16 @@ public class AccessLocal {
 
     public AccessLocal(Context contexte) {
 
-        this.accessBD = new MySqliteOpenHelper(contexte,null);
+        this.accessBD =  MySqliteOpenHelper.getInstance(contexte,null);
         passwordHascher = new PasswordHascher();
 
     }
 
-
-
-    public boolean ajouterUtilisateur(UserModel user, AppKessModel appKessModel){
-        bd.beginTransaction();
-        boolean success;
+    public boolean ajouterUtilisateur(UserModel user){
+        bd = accessBD.getWritableDatabase();
+        boolean success = false;
         try{
-            bd = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
-            ContentValues appkess_cv = new ContentValues();
-
             cv.put(USERNAME,user.getUsername());
             cv.put(PASSWORD,user.getPassword());
             cv.put(DATE_INSCRIPTION,user.getDateInscription().getTime());
@@ -57,30 +44,19 @@ public class AccessLocal {
             cv.put(ACTIF,user.isActif());
             cv.put(COMPTEUR,user.getCompteur());
 
-            appkess_cv.put(OWNER,appKessModel.getOwner());
-            appkess_cv.put(BASECODE,appKessModel.getBasecode());
-            appkess_cv.put(TELEPHONE,appKessModel.getTelephone());
-            appkess_cv.put(ADRESSEELECTRO,appKessModel.getAdresseelectro());
-
-            bd.insertOrThrow(UTILISATEUR,null,cv);
-            bd.updateWithOnConflict("APPPKES",appkess_cv, APPNUMBER+"= ?", new String[] { String.valueOf(appKessModel.getAppnumber())},1);
-            bd.setTransactionSuccessful();
-            success = true;
+            long rslt = bd.insert(UTILISATEUR,null,cv);
+           if (rslt != -1){
+               success = true;
+           }
         }catch (Exception e){
-            success = false;
-
-        }finally {
-            bd.endTransaction();
+            return false;
         }
-
         return success;
-
     }
 
     public void modifierUtilisateur(UserModel user){
-
+        bd = accessBD.getWritableDatabase();
         try{
-            bd = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put(USERNAME,user.getUsername());
             cv.put(PASSWORD,user.getPassword());
@@ -88,10 +64,8 @@ public class AccessLocal {
             cv.put(ACTIF,user.isActif());
             cv.put(COMPTEUR,user.getCompteur());
             bd.update(UTILISATEUR,cv,STATUS+"="+user.getStatus(),null);
-            bd.close();
         }catch (Exception e){
 //            do nothing
-
         }
 
     }
@@ -111,12 +85,11 @@ public class AccessLocal {
             String password = cursor.getString(2);
             long dateInscription = cursor.getLong(3);
             int status = cursor.getInt(4);
-            boolean actif = cursor.getInt(5)==1?true:false;
+            boolean actif = cursor.getInt(5) == 1;
             int compteur = cursor.getInt(6);
             utilisateur = new UserModel(id,username,password,new Date(dateInscription),status,actif,compteur);
         }
         cursor.close();
-        bd.close();
         return utilisateur;
     }
 
@@ -124,8 +97,8 @@ public class AccessLocal {
 
 
     public Integer nbrUtilisateurs(){
+        bd = accessBD.getReadableDatabase();
         try {
-            bd = accessBD.getReadableDatabase();
             String req = "select * from utilisateur";
             Cursor cursor = bd.rawQuery(req, null);
             int nbrUtilisateur = cursor.getCount();
@@ -141,7 +114,6 @@ public class AccessLocal {
         boolean authenticated = false;
         UserModel proprietaire = this.recupProprietaire();
         if (passwordHascher.verifyHashingPass(password,proprietaire.getPassword())){
-
             if(proprietaire.getUsername().equals(username)){
                 authenticated = true;
             }
@@ -151,12 +123,11 @@ public class AccessLocal {
     }
 
     public void desactiverProprietaire(){
+        bd = accessBD.getWritableDatabase();
         try {
-            bd = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put(ACTIF, false);
             bd.update(UTILISATEUR, cv, STATUS + "=" + 1, null);
-            bd.close();
         }catch (Exception e){
             //do nothing
         }
@@ -165,13 +136,12 @@ public class AccessLocal {
     }
 
     public void activerProprietaire(){
+        bd = accessBD.getWritableDatabase();
         try {
-            bd = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put(ACTIF, true);
             cv.put(COMPTEUR, 0);
             bd.update(UTILISATEUR, cv, STATUS + "=" + 1, null);
-            bd.close();
         }catch (Exception e){
             //do nothing
         }
@@ -180,9 +150,8 @@ public class AccessLocal {
 
     public boolean authapp(String proprietaire, String cleproduit) {
         boolean success = false;
+        bd = accessBD.getReadableDatabase();
       try{
-          bd = accessBD.getReadableDatabase();
-
         String req ="select * from APPPKES";
         Cursor cursor = bd.rawQuery(req,null);
         cursor.moveToFirst();
@@ -195,7 +164,6 @@ public class AccessLocal {
             }
         }
         cursor.close();
-        bd.close();
 
       }catch (Exception e){
           // do nohing
@@ -204,32 +172,5 @@ public class AccessLocal {
       return success;
     }
 
-
-    public String[] appCredential(){
-
-        bd = accessBD.getReadableDatabase();
-        String[] credentials =null;
-        try{
-            String req ="select * from APPPKES";
-            Cursor cursor = bd.rawQuery(req,null);
-            cursor.moveToFirst();
-            if (!cursor.isBeforeFirst()){
-                credentials = new String[]{
-                        cursor.getString(cursor.getColumnIndexOrThrow(APPNUMBER)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(APPPKEY)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(OWNER)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(BASECODE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TELEPHONE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(DATELICENCE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(DUREELICENCE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(ADRESSEELECTRO))};
-
-            }
-            cursor.close();
-        } catch (Exception e) {
-            // do nothing
-        }
-        return credentials;
-    }
 
 }

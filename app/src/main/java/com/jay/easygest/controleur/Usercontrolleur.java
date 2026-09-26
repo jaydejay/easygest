@@ -5,6 +5,7 @@ import android.content.Context;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.UserModel;
 import com.jay.easygest.outils.AccessLocal;
+import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.VariablesStatique;
@@ -14,6 +15,7 @@ import java.util.Date;
 public final class Usercontrolleur {
 
     private static  Usercontrolleur usercontrolleurInstance = null;
+    private static AccessLocalAppKes accessLocalAppKess;
     private UserModel user;
     private static AccessLocal accessLocal;
 
@@ -31,6 +33,7 @@ public final class Usercontrolleur {
         if(Usercontrolleur.usercontrolleurInstance == null){
             Usercontrolleur.usercontrolleurInstance = new Usercontrolleur();
             accessLocal = new AccessLocal(contexte);
+            accessLocalAppKess = new AccessLocalAppKes(contexte);
         }
         return usercontrolleurInstance;
     }
@@ -59,10 +62,10 @@ public final class Usercontrolleur {
         this.setProprietaireMdpInit(mdp);
     }
 
-    public boolean creerUser(String username, String password, AppKessModel appKess, String owner, String code_base, String telephone, String email){
+    public boolean creerUser(String username, String password){
         user = new UserModel(username,password,new Date(),1,true,0);
-        AppKessModel appKessModel = new AppKessModel(appKess.getAppnumber(),appKess.getApppkey(),owner,code_base,telephone,email);
-       return accessLocal.ajouterUtilisateur(user,appKessModel);
+//        AppKessModel appKessModel = new AppKessModel(appKess.getAppnumber(),licence,owner,code_base,telephone,email);
+       return accessLocal.ajouterUtilisateur(user);
     }
 
     public void modifierUser(UserModel user){accessLocal.modifierUtilisateur(user);}
@@ -87,21 +90,23 @@ public final class Usercontrolleur {
     }
 
     /**
-     * permet de d'authentifier l'application pour degele
+     * Permet d'authentifier l'application pour degele
      * @param proprietaire le proprietaire
      * @param cleproduit la cle du produit
      * @return vrai si authentification reussi sinon faux
      */
     public boolean authApp(String proprietaire, String cleproduit) {
-
-           if (accessLocal.authapp(proprietaire,cleproduit)){
+           AppKessModel appKessModel = this.getAppCredentials();
+           if (proprietaire.equals(appKessModel.getOwner()) && cleproduit.equals(appKessModel.getApppkey())){
                accessLocal.activerProprietaire();
+               return true;
+           }else {
+               return false;
            }
-        return accessLocal.authapp(proprietaire,cleproduit);
     }
 
-    public String[] getAppCredentials(){
-        return accessLocal.appCredential();
+    public AppKessModel getAppCredentials(){
+        return accessLocalAppKess.getAppkes();
     }
 
 

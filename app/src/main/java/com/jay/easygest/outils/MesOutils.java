@@ -1,10 +1,29 @@
 package com.jay.easygest.outils;
 
+import static androidx.core.content.ContextCompat.startActivity;
+import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.navigation.NavController;
+
+import com.jay.easygest.R;
+import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.vue.MainActivity;
 
 import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
@@ -32,12 +51,25 @@ public abstract  class MesOutils {
     }
 
     public static Date convertStringToDate(String ladate){
+        String separator1 = "-";
+        String separator2 = "/";
+        String separator3 = ".";
+        String la_date = "";
+        if (ladate.contains(separator2)){
+            la_date = ladate.replace(separator2,separator1);
+        }
+        if (ladate.contains(separator3)){
+            la_date = ladate.replace(separator3,separator1);
 
+        }
+        if (ladate.contains(separator1)){
+            la_date = ladate;
+        }
         String dateFormat = "dd-MM-yyyy";
         SimpleDateFormat dateFormater = new SimpleDateFormat(dateFormat, Locale.FRANCE);
         Date date ;
         try {
-          date = dateFormater.parse(ladate);
+            date = dateFormater.parse(la_date);
         } catch (ParseException e) {
             date = null ;
         }
@@ -50,15 +82,42 @@ public abstract  class MesOutils {
     }
 
     public static synchronized byte[] convertBitmapToByterry(Bitmap bitmap){
+        if (bitmap == null) {
+            return null;
+        }
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.JPEG,40,byteArrayOutputStream);
 
         return byteArrayOutputStream.toByteArray();
     }
 
-    public static synchronized  Bitmap convertByterryToBitmap(byte[] bytearr){
-
+    public static synchronized Bitmap convertByterryToBitmap(byte[] bytearr){
+        if (bytearr == null || bytearr.length == 0) {
+            return null;
+        }
         return BitmapFactory.decodeByteArray(bytearr,0,bytearr.length);
+    }
+
+    public static Bitmap getBitmapFromDrawable(Context context, int drawableId) {
+        if (context == null) {
+            return null;
+        }
+        Drawable drawable = ContextCompat.getDrawable(context, drawableId);
+        if (drawable == null) {
+            return null;
+        }
+        if (drawable instanceof BitmapDrawable) {
+            return ((BitmapDrawable) drawable).getBitmap();
+        }
+        Bitmap bitmap = Bitmap.createBitmap(
+                drawable.getIntrinsicWidth() > 0 ? drawable.getIntrinsicWidth() : 1,
+                drawable.getIntrinsicHeight() > 0 ? drawable.getIntrinsicHeight() : 1,
+                Bitmap.Config.ARGB_8888
+        );
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+        drawable.draw(canvas);
+        return bitmap;
     }
 
 
@@ -86,14 +145,15 @@ public abstract  class MesOutils {
     }
 
     public static String apppnumbergenerator(){
-        Random random = new Random();
-        int chif1 = random.nextInt(10);
-        int chif2 = random.nextInt(10);
-        int chif3 = random.nextInt(10);
-        int chif4 = random.nextInt(10);
-        return chif1+""+chif2+chif3+chif4;
-    }
+        String intergers = "123456789";
+        StringBuilder appnumber = new StringBuilder(4);
+        for (int i = 0; i < 4; i++) {
+            int index = (int)(intergers.length() * Math.random());
+            appnumber.append(intergers.charAt(index));
+        }
+        return appnumber.toString();
 
+    }
 
     public static String apppkeygenerator(String appnumber){
         int c1 =Integer.parseInt(String.valueOf(appnumber.charAt(0)));
@@ -117,7 +177,7 @@ public abstract  class MesOutils {
         stringBuilder1.append(VariablesStatique.STR.charAt(c1+17));
 
         // generation de la deuxieme zone
-        // la deuxieme lettre est determiner par l'index du premeier number appnuber plus  deuxieme number appnuber  le redte aleatoire
+        // la deuxieme lettre est determiner par l'index du premeier number appnuber plus deuxieme number appnuber  le redte aleatoire
 
         stringBuilder2.append(VariablesStatique.STR.charAt(c2+8));
         stringBuilder2.append(VariablesStatique.STR.charAt(c1+c2));
@@ -126,7 +186,7 @@ public abstract  class MesOutils {
         stringBuilder2.append("3");
 
         // generation de la troisieme zone
-        // la qutrieme lettre est determiner par l'index du 2  plus  3 number appnuber
+        // la quatrieme lettre est determiner par l'index du 2  plus  3 number appnuber
 
         stringBuilder3.append(VariablesStatique.STR.charAt(c3+26));
         stringBuilder3.append(VariablesStatique.STR.charAt(c3+5));
@@ -135,6 +195,42 @@ public abstract  class MesOutils {
         stringBuilder3.append(VariablesStatique.STR.charAt(c3+23));
 
         return stringBuilder1+"-"+stringBuilder2+"-"+stringBuilder3;
+    }
+
+    public static boolean retrieveAppNumber(String appKey, String appnumber){
+
+        boolean is_app_number_same = false;
+
+        try{
+
+            int app_number1 = Integer.parseInt(String.valueOf(appnumber.charAt(0)));
+            int app_number2 = Integer.parseInt(String.valueOf(appnumber.charAt(1)));
+            int app_number3 = Integer.parseInt(String.valueOf(appnumber.charAt(2)));
+            int app_number4 = Integer.parseInt(String.valueOf(appnumber.charAt(3)));
+
+            String[] zone_array = appKey.split("-");
+            String zone1 = zone_array[0];
+            int c1 = VariablesStatique.STR.indexOf(zone1.charAt(0)) ;
+
+            String zone2 = zone_array[1];
+            int c2 = VariablesStatique.STR.indexOf(zone2.charAt(1))-c1 ;
+
+            String zone3 = zone_array[2];
+            int c3 = VariablesStatique.STR.indexOf(zone3.charAt(3));
+
+            if (c1 == app_number1 ){
+                if (c2 == app_number2 ){
+                    if (c3  == app_number3 + app_number4){
+                        is_app_number_same = true;
+                    }
+                }
+            }
+
+        }catch (Exception e){
+            // do nothing
+        }
+
+        return is_app_number_same;
     }
 
     public static String mdpgenerator(){
@@ -149,59 +245,27 @@ public abstract  class MesOutils {
     }
 
     public  static long getSppressionDate(long value){
-        SimpleDateFormat anneef = new SimpleDateFormat("yyyy",Locale.FRANCE);
-        SimpleDateFormat moisf = new SimpleDateFormat("MM",Locale.FRANCE);
-        SimpleDateFormat jourf = new SimpleDateFormat("dd",Locale.FRANCE);
-        SimpleDateFormat datef = new SimpleDateFormat("dd-MM-yyyy",Locale.FRANCE);
-        Date date = new Date(value);
-        String annee = anneef.format(date);
-        String mois = moisf.format(date);
-        String jour = jourf.format(date);
-
         Calendar calendar = Calendar.getInstance();
-        calendar.set(Integer.parseInt(annee),Integer.parseInt(mois),Integer.parseInt(jour));
+        calendar.setTimeInMillis(value);
         calendar.add(Calendar.MONTH,6);
-        return convertStringToDate(datef.format(calendar.getTime())).getTime();
+        return calendar.getTimeInMillis();
+    }
+    public  static long getSppressionDate2(long value){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            java.time.Instant instant = java.time.Instant.ofEpochMilli(value);
+            java.time.LocalDate ladate = instant.atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+//            java.time.LocalDate date = ladate.plusMonths(12);
+            java.time.LocalDate date = ladate.plusDays(1);
+            return date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        }else {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTimeInMillis(value);
+            calendar.add(Calendar.HOUR,24);
+            return calendar.getTimeInMillis();
+        }
     }
 
-    public static boolean retrieveAppNumber(String appKey, String appnumber){
 
-        boolean is_app_number_same = false;
-
-        try{
-
-        int app_number1 = Integer.parseInt(String.valueOf(appnumber.charAt(0)));
-        int app_number2 = Integer.parseInt(String.valueOf(appnumber.charAt(1)));
-        int app_number3 = Integer.parseInt(String.valueOf(appnumber.charAt(2)));
-        int app_number4 = Integer.parseInt(String.valueOf(appnumber.charAt(3)));
-
-        String[] zone_array = appKey.split("-");
-        String zone1 = zone_array[0];
-        int c1 = VariablesStatique.STR.indexOf(zone1.charAt(0)) ;
-
-        String zone2 = zone_array[1];
-        int c2 = VariablesStatique.STR.indexOf(zone2.charAt(1))-c1 ;
-
-        String zone3 = zone_array[2];
-        int c3 = VariablesStatique.STR.indexOf(zone3.charAt(3));
-
-        if (c1 == app_number1  ){
-
-            if (c2 == app_number2 ){
-
-                if (c3  == app_number3 + app_number4){
-                    is_app_number_same = true;
-                }
-            }
-        }
-
-        }catch (Exception e){
-            // do nothing
-        }
-
-
-        return is_app_number_same;
-    }
 
     public static long getDureeLicence(String key ){
         Level level = getLicenceLevel(key);
@@ -295,9 +359,7 @@ public abstract  class MesOutils {
     public static boolean isLicenceExpired(String[] appcredentials){
         Timestamp maintenant  = new Timestamp(new Date().getTime());
         Timestamp duree_licence  = new Timestamp(Long.parseLong(appcredentials[6]));
-
         return maintenant.after(duree_licence);
-
     }
 
 
@@ -332,7 +394,7 @@ public abstract  class MesOutils {
                 int z24 = VariablesStatique.STR.indexOf(zone2.charAt(3)) ;
                 int z25 = 3 ;
 
-                if (z21 == c2+8 && z22 == c1+c2 && z23 == c2+15 && z24 == c2+22 && z25 == 3){
+                if (z21 == c2+8 && z22 == c1+c2 && z23 == c2+15 && z24 == c2+22 && z25 == 3 ){
 
                     int z31 = VariablesStatique.STR.indexOf(zone3.charAt(0)) ;
                     int z32 = VariablesStatique.STR.indexOf(zone3.charAt(1)) ;
@@ -547,7 +609,6 @@ public abstract  class MesOutils {
         return is_appkey_high;
     }
 
-
     public static boolean verifyApppkeyPermanent(String appkey, String appnumber){
         boolean is_appkey_permanent = false;
         try{
@@ -556,7 +617,6 @@ public abstract  class MesOutils {
             String zone1 = zone_array[0];
             String zone2 = zone_array[1];
             String zone3 = zone_array[2];
-
             if (zone1.length() == 5 && zone2.length() == 5 && zone3.length() == 5  ){
                 int c1 =Integer.parseInt(String.valueOf(appnumber.charAt(0)));
                 int c2 =Integer.parseInt(String.valueOf(appnumber.charAt(1)));
@@ -595,61 +655,89 @@ public abstract  class MesOutils {
             }
         } catch (NumberFormatException e) {
             // do nothing
+            return false;
         }
-
         return is_appkey_permanent;
     }
 
+//    public static boolean isKeyvalide(String appkey, String appnumber){
+//
+//      Level level =  MesOutils.getLicenceLevel(appkey);
+//      boolean success ;
+//        try{
+//            switch(level) {
+//                case LOW:
+//                    success =  verifyApppkeyLow(appkey,appnumber);
+//                    break;
+//                case MEDIUM:
+//                    // code block 6 mois
+//                    success = verifyApppkeyMedium(appkey,appnumber);
+//                    break;
+//                case HIGH:
+//                    // code block 12 mois
+//                    success = verifyApppkeyHigh(appkey,appnumber);
+//                    break;
+//                case PERMANENT:
+//                    // code block 49 ans
+//                    success = verifyApppkeyPermanent(appkey,appnumber);
+//                    break;
+//                case FREE:
+//                    // code block 10 jours
+//                    success = verifyApppkeyFree(appkey,appnumber);
+//                    break;
+//                default:
+//                    // code block
+//                    success = false ;
+//            }
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//
+//
+//        return success;
+//    }
+
+
+
     public static boolean isKeyvalide(String appkey, String appnumber){
 
-      Level level =  MesOutils.getLicenceLevel(appkey);
-      boolean success ;
+        Level level =  MesOutils.getLicenceLevel(appkey);
+        boolean success = false;
         try{
-            switch(level) {
-                case LOW:
-                    success =  verifyApppkeyLow(appkey,appnumber);
-                    break;
-                case MEDIUM:
-                    // code block 6 mois
-                    success = verifyApppkeyMedium(appkey,appnumber);
-                    break;
-                case HIGH:
-                    // code block 12 mois
-                    success = verifyApppkeyHigh(appkey,appnumber);
-                    break;
-                case PERMANENT:
-                    // code block 49 ans
-                    success = verifyApppkeyPermanent(appkey,appnumber);
-                    break;
-                case FREE:
-                    // code block 10 jours
-                    success = verifyApppkeyFree(appkey,appnumber);
-                    break;
-                default:
-                    // code block
-                    success = false ;
+            if (level == Level.PERMANENT){
+                success = verifyApppkeyPermanent(appkey,appnumber);
             }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
 
+        } catch (Exception e) {
+           return false;
+        }
 
         return success;
     }
 
+    public static void checkProductKey(NavController navController, AppKessModel appKessModel ) {
+        if (appKessModel != null) {
+            String appKey = appKessModel.getApppkey();
+            String appNumber = String.valueOf(appKessModel.getAppnumber());
+            if (!MesOutils.isKeyvalide(appKey, appNumber)) {
+                navController.navigate(R.id.nav_upgrade_app);
+            }
+        }
+    }
+
+
+
     public static boolean isDataPresent(ArrayList<ClientModel> clients, ArrayList<ArticlesModel> articles){
         boolean is_data_present = false;
-
         try{
-            if (clients != null || articles != null){
+            if (clients != null && !clients.isEmpty() || articles != null && !articles.isEmpty()){
 
-                if (!clients.isEmpty() || !articles.isEmpty()){
-                    is_data_present = true;
-                }
+                is_data_present = true;
+
             }
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+           return false ;
         }
 
         return is_data_present;
@@ -659,6 +747,54 @@ public abstract  class MesOutils {
         return Pattern.compile("\\d").matcher(chaine).find();
     }
 
+    public static void grantSmsPermission(Context context) {
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED){
+            ActivityCompat.requestPermissions((Activity) context,
+                    new String[]{Manifest.permission.SEND_SMS},
+                    MY_PERMISSIONS_REQUEST_SEND_SMS);
+        }
+    }
+
+    public static void grantStorageAndAccountPermission(Context context,int requestcode) {
+        if (ActivityCompat.checkSelfPermission(context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                PackageManager.PERMISSION_GRANTED ||
+                ActivityCompat.checkSelfPermission(context,
+                        Manifest.permission.GET_ACCOUNTS) !=
+                        PackageManager.PERMISSION_GRANTED
+
+        ) {
+            ActivityCompat.requestPermissions((Activity)context,
+                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.GET_ACCOUNTS},
+                    requestcode);
+
+        }
+    }
+
+
+    public static boolean isValidEmail(String email) {
+        // Regex RFC 5322
+        String regex =
+                "^(?:[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+" +
+                        "(?:\\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*" +
+                        "|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]" +
+                        "|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")" +
+                "@" +
+                "(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\\.)+" +
+                "[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?" +
+                "|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}" +
+        "(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|" +
+                "[a-zA-Z0-9-]*[a-zA-Z0-9]:" +
+                "(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]" +
+                "|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])$";
+
+        return Pattern.matches(regex, email);
+    }
+
+    public static void refreshPage(Context context, Activity activityTo) {
+        Intent intent = new Intent(context, activityTo.getClass());
+        context.startActivity(intent);
+    }
 
 
 }

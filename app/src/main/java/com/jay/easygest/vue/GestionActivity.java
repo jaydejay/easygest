@@ -1,28 +1,27 @@
 package com.jay.easygest.vue;
 
 
-import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.EditText;
+import com.google.android.material.textfield.TextInputEditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
-import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
@@ -32,9 +31,11 @@ import com.jay.easygest.controleur.Accountcontroller;
 import com.jay.easygest.controleur.Articlescontrolleur;
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
+import com.jay.easygest.controleur.SmsSendercontrolleur;
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.ActivityGestionBinding;
+import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
@@ -42,12 +43,15 @@ import com.jay.easygest.model.CreditModel;
 import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.UserModel;
 import com.jay.easygest.model.VersementsModel;
-import com.jay.easygest.outils.AccessLocalAppKes;
+import com.jay.easygest.outils.AccessLocalAccount;
+import com.jay.easygest.outils.AccessLocalCredit;
+import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
+import com.jay.easygest.outils.SmsreSender;
 import com.jay.easygest.outils.VariablesStatique;
+import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
@@ -55,7 +59,7 @@ import com.jay.easygest.vue.ui.versement.VersementViewModel;
 import java.util.ArrayList;
 import java.util.Date;
 
-public class GestionActivity extends AppCompatActivity {
+public class GestionActivity extends AppCompatActivity implements CheckProductKey {
     private ActivityGestionBinding binding;
     private AppBarConfiguration mAppBarConfiguration;
     private Creditcontrolleur creditcontrolleur;
@@ -63,44 +67,40 @@ public class GestionActivity extends AppCompatActivity {
     private Accountcontroller accountcontrolleur;
     private Clientcontrolleur clientcontrolleur;
     private CreditViewModel creditViewModel;
+    private AccountViewModel accountViewModel;
     private ClientViewModel clientViewModel;
     private VersementViewModel versementViewModel;
-    private AppKessModel appKessModel;
-    private SmsSender smsSender;
-    EditText settingpassw;
+    TextInputEditText settingpassw;
     private SharedPreferences sharedPreferences;
     private PasswordHascher passwordHascher;
     private Usercontrolleur usercontrolleur ;
+    private int totalcredits;
+    private int totalversements;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityGestionBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+
         sessionManagement = new SessionManagement(this);
-        smsSender = new SmsSender(this, this);
 
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
         Versementcontrolleur versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
+        Articlescontrolleur.getArticlescontrolleurInstance(this);
 
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
-
-
-        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
-        appKessModel = accessLocalAppKes.getAppkes();
-
+        accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
         passwordHascher = new PasswordHascher();
         sharedPreferences = this.getSharedPreferences(VariablesStatique.SETTING_SHARED_PREF_NAME, Context.MODE_PRIVATE);
 
-
-
         try {
             ArrayList<ClientModel> listeClients = clientcontrolleur.listeClients();
-            ArrayList<CreditModel> credits =creditcontrolleur.listecredits();
+            ArrayList<CreditModel> credits = creditcontrolleur.listecredits();
             clientViewModel.getListeClients().setValue(listeClients);
             creditViewModel.getCredits().setValue(credits);
             versementViewModel.getMversements().setValue(versementcontrolleur.listeversements());
@@ -108,22 +108,30 @@ public class GestionActivity extends AppCompatActivity {
         }catch (Exception e){
             //
         }
-
+        setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarGestion.toolbar);
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
 
         mAppBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.nav_clients, R.id.nav_articles, R.id.nav_listecredit, R.id.nav_credit, R.id.nav_account,R.id.nav_changepsssword,R.id.nav_changeusername,R.id.nav_import_export, R.id.nav_a_propos )
+                R.id.nav_clients, R.id.nav_articles, R.id.nav_listecredit, R.id.nav_credit, R.id.nav_account,R.id.nav_listeaccount, R.id.nav_changepsssword,R.id.nav_changeusername,R.id.nav_import_export,R.id.nav_upgrade_app, R.id.nav_a_propos )
                 .setOpenableLayout(drawer)
                 .build();
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_gestion);
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
+        assert navHostFragment != null;
+        NavController navController = navHostFragment.getNavController();
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
+        checkProductKey(navController);
         afficherecap();
 
+    }
 
+    @Override
+    public void checkProductKey(@Nullable NavController navController) {
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
     }
 
 
@@ -139,41 +147,12 @@ public class GestionActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
 
         if (item.getItemId() == R.id.action_settings) {
-
-
             UserModel user = usercontrolleur.recupProprietaire();
-
             String setting_pass = sharedPreferences.getString(VariablesStatique.SETTING_SHARED_PREF_VARIABLE,user.getPassword());
             View view = LayoutInflater.from(GestionActivity.this).inflate(R.layout.layout_settings,null);
-            settingpassw = view.findViewById(R.id.settings_passw);
+            settingpassw = view.findViewById(R.id.update_credit_date);
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(this) ;
-            builder.setTitle("mot de passe");
-            builder.setView(view);
-
-            builder.setPositiveButton("oui", (dialog, which) -> {
-
-                if (passwordHascher.verifyHashingPass(settingpassw.getText().toString().trim(),setting_pass)){
-                    Intent intent = new Intent(this, SettingsActivity.class);
-                    intent.putExtra("mdp",settingpassw.getText().toString().trim());
-                    UserModel user2 = new UserModel(user.getId(),user.getUsername(),user.getPassword(),user.getDateInscription(),user.getStatus(),true,0);
-                    usercontrolleur.modifierUser(user2);
-                    usercontrolleur.setUser(user2);
-                    startActivity(intent);
-                }else {
-                    UserModel userModel = usercontrolleur.recupProprietaire();
-                    int compteur = incrementCompteur(userModel);
-                    if (compteur >= 3){
-                        sessionManagement.removeSession();
-                        finish();
-                    }
-                }
-
-            });
-
-            builder.setNegativeButton("annuller",(dialog, which) ->{
-
-            });
+            AlertDialog.Builder builder = getSettingMenuBuilder(view, setting_pass, user);
             builder.create().show();
 
             return true;
@@ -189,6 +168,36 @@ public class GestionActivity extends AppCompatActivity {
             return true;
 
         } else { return super.onOptionsItemSelected(item);}
+    }
+    @NonNull
+    private AlertDialog. Builder getSettingMenuBuilder(View view, String setting_pass, UserModel user) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this) ;
+        builder.setTitle("mot de passe");
+        builder.setView(view);
+
+        builder.setPositiveButton("oui", (dialog, which) -> {
+
+            if (passwordHascher.verifyHashingPass(settingpassw.getText().toString().trim(), setting_pass)){
+                Intent intent = new Intent(this, SettingsActivity.class);
+                intent.putExtra("mdp",settingpassw.getText().toString().trim());
+                UserModel user2 = new UserModel(user.getId(), user.getUsername(), user.getPassword(), user.getDateInscription(), user.getStatus(),true,0);
+                usercontrolleur.modifierUser(user2);
+                usercontrolleur.setUser(user2);
+                startActivity(intent);
+            }else {
+                UserModel userModel = usercontrolleur.recupProprietaire();
+                int compteur = incrementCompteur(userModel);
+                if (compteur >= 3){
+                    sessionManagement.removeSession();
+                    finish();
+                }
+            }
+
+        });
+        builder.setNegativeButton("annuller",(dialog, which) ->{
+
+        });
+        return builder;
     }
 
     /**
@@ -210,51 +219,65 @@ public class GestionActivity extends AppCompatActivity {
         return compteur;
 
     }
-
     @Override
     public boolean onSupportNavigateUp() {
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_gestion);
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
+        assert navHostFragment != null;
+        NavController navController = navHostFragment.getNavController();
         return NavigationUI.navigateUp(navController, mAppBarConfiguration)
                 || super.onSupportNavigateUp();
+    }
+
+    private void replaceFragment(Fragment fragment) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.drawer_layout, fragment)
+                .commit();
     }
 
 
 
     public void afficherecap(){
-
         creditViewModel.getTotalcredits().observe(this, integer -> {
-            TextView totalcredit = findViewById(R.id.totalcredit);
-            totalcredit.setText(String.valueOf(integer));
-
+            TextView total_credit = findViewById(R.id.totalcredit);
+            this.totalcredits = integer;
+            total_credit.setText(String.valueOf(integer));
         });
 
         creditViewModel.getTotalversements().observe(this, integer -> {
-            TextView totalversement = findViewById(R.id.totalversement);
-            totalversement.setText(String.valueOf(integer));
+            TextView total_versement = findViewById(R.id.totalversement);
+            total_versement.setText(String.valueOf(integer));
         });
 
         creditViewModel.getTotalrestes().observe(this, integer -> {
             TextView totalreste = findViewById(R.id.totalreste);
             totalreste.setText(String.valueOf(integer));
-
         });
 
-    }
+
+//        accountViewModel.getTotalaccounts().observe(this, integer -> {
+//            TextView total_credit = findViewById(R.id.totalcredit);
+//            total_credit.setText(String.valueOf(integer));
+//        });
+//
+//        accountViewModel.getTotalversements().observe(this, integer -> {
+//            TextView total_versement = findViewById(R.id.totalversement);
+//            this.totalversements = integer;
+//            total_versement.setText(String.valueOf(integer));
+//        });
+//
+//        accountViewModel.getTotalrestes().observe(this, integer -> {
+//            TextView totalreste = findViewById(R.id.totalreste);
+//            totalreste.setText(String.valueOf(integer));
+//        });
 
 
-
-    public void redirectToModifiercreditActivity(CreditModel credit){
-        creditcontrolleur.setCredit(credit);
-        clientViewModel.getClient().setValue(credit.getClient());
-        Intent intent = new Intent(this, ModifiercreditActivity.class);
-        startActivity(intent);
     }
 
 
     public void redirectToNouveauCreditActivity(ClientModel client) {
         clientcontrolleur.setClient(client);
         Intent intent = new Intent(this, AjouterCreditActivity.class);
-
         startActivity(intent);
     }
 
@@ -263,7 +286,6 @@ public class GestionActivity extends AppCompatActivity {
         Intent intent = new Intent(this, AfficherclientActivity.class);
         startActivity(intent);
     }
-
 
     /**
      * affiche les détails d'un credit
@@ -297,78 +319,12 @@ public class GestionActivity extends AppCompatActivity {
                 Intent intent = new Intent(GestionActivity.this, GestionActivity.class);
                 startActivity(intent);
             });
-
             builder.setNegativeButton("non", (dialog, which) -> {
-
             });
-
             builder.create().show();
         }
-
     }
 
-
-    /**
-     * permet d'annuller un credit
-     * @param credit le credit à annuller
-     */
-    public void annullerCredit(CreditModel credit){
-
-        if (credit.getReste() > 0) {
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle("anuller un credit");
-            builder.setMessage("êtes vous sûre de vouloir annuller le credit"+"\n"
-                    +"tous les versements associés seront également supprimés"+"\n"
-                    +"l'annullation d'un credit est soumise a une pénalité allant de 1000 F à 10%"
-                    +"de la somme du credit");
-
-            builder.setPositiveButton("oui", (dialog, which) -> {
-                if (ActivityCompat.checkSelfPermission(this,
-                        android.Manifest.permission.SEND_SMS) !=
-                        PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(this,
-                            new String[]{android.Manifest.permission.SEND_SMS},
-                            MY_PERMISSIONS_REQUEST_SEND_SMS);
-                } else {
-                    ClientModel client = credit.getClient();
-                    boolean success = creditcontrolleur.annullerCredit(credit);
-
-                    if (success){
-                        ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
-                        clientViewModel.getClient().setValue(clientModel);
-                        creditcontrolleur.setRecapTresteClient(clientModel);
-                        creditcontrolleur.setRecapTcreditClient(clientModel);
-
-                        int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue();
-                        int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
-
-                        String destinationAdress = "+225"+clientModel.getTelephone();
-//                   String destinationAdress = "5556";
-                        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                +"vous avez annuller le credit "+credit.getNumerocredit()+"\n"
-                                +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                +"total credit : "+total_credit_client+"\n"
-                                +"reste a payer : "+total_reste_client;
-
-                        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid());
-                        smsSender.sentReiceiver(smsnoSentModel);
-
-                    }
-                }
-
-            });
-
-            builder.setNegativeButton("non", (dialog, which) -> {
-
-            });
-
-            builder.create().show();
-
-        }
-    }
 
     /**
      * afficher les details d'un versement
@@ -386,21 +342,20 @@ public class GestionActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    public void redirectToModifierArticleActivity(ArticlesModel articlesModel) {
-        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-        articlescontrolleur.setMarticle(articlesModel);
-        Intent intent = new Intent(this, ModifierArticleActivity.class);
-//        intent.putExtra("articleid",articlesModel.getId());
-        startActivity(intent);
-    }
+//    public void redirectToModifierArticleActivity(ArticlesModel articlesModel) {
+//        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+//        articlescontrolleur.setMarticle(articlesModel);
+//        Intent intent = new Intent(this, ModifierArticleActivity.class);
+//        startActivity(intent);
+//    }
 
-    public void redirectToModifierArticleImgesActivity(ArticlesModel articlesModel) {
-        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-        articlescontrolleur.setMarticle(articlesModel);
-        Intent intent = new Intent(this, ModifierArticleActivity.class);
-//        intent.putExtra("articleid",articlesModel.getId());
-        startActivity(intent);
-    }
+//    public void redirectToModifierArticleImgesActivity(ArticlesModel articlesModel) {
+//        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+//        articlescontrolleur.setMarticle(articlesModel);
+//        Intent intent = new Intent(this, ModifierArticleActivity.class);
+////        intent.putExtra("articleid",articlesModel.getId());
+//        startActivity(intent);
+//    }
 
     public void redirectToArticleDetailsActivity(ArticlesModel articlesModel) {
         Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
@@ -423,12 +378,19 @@ public class GestionActivity extends AppCompatActivity {
     @Override
     protected void onRestart() {
         super.onRestart();
-        sessionManagement.removeSession();
+//        sessionManagement.removeSession();
         creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
-
         if (getIntent().getExtras() != null && getIntent().getExtras().getString("smssentmessge") != null){
             Toast.makeText(this, getIntent().getExtras().getString("smssentmessge"), Toast.LENGTH_LONG).show();
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        supprimerCreditsSoldes();
+        supprimerAccounttsSoldes();
+        smsresender();
     }
 
     @Override
@@ -437,16 +399,56 @@ public class GestionActivity extends AppCompatActivity {
         binding = null;
     }
 
-
-    public void deleteArticle(ArticlesModel articlesModel) {
-        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(null);
-        int rslt = articlescontrolleur.deleteArticle(articlesModel);
-        if (rslt > 0){
-            Intent intent = new Intent(this, GestionActivity.class);
-            startActivity(intent);
-
-        }
+    public void redirectToAfficherAccountActivity(AccountModel accountModel) {
+        accountcontrolleur.setAccount(accountModel);
+        Intent intent = new Intent(this, AfficherAccountActivity.class);
+        startActivity(intent);
     }
 
+    public void refreshPage() {
+        Intent intent = new Intent(this, GestionActivity.class);
+        startActivity(intent);
+    }
+
+    public void supprimerAccounttsSoldes() {
+        AccessLocalAccount accessLocalAccount = new AccessLocalAccount(this);
+        ArrayList<AccountModel> accounts = accessLocalAccount.listeAccountsSoldes();
+        long now = new Date().getTime();
+        new Thread(() -> {
+            if (!accounts.isEmpty()){
+                for (AccountModel account : accounts) {
+                    if (MesOutils.getSppressionDate2(account.getSoldedat()) <= now){
+                        accountcontrolleur.supprimerAccountsSoldes(account);
+                    }
+                }
+            }
+        });
+    }
+    public void supprimerCreditsSoldes() {
+        AccessLocalCredit accessLocalCredit = new AccessLocalCredit(this);
+        ArrayList<CreditModel> credits = accessLocalCredit.listeCreditsSoldes();
+        long now = new Date().getTime();
+        new Thread(() -> {
+            if (!credits.isEmpty()){
+                for (CreditModel credit : credits) {
+                    if (MesOutils.getSppressionDate2(credit.getSoldedat()) <= now){
+                        creditcontrolleur.supprimeCreditSoldes(credit);
+                    }
+                }
+            }
+        });
+    }
+
+    private void smsresender() {
+        new Thread(() -> {
+            SmsSendercontrolleur smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(GestionActivity.this);
+            SmsreSender smsreSender = new SmsreSender(GestionActivity.this, GestionActivity.this);
+            ArrayList<SmsnoSentModel> sms_no_Sents = smsSendercontrolleur.getSmsnoSentList();
+            if (!sms_no_Sents.isEmpty()){
+                smsreSender.sendingUnSentMsg(sms_no_Sents);
+            }
+
+        }).start();
+    }
 
 }

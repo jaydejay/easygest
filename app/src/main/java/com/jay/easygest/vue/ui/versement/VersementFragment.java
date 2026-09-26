@@ -9,27 +9,33 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
+import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.FragmentVersementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
+import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.SmsSender;
+import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 
 import java.util.Objects;
 
-public class VersementFragment extends Fragment {
+public class VersementFragment extends Fragment implements CheckProductKey {
 
     private static final int MY_PERMISSIONS_REQUEST_SEND_SMS = 2;
     private SessionManagement sessionManagement;
@@ -56,11 +62,19 @@ public class VersementFragment extends Fragment {
         client = clientViewModel.getClient().getValue();
         creditcontrolleur.setRecapTcreditClient(client);
 
+        NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
         ajouterversement();
         desactiverEditextCodeclient();
         return binding.getRoot();
     }
 
+    @Override
+    public void checkProductKey(@Nullable NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
+    }
     public void ajouterversement(){
         binding.btnversement.setOnClickListener(v -> {
             binding.btnversement.setEnabled(false);
@@ -108,7 +122,7 @@ public class VersementFragment extends Fragment {
 
                                             int total_reste_credit = creditViewModel.getTotalrestesclient().getValue();
 
-                                        String destinationAdress = "+225"+client.getTelephone();
+                                            String destinationAdress = "+225"+client.getTelephone();
 //                                            String destinationAdress = "5556";
                                             String nomDestinataire = client.getNom();
                                             String prenomsDestinataire = client.getPrenoms();
@@ -121,7 +135,8 @@ public class VersementFragment extends Fragment {
 
                                             SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                             smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                            smsSender.sentReiceiver(smsnoSentModel);
+                                            Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
+                                            smsSender.sentReceiver(smsnoSentModel);
 
                                         } else {
                                             Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();

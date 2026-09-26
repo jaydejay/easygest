@@ -2,12 +2,13 @@ package com.jay.easygest.vue.ui.importexport;
 
 import static android.app.Activity.RESULT_OK;
 
+import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
+
 import android.Manifest;
 import android.app.PendingIntent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,9 +19,12 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 //import androidx.annotation.NonNull;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -32,6 +36,8 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.DriveScopes;
+import com.google.api.services.drive.model.File;
+import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentImportExportBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
@@ -39,6 +45,7 @@ import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.AccessLocalArticles;
 import com.jay.easygest.outils.AccessLocalClient;
+import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.DriveServiceHelper;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PreferedServiceHelper;
@@ -54,7 +61,7 @@ import java.util.List;
  * A simple {@link Fragment} subclass.
  * create an instance of this fragment.
  */
-public class ImportExportFragment extends Fragment {
+public class ImportExportFragment extends Fragment implements CheckProductKey {
 
     public static final String IMPORT_CONSIGNE = "suite a un probleme une " +"\n"
             +"restoration permet d'avoir" +"\n"
@@ -68,7 +75,7 @@ public class ImportExportFragment extends Fragment {
             +"La restoration ne conserne que" + "\n"
             +"la dernière version sauvegardée." +"\n"
             +"cliquer sur sauvegarder pour amorcer une sauvegarde";
-    private static final int MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE = 2;
+    private static final int MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE = 10;
 
     private String drive_db_key = "" ;
     private NetHttpTransport transport ;
@@ -98,11 +105,12 @@ public class ImportExportFragment extends Fragment {
         binding.exportConsigne.setText(EXPORT_CONSIGNE);
         binding.importConsigne.setText(IMPORT_CONSIGNE);
 
+        NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
         init();
         mainUploadMethod();
         mainRestoreMethod();
         mainRestoreReinstallMethod();
-
         activityLauncherlistenersave();
         activityLauncherlistenerrestore();
         activityLauncherlistenerreintall();
@@ -112,18 +120,20 @@ public class ImportExportFragment extends Fragment {
     private void init(){
         AccessLocalClient accessLocalClient = new AccessLocalClient(getContext());
         AccessLocalArticles accessLocalArticles = new AccessLocalArticles(getContext());
-//        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
-        AppKessModel appKessModel = new AccessLocalAppKes(getContext()).getAppkes();
         ArrayList<ClientModel> clients = accessLocalClient.listeClients();
         ArrayList<ArticlesModel> articles = accessLocalArticles.listeArticles();
+
         if (!MesOutils.isDataPresent(clients,articles)){
             binding.btnexport.setVisibility(View.GONE);
-
-        }
-
-        if (MesOutils.getLicenceLevel(appKessModel.getApppkey()) != MesOutils.Level.FREE && !MesOutils.isDataPresent(clients,articles)){
             binding.btnimport.setVisibility(View.VISIBLE);
         }
+    }
+
+    @Override
+    public void checkProductKey(@Nullable NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
     }
 
 
@@ -143,30 +153,25 @@ public class ImportExportFragment extends Fragment {
                     ActivityCompat.checkSelfPermission(requireContext(),
                             Manifest.permission.GET_ACCOUNTS) !=
                             PackageManager.PERMISSION_GRANTED
-
             ) {
                 ActivityCompat.requestPermissions(requireActivity(),
                         new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.GET_ACCOUNTS},
                         MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE);
                 binding.btnexport.setEnabled(true);
-
             }else {
                 requestGoogleDriveSaveAuthorization();
-
             }
         }else {
 
             if (
-                    ActivityCompat.checkSelfPermission(requireContext(),
-                            Manifest.permission.GET_ACCOUNTS) !=
-                            PackageManager.PERMISSION_GRANTED
-
+                ActivityCompat.checkSelfPermission(requireContext(),
+                        Manifest.permission.GET_ACCOUNTS) !=
+                        PackageManager.PERMISSION_GRANTED
             ) {
                 ActivityCompat.requestPermissions(requireActivity(),
                         new String[]{ Manifest.permission.GET_ACCOUNTS},
                         MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE);
                 binding.btnexport.setEnabled(true);
-
             }
             requestGoogleDriveSaveAuthorization();
         }
@@ -182,30 +187,29 @@ public class ImportExportFragment extends Fragment {
         Identity.getAuthorizationClient(requireActivity())
                 .authorize(authorizationRequest)
                 .addOnSuccessListener(
-                        authorizationResult -> {
-                            if (authorizationResult.hasResolution()) {
-                                // Access needs to be granted by the user
-                                PendingIntent pendingIntent = authorizationResult.getPendingIntent();
-                                try {
-                                    if (pendingIntent != null) {
-                                        IntentSenderRequest intentSenderRequest = new IntentSenderRequest.Builder(pendingIntent).build();
-                                        activityResultLaunchersave.launch(intentSenderRequest);
-                                    }
-                                } catch (Exception e) {
-                                    Log.e("importexport", "Couldn't start Authorization UI: " + e.getLocalizedMessage());
+                    authorizationResult -> {
+                        if (authorizationResult.hasResolution()) {
+                            // Access needs to be granted by the user
+                            PendingIntent pendingIntent = authorizationResult.getPendingIntent();
+                            try {
+                                if (pendingIntent != null) {
+                                    IntentSenderRequest intentSenderRequest = new IntentSenderRequest.Builder(pendingIntent).build();
+                                    activityResultLaunchersave.launch(intentSenderRequest);
                                 }
-                            } else {
-                                // Access already granted, continue with user action
-                                try {
-                                    saveToDriveAppFolder(authorizationResult);
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
+                            } catch (Exception e) {
+                                Toast.makeText(requireContext(), "Couldn't start Authorization UI: ", Toast.LENGTH_SHORT).show();
                             }
-                        })
-                .addOnFailureListener(e -> Log.e("importexpor", "Failed to authorize", e.getCause()));
+                        } else {
+                            // Access already granted, continue with user action
+                            try {
+                                saveToDriveAppFolder(authorizationResult);
+                            } catch (IOException e) {
+                                Toast.makeText(requireContext(), "une erreur est survenue des serveurs", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                })
+                .addOnFailureListener(e -> Toast.makeText(requireContext(), "echec de l'autorisation", Toast.LENGTH_SHORT).show());
     }
-
 
     public void launchRestoresignInIntent(){
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -237,11 +241,9 @@ public class ImportExportFragment extends Fragment {
                         new String[]{ Manifest.permission.GET_ACCOUNTS},
                         MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE);
                 binding.btnimport.setEnabled(true);
-
             }
             requestGoogleDriveRestoreAuthorization();
         }
-
     }
 
     public void requestGoogleDriveRestoreAuthorization(){
@@ -263,18 +265,18 @@ public class ImportExportFragment extends Fragment {
                                         activityResultLauncherrestore.launch(intentSenderRequest);
                                     }
                                 } catch (Exception e) {
-                                    Log.e("importexport", "Couldn't start Authorization UI: " + e.getLocalizedMessage());
+                                    Toast.makeText(requireContext(), "echec de l'operation", Toast.LENGTH_SHORT).show();
                                 }
                             } else {
                                 // Access already granted, continue with user action
                                 try {
                                     retriveToDriveAppFolder(authorizationResult);
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    Toast.makeText(requireContext(), "echec de l'operation probleme interne ", Toast.LENGTH_SHORT).show();
                                 }
                             }
                         })
-                .addOnFailureListener(e -> Log.e("importexpor", "Failed to authorize", e.getCause()));
+                .addOnFailureListener(e -> Toast.makeText(requireContext(), "echec de l'autorisation", Toast.LENGTH_SHORT).show());
     }
 
     public void launchRestoreReinstasignInIntent(){
@@ -331,7 +333,7 @@ public class ImportExportFragment extends Fragment {
                                         activityResultLauncherreinstall.launch(intentSenderRequest);
                                     }
                                 } catch (Exception e) {
-                                    Log.e("importexport", "Couldn't start Authorization UI: " + e.getLocalizedMessage());
+                                    Toast.makeText(requireContext(), "Couldn't start Authorization UI:", Toast.LENGTH_SHORT).show();
                                 }
                             } else {
                                 // Access already granted, continue with user action
@@ -342,7 +344,7 @@ public class ImportExportFragment extends Fragment {
                                 }
                             }
                         })
-                .addOnFailureListener(e -> Log.e("importexpor", "Failed to authorize", e.getCause()));
+                .addOnFailureListener(e -> Toast.makeText(requireContext(), "Failed to authorize", Toast.LENGTH_SHORT).show());
     }
 
 //### 4. Handle the Sign-In Result
@@ -366,7 +368,7 @@ public class ImportExportFragment extends Fragment {
 
             try {
                 String drive_file_id = preferedServiceHelper.getDriveSession();
-                if (drive_file_id.length() == 0){
+                if (drive_file_id.isEmpty()){
                     uploadFileToDrive();
 
                 }else {
@@ -394,7 +396,7 @@ public class ImportExportFragment extends Fragment {
 
             try {
                 String drive_file_id = preferedServiceHelper.getDriveSession();
-                if (drive_file_id.length() != 0){
+                if (!drive_file_id.isEmpty()){
                     retriveFileToDrive(drive_file_id);
                 }else {
                     binding.layoutBtnReinsta.setVisibility(View.VISIBLE);
@@ -426,7 +428,7 @@ public class ImportExportFragment extends Fragment {
                 retriveFileToDrive(drive_db_key);
 
             }catch (Exception e){
-                Toast.makeText(requireContext(), "echec : "+e.getMessage(), Toast.LENGTH_LONG).show() ;
+                Toast.makeText(requireContext(), "echec : ", Toast.LENGTH_LONG).show() ;
             }
 
         }
@@ -434,31 +436,33 @@ public class ImportExportFragment extends Fragment {
     //### end 4. Handle the Sign-In Result
 
     private void uploadFileToDrive() {
-        Log.d("uploadFileToDrive", "je suis ds uploadFileToDrive: ");
         String mon_fichier = new java.io.File(getDatabasePath()).getPath();
         driveServiceHelper.createFile(mon_fichier)
                 .addOnSuccessListener(s -> {
-                    Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show();
                     try {
-
                         preferedServiceHelper.saveDriveSession(s.getId());
                         SmsSender smsSender = new SmsSender(getContext(),getActivity());
                         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
                         AppKessModel appKessModel = accessLocalAppKes.getAppkes();
                         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
                         builder.setTitle("sauvegarde de donnees");
-                        builder.setMessage("ces donnees sont necessaires , noter et les conservées." +"\n"
+                        builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
                                 +s.getId() );
 
                         builder.setPositiveButton("ok", (dialog, which) -> {
-                            String messageBody = "\n"
-                                    +"proprietaire "+appKessModel.getOwner() +"\n"
-                                    +"application id "+appKessModel.getAppnumber() +"\n"
-                                    +"telephone proprietaire  "+appKessModel.getTelephone() +"\n"
-                                    +"document id "+s.getId()+"\n";
-                            String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
-                            smsSender.smsSendwithInnerClass(messageBody,destinationAddress, MesOutils.smsidnumbergenerator());
-
+                            if (ActivityCompat.checkSelfPermission(requireContext(),
+                                    Manifest.permission.SEND_SMS) !=
+                                    PackageManager.PERMISSION_GRANTED) {
+                                ActivityCompat.requestPermissions(requireActivity(),
+                                        new String[]{Manifest.permission.SEND_SMS},
+                                        MY_PERMISSIONS_REQUEST_SEND_SMS);
+                                binding.btnimport.setEnabled(true);
+                            }else {
+                                preferedServiceHelper.saveDriveSession(s.getId());
+                                String messageBody = getSmsMessage(s, appKessModel);
+                                String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
+                                smsSender.smsSendwithInnerClass(messageBody,destinationAddress, MesOutils.smsidnumbergenerator());
+                            }
                         });
                         builder.create().show();
                         binding.btnexport.setEnabled(true);
@@ -466,15 +470,24 @@ public class ImportExportFragment extends Fragment {
                         Toast.makeText(requireContext(), "echec save Drive Session "  +e.getMessage(), Toast.LENGTH_SHORT).show();
                         binding.btnexport.setEnabled(true);
                     }
+                    Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show();
 
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(requireContext(), "echec de la sauvegarde ", Toast.LENGTH_SHORT).show();
-                    Log.d("iportexport", "uploadFileToDrive: "+e.getMessage());
                     binding.btnexport.setEnabled(true);
                 });
     }
 
+    @NonNull
+    private String getSmsMessage(File s, AppKessModel appKessModel) {
+        return "\n"
+                +"proprietaire "+ appKessModel.getOwner() +"\n"
+                +"application id "+ appKessModel.getAppnumber() +"\n"
+                +"telephone proprietaire  "+ appKessModel.getTelephone() +"\n"
+                +"document id "+ s.getId()+"\n";
+
+    }
 
 
     private void updateDriveFile()  {
@@ -482,19 +495,23 @@ public class ImportExportFragment extends Fragment {
         String mon_fichier = new java.io.File(getDatabasePath()).getPath();
         driveServiceHelper.updateFile(mon_fichier)
                 .addOnSuccessListener(s -> {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-                    builder.setTitle("sauvegarde de donnees");
-                    builder.setMessage("ces donnees sont necessaires , noter et les conservées." +"\n"
-                            +s.getId() );
+                    try {
+                        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+                        builder.setTitle("sauvegarde de donnees");
+                        builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
+                                +s.getId() );
 
-                    builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la mise  a jour ", Toast.LENGTH_SHORT).show());
-                    builder.create().show();
-                    binding.btnexport.setEnabled(true);
+                        builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la mise  a jour ", Toast.LENGTH_SHORT).show());
+                        builder.create().show();
+                        binding.btnexport.setEnabled(true);
+                    }catch (Exception e){
+                        Toast.makeText(requireContext(), "echec de la mise  jour : "+e.getMessage(), Toast.LENGTH_SHORT).show();
+                        binding.btnexport.setEnabled(true);
+                    }
+
                 } )
                 .addOnFailureListener(e -> {
                     Toast.makeText(requireContext(), "echec de la mise  jour ", Toast.LENGTH_SHORT).show();
-                    Log.d("iportexport", "updateDriveFile: addOnFailureListener "+e.getMessage());
-                    Log.d("iportexport", "updateDriveFile: addOnFailureListener cause "+e.getCause());
                     binding.btnexport.setEnabled(true);
                 });
 
@@ -546,15 +563,15 @@ public class ImportExportFragment extends Fragment {
                     if ( main_restore_btn_clicked ==  2){
                         preferedServiceHelper.saveDriveSession(drive_file_id);
                     }
-                    Toast.makeText(getContext(), "donnees restorees", Toast.LENGTH_SHORT).show();
                     binding.btnimport.setEnabled(true);
                     binding.btnImportReinsta.setEnabled(true);
                     binding.layoutBtnReinsta.setVisibility(View.GONE);
+                    Toast.makeText(getContext(), "donnees restorees", Toast.LENGTH_SHORT).show();
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "echec de la restoration", Toast.LENGTH_SHORT).show();
                     binding.btnimport.setEnabled(true);
                     binding.btnImportReinsta.setEnabled(true);
+                    Toast.makeText(getContext(), "echec de la restoration", Toast.LENGTH_SHORT).show();
                 });
     }
 

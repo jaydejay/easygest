@@ -77,7 +77,9 @@ public class AfficheversementActivity extends AppCompatActivity {
         annullerversement();
         redirectTolisteCredits();
         redirectToClient();
-
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
     }
 
     public void afficherVersement(){
@@ -153,8 +155,8 @@ public class AfficheversementActivity extends AppCompatActivity {
 
                         SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
                         smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+                        Intent intent_to = new Intent(this, AfficherclientActivity.class);
                         smsSender.sentReiceiver(smsnoSentModel);
-
 
                     }
                 }
@@ -195,7 +197,7 @@ public class AfficheversementActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
         }
-//        smsSender.sentReiceiver();
+//        smsSender.sentReceiver();
     }
 
     @Override
@@ -204,6 +206,10 @@ public class AfficheversementActivity extends AppCompatActivity {
         sessionManagement.removeSession();
     }
 
-
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
+    }
 
 }

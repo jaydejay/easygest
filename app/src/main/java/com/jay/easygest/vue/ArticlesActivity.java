@@ -56,11 +56,10 @@ public class ArticlesActivity extends AppCompatActivity {
         binding = ActivityArticlesBinding.inflate(getLayoutInflater());
         imageViewModel = new ViewModelProvider(this).get(ImageViewModel.class);
        int itemid = this.getIntent().getIntExtra("itemclickedId",1);
-       if (itemid == R.id.article_popup_modifier){
-           binding.llArticleBtn.setVisibility(View.GONE);
-       }
+//       if (itemid == R.id.article_popup_modifier_designation){
+//           binding.llArticleBtn.setVisibility(View.GONE);
+//       }
         initimagesDrawble();
-
          activityResultLauncherFace = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->{
             if (result.getData() != null && result.getResultCode() == RESULT_OK){
                 Uri selectedImageUri = result.getData().getData();
@@ -76,7 +75,6 @@ public class ArticlesActivity extends AppCompatActivity {
                         imageViewModel.getImages().setValue(images);
                         binding.articleImageViewFace.setImageBitmap(imageViewModel.getBitmapimageface().getValue());
                     }
-
                 }catch (IOException e) {
                    // do nothing
                 }
@@ -98,7 +96,6 @@ public class ArticlesActivity extends AppCompatActivity {
                         imageViewModel.getImages().setValue(images);
                         binding.articleImageViewLeft.setImageBitmap(imageViewModel.getBitmapimageleft().getValue());
                     }
-
                 }catch (IOException e) {
                     // do nothing
                 }
@@ -129,7 +126,6 @@ public class ArticlesActivity extends AppCompatActivity {
          activityResultLauncherBack = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->{
             if (result.getData()!= null && result.getResultCode() == RESULT_OK){
                 Uri selectedImageUri = result.getData().getData();
-
                 try {
                     Bitmap bitmapimageback = getBitmapFromUri(selectedImageUri);
                      imageViewModel.getBitmapimageback().setValue(bitmapimageback);
@@ -150,12 +146,15 @@ public class ArticlesActivity extends AppCompatActivity {
         });
 
         setContentView(binding.getRoot());
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
         getArticleFaceImage();
         getArticleLeftImage();
         getArticleRigthImage();
         getArticleBackImage();
         creerArticle();
-        redirectTolisteCredits();
+        redirectTolisteArticles();
 
     }
 
@@ -309,6 +308,10 @@ public class ArticlesActivity extends AppCompatActivity {
                 binding.lleditarticleQuantite.setError("16 maximum");
                 binding.btnArticleEnreg.setEnabled(true);
 
+            }else if (Integer.parseInt(string_quantite) < 0 ) {
+                binding.lleditarticleQuantite.setError("renseigner un nombre positif");
+                binding.btnArticleEnreg.setEnabled(true);
+
             }else if (string_description.isEmpty() ) {
                 Toast.makeText(this, "vous devez decrire l'article", Toast.LENGTH_LONG).show();
                 binding.btnArticleEnreg.setEnabled(true);
@@ -329,12 +332,18 @@ public class ArticlesActivity extends AppCompatActivity {
         });
     }
 
-    public void redirectTolisteCredits(){
+    public void redirectTolisteArticles(){
         binding.ajoutArticleToListeArticles.setOnClickListener(view -> {
             Intent intent = new Intent(ArticlesActivity.this, GestionActivity.class);
             startActivity(intent);
         });
 
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 
 

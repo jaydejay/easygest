@@ -10,26 +10,41 @@ import java.util.ArrayList;
 
 public class AccountViewModel extends ViewModel {
 
-    private MutableLiveData<ArrayList<AccountModel>> account_solde_ou_non ;
-    private  MutableLiveData<AccountModel> account;
+    private final MutableLiveData<ArrayList<AccountModel>> accounts;
+    private final MutableLiveData<AccountModel> account;
     private final MutableLiveData<Integer> totalaccountsclient ;
     private final MutableLiveData<Integer> totalrestesclient ;
 
+    private  MutableLiveData<Integer> totalaccounts ;
+    private  MutableLiveData<Integer> totalversements ;
+    private  MutableLiveData<Integer> totalrestes ;
+
     public AccountViewModel() {
         Accountcontroller accountcontroller = Accountcontroller.getAccountcontrolleurInstance(null);
-        this.account_solde_ou_non = new MutableLiveData<>();
-        this.account = new MutableLiveData<>();
-        this.account_solde_ou_non = accountcontroller.getMaccounts();
+        totalaccounts = accountcontroller.getRecapTaccount();
+        totalversements = accountcontroller.getRecapTversement();
+        totalrestes = accountcontroller.getRecapTreste();
+        this.accounts = accountcontroller.getMaccounts();
         this.account = accountcontroller.getMaccount();
-        totalaccountsclient = accountcontroller.getRecapTaccounttClient();
+        totalaccountsclient = accountcontroller.getRecapTaccountClient();
         totalrestesclient = accountcontroller.getRecapTresteClient();
 
     }
 
-    public MutableLiveData<ArrayList<AccountModel>> getAccount_solde_ou_non() {
-        return account_solde_ou_non;
+    /**
+     *
+     * @return retourne la liste de tous les accounts soldes ou pas
+     */
+    public MutableLiveData<ArrayList<AccountModel>> getAccounts() {
+        return accounts;
     }
 
+
+
+    /**
+     *
+     * @return retour l'account sauvegardé
+     */
     public MutableLiveData<AccountModel> getAccount() {
         return account;
     }
@@ -41,5 +56,14 @@ public class AccountViewModel extends ViewModel {
 
     public MutableLiveData<Integer> getTotalrestesclient() {
         return totalrestesclient;
+    }
+
+
+    public MutableLiveData<Integer> getTotalaccounts() {return totalaccounts;}
+    public MutableLiveData<Integer> getTotalversements() {
+        return totalversements;
+    }
+    public MutableLiveData<Integer> getTotalrestes() {
+        return totalrestes;
     }
 }

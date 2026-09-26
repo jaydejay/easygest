@@ -1,16 +1,17 @@
 package com.jay.easygest.vue.ui.propos;
 
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import com.jay.easygest.BuildConfig;
 import com.jay.easygest.databinding.FragmentAproposBinding;
-import com.jay.easygest.outils.VariablesStatique;
 
 
 /**
@@ -40,7 +41,6 @@ public class AproposFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentAproposBinding.inflate(inflater, container, false);
-
         View root = binding.getRoot();
         init();
         return root;
@@ -48,14 +48,9 @@ public class AproposFragment extends Fragment {
 
     private void init(){
 
-        try {
-
-            String version ="EasyGest version : " + VariablesStatique.versioning;
-            binding.txteasygestversion.setText(version);
-
-        } catch (Exception e) {
-            Toast.makeText(getContext(), "erreure de donnees", Toast.LENGTH_SHORT).show();
-        }
-
+        String version ="EasyGest version : " + BuildConfig.VERSION_NAME
+                +"\n"+"database version : " + BuildConfig.VERSION_CODE
+                +"\n"+ " app version : " + BuildConfig.APP_VERSION_NAME ;
+        binding.txteasygestversion.setText(version);
     }
 }

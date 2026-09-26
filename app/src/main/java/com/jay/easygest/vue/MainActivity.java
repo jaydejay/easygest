@@ -9,94 +9,76 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.jay.easygest.R;
-import com.jay.easygest.controleur.SmsSendercontrolleur;
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.ActivityMainBinding;
-import com.jay.easygest.model.SmsnoSentModel;
+import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.UserModel;
-import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsreSender;
 
-import java.util.ArrayList;
 import java.util.Objects;
 
 
 public class MainActivity extends AppCompatActivity {
 
+    public static final String CODE_MSG = "code_msg";
     private ActivityMainBinding binding;
     private SessionManagement sessionManagement;
     private Usercontrolleur usercontrolleur;
     private UserModel user;
-    private String[] appcredentials;
+
+   private  AlertDialog.Builder builder ;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
         user = usercontrolleur.getUser();
-        appcredentials = usercontrolleur.getAppCredentials();
         sessionManagement = new SessionManagement(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
+        builder = new AlertDialog.Builder(this);
         setContentView(binding.getRoot());
 
         if (getIntent().getExtras() != null && getIntent().getExtras().getString("msgactivation") != null){
             Toast.makeText(this, getIntent().getExtras().getString("msgactivation"), Toast.LENGTH_LONG).show();
         }
+        init();
+        preauthentication();
+    }
 
-        if (MesOutils.isLicenceExpired(appcredentials)){
-           sessionManagement.saveLicenceExpiredStatus(true);
-        }
-
-        if (sessionManagement.getLicenceExpiredStatus()){
-            Intent intent = new Intent(MainActivity.this, ActiverProduitActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            intent.putExtra("appcredentials",appcredentials);
-            intent.putExtra("code_msg",1);
-            startActivity(intent);
-            finish();
-        }
-
+    private void preauthentication() {
         boolean  is_key_activated = sessionManagement.getkeyActivated();
-//        if (!is_key_activated){
-//            Intent intent = new Intent(MainActivity.this, ActiverProduitActivity.class);
-//            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-//            intent.putExtra("appcredentials",appcredentials);
-//            intent.putExtra("code_msg",2);
-//            startActivity(intent);
-//            finish();
-//        }else {
 
-            if (is_key_activated && !sessionManagement.getUtilisateurCreated()){
-                Intent intent = new Intent(MainActivity.this, CreercompteActivity.class);
-                intent.putExtra("msgactivation","félicitation licence activée creer un compte utilisateur");
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }else {
-                boolean is_authenticated = sessionManagement.getSession();
-                if (is_authenticated){
-                    Intent intent = new Intent(MainActivity.this, GestionActivity.class);
+        if (is_key_activated){
+                boolean is_agence_created = sessionManagement.getAgenceCreated();
+                if (is_agence_created){
+                    boolean  is_utilisateur_created = sessionManagement.getUtilisateurCreated();
+                    if (is_utilisateur_created){
+                        boolean is_authenticated = sessionManagement.getSession();
+                        if (is_authenticated){
+                            Intent intent = new Intent(MainActivity.this, GestionActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
+                    }else {
+                        Intent intent = new Intent(MainActivity.this, CreercompteActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    }
+                }else {
+                    Intent intent = new Intent(MainActivity.this, AgenceActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
                 }
-            }
-//        }
-
-
-
+        }
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         init();
-        SmsSendercontrolleur smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(this);
-        SmsreSender smsreSender = new SmsreSender(this, this);
-        ArrayList<SmsnoSentModel> sms_no_Sents = smsSendercontrolleur.getSmsnoSentList();
-        if (!sms_no_Sents.isEmpty()){
-            smsreSender.sendingUnSentMsg(sms_no_Sents);
-        }
         authentification();
         redirectToAppActivation();
         redirectToInitMdp();
@@ -104,14 +86,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void init() {
         fillTxtVConnectionError();
-        desactivatetxtCreation();
+        deactivationsTextCreation();
         desactiverbtnAuthInit();
         parametres();
         hideInitMdpText();
     }
 
     /**
-     * hide le bouton d'initialisation du mdp
+     * Masque le bouton d'initialisation du mdp
      */
     private void hideInitMdpText() {
 
@@ -145,7 +127,6 @@ public class MainActivity extends AppCompatActivity {
                     if (username.length() >= 6 && password.length() >= 8) {
 
                         if (usercontrolleur.isAuthenticated(username, password)) {
-
                             UserModel userModel = new UserModel(user.getId(), user.getUsername(), user.getPassword(), user.getDateInscription(), user.getStatus(), user.isActif(), 0);
                             usercontrolleur.modifierUser(userModel);
                             usercontrolleur.setUser(user);
@@ -154,7 +135,6 @@ public class MainActivity extends AppCompatActivity {
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(intent);
                             finish();
-
                         } else {
                             binding.btnauth.setEnabled(true);
                             Toast.makeText(MainActivity.this, "username ou mot de passe incorrecte", Toast.LENGTH_SHORT).show();
@@ -169,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             } catch (Exception e) {
                 binding.btnauth.setEnabled(true);
-                Toast.makeText(MainActivity.this, "compte inexistant creer un compte", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "un problème inattendu est survenu", Toast.LENGTH_SHORT).show();
             }
 
         });
@@ -178,8 +158,8 @@ public class MainActivity extends AppCompatActivity {
 
 
     /**
-     * permet d"acceder au fonctionalites pour deblquer
-     * l"application suite a un blocage
+     * Permet d'acceder aux fonctionnalités pour débloquer
+     * l'application suite à un blocage
      */
     private void parametres() {
         binding.txtParametres.setOnClickListener(v -> {
@@ -191,47 +171,51 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * redirection pour activer le produit
+     * Redirection pour activer le produit
      */
     private void redirectToAppActivation() {
-        binding.txtCreateCompte.setOnClickListener(view -> activerProduit());
-
+        binding.txtCreateCompte.setOnClickListener(view -> {
+            if (!sessionManagement.getkeyActivated()){
+                activerProduit();
+            }
+        });
     }
 
 
     /**
-     * affiche les donnees pour activer le produit
+     * Afficher les donnees pour activer le produit
      */
     private void activerProduit() {
         try {
+           AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+            String apppnumber = String.valueOf(appKessModel.getAppnumber());
+            String apppowner = appKessModel.getOwner();
+            String[] credentials = new String[]{apppnumber,apppowner};
 
-            String apppnumber = appcredentials[0];
-            String apppowner = appcredentials[2];
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle("cle d'activation");
-            builder.setMessage("les donnees d'activations sont necessaires pour l'activation de votre produit, il est fortement recommendé de les noter." +"\n"
+            builder.setMessage("les donnees d'activations sont necessaires pour l'activation de votre produit, il est fortement recommandé de les noter." +"\n"
                     +"appli number : " + apppnumber + "\n"
                     +"appli owner : " + apppowner );
 
             builder.setPositiveButton("ok", (dialog, which) -> {
                 Intent intent = new Intent(this, ActiverProduitActivity.class);
-                intent.putExtra("appcredentials", appcredentials);
-                intent.putExtra("code_msg",2);
+                intent.putExtra("credentials", credentials);
+                intent.putExtra(CODE_MSG,2);
                 startActivity(intent);
             });
-            builder.create().show();
+
+            if (!isFinishing() && !isDestroyed()) {
+                builder.create().show();
+            }
+
         }catch (Exception e){
             Toast.makeText(this, "activation interrompue", Toast.LENGTH_SHORT).show();
         }
 
     }
 
-
-
-
     /**
-     * affichage du texte d'erreur
+     * Affichage du texte d'erreur
      * apres 3 tentatives de connection
      */
     public void fillTxtVConnectionError(){
@@ -243,8 +227,8 @@ public class MainActivity extends AppCompatActivity {
                     msg_texte = "débloquer votre compte"+"\n"
                             +"vous êtes ici parce que"+"\n"
                             + "vous avez fait 3 tentatives de fausse connection"+"\n"
-                            +"acceder aux paramettres pour"+"\n"
-                            +"debloquer votre compte utilisateur";
+                            +"acceder aux paramètres pour"+"\n"
+                            +"débloquer votre compte utilisateur";
                     binding.textVConnection.setTextColor(getColor(R.color.red));
                     binding.textVConnection.setTextSize(12);
                 }
@@ -259,18 +243,18 @@ public class MainActivity extends AppCompatActivity {
 
 
     /**
-     * desavtive la creation de compte utilisateur
+     * desactive la creation de compte utilisateur
      * le nbr d'utilisateur est limité a 1 par application
      */
-    private void desactivatetxtCreation(){
-        if (sessionManagement.getkeyActivated()){
+    private void deactivationsTextCreation(){
+        if (sessionManagement.getkeyActivated() || sessionManagement.getAgenceCreated() || sessionManagement.getUtilisateurCreated() ){
             binding.txtCreateCompte.setVisibility(View.GONE);
         }
     }
 
 
     /**
-     * desactive le bouton d'authentification increment le compteur
+     * Désactivé le bouton d'authentification increment le compteur
      * @param userModel l'utilisateur
      */
     private void desactiverbtnAuth(UserModel userModel){
@@ -287,8 +271,8 @@ public class MainActivity extends AppCompatActivity {
 
 
     /**
-     * desactive le bouton authentification pour un utilisateur au demarrage
-     * s'il realise 3 tentatives de connection infructueuses
+     * Désactivé le bouton authentification pour un utilisateur au démarrage
+     * s'il réalise 3 tentatives de connection infructueuses
      */
     private void desactiverbtnAuthInit(){
         try {
@@ -346,15 +330,10 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
     }
 
-    @Override
-    protected void onRestart() {
-        super.onRestart();
-    }
-
-
 
     @Override
     protected void onPause() {
+
         super.onPause();
 
     }
@@ -366,8 +345,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
+
         binding = null;
+        super.onDestroy();
+
     }
 
 

@@ -11,19 +11,25 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementacccontrolleur;
 import com.jay.easygest.databinding.FragmentAjouterVersementaccBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
+import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.SmsSender;
+import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -35,7 +41,7 @@ import java.util.Objects;
  * Use the {@link AjouterVersementaccFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class AjouterVersementaccFragment extends Fragment {
+public class AjouterVersementaccFragment extends Fragment implements CheckProductKey {
 
     private SessionManagement sessionManagement;
 
@@ -63,13 +69,15 @@ public class AjouterVersementaccFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        sessionManagement = new SessionManagement(getContext());
+        sessionManagement = new SessionManagement(requireContext());
         versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(getActivity());
 
         smsSender = new SmsSender(getContext(), getActivity());
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         client = clientViewModel.getClient().getValue();
         accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+       NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
 
     }
 
@@ -82,6 +90,12 @@ public class AjouterVersementaccFragment extends Fragment {
         return binding.getRoot();
     }
 
+    @Override
+    public void checkProductKey(@Nullable NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
+    }
     public void ajouterversement(){
         binding.btnversementacc.setOnClickListener(v -> {
             binding.btnversementacc.setEnabled(false);
@@ -99,7 +113,7 @@ public class AjouterVersementaccFragment extends Fragment {
 
             } else {
 
-                try {
+//                try {
                     if (Objects.equals(client.getCodeclient(), binding.ajoutervrsmtacccodeclt.getText().toString().trim())){
 
                         int somme_total_account = accountViewModel.getTotalaccountsclient().getValue();
@@ -141,7 +155,8 @@ public class AjouterVersementaccFragment extends Fragment {
 
                                     SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                     smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
+                                    smsSender.sentReceiver(smsnoSentModel );
 
                                 } else {
                                     Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();
@@ -158,10 +173,10 @@ public class AjouterVersementaccFragment extends Fragment {
                         binding.btnversementacc.setEnabled(true);
                     }
 
-                } catch (Exception e) {
-                    Toast.makeText(getContext(), "erreur versement avorté", Toast.LENGTH_SHORT).show();
-                    binding.btnversementacc.setEnabled(true);
-                }
+//                } catch (Exception e) {
+//                    Toast.makeText(getContext(), "erreur versement avorté", Toast.LENGTH_SHORT).show();
+//                    binding.btnversementacc.setEnabled(true);
+//                }
             }
         });
     }

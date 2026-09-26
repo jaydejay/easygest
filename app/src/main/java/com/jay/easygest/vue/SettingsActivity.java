@@ -13,6 +13,7 @@ import com.jay.easygest.R;
 import com.jay.easygest.databinding.ActivitySettingsBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
+import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.VariablesStatique;
@@ -29,6 +30,7 @@ public class SettingsActivity extends AppCompatActivity {
     private AccessLocalAppKes accessLocalAppKes;
     private AppKessModel appkess;
     private SettingsViewModel settingsViewModel;
+    private  MesOutils.Level level;
 
     private PasswordHascher passwordHascher;
     @Override
@@ -51,6 +53,9 @@ public class SettingsActivity extends AppCompatActivity {
         settingsViewModel.getSetting_password().setValue(getIntent().getExtras().get("mdp").toString());
 
         setContentView(binding.getRoot());
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
     }
 
@@ -75,9 +80,13 @@ public class SettingsActivity extends AppCompatActivity {
 
     public void initField(){
         try {
-            String appnumber_text = "application id : "+ appkess.getAppnumber();
+
+           String level = MesOutils.getLicenceLevel(appkess.getApppkey()).toString();
+
+            String appnumber_text = "application id : "+ appkess.getAppnumber() +"\n" + "licence :" ;
             String appkey_text = "cle du produit : "+ appkess.getApppkey();
             binding.textSettingAppnumber.setText(appnumber_text);
+            binding.textSettingLicencelevel.setText(level);
             binding.textSettingAppkey.setText(appkey_text);
             settingsViewModel.getOwner().observe(this,owner->{
                 String proprietaire = "Proprietaire "+"\n"+owner;
@@ -331,6 +340,12 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         sessionManagement.removeSession();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 
 }

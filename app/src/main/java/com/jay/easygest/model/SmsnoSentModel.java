@@ -11,7 +11,7 @@ public class SmsnoSentModel {
     private Integer id;
     private Integer clientid;
     private ClientModel client;
-    private String message;
+    private final String message;
     private int smsid;
 
 
@@ -25,6 +25,9 @@ public class SmsnoSentModel {
     public SmsnoSentModel(Integer id, ClientModel client, String message, int smsid) {
         this.id = id;
         this.client = client;
+        if (client != null) {
+            this.clientid = client.getId();
+        }
         this.message = message;
         this.smsid = smsid;
     }
@@ -34,6 +37,9 @@ public class SmsnoSentModel {
     }
 
     public Integer getClientid() {
+        if (clientid == null && client != null) {
+            return client.getId();
+        }
         return clientid;
     }
 

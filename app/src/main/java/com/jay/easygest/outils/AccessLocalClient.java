@@ -6,6 +6,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.model.ClientModel;
 
@@ -25,22 +27,20 @@ public class AccessLocalClient {
     public static final String PASSPORT = "passport";
     public static final String SOCIETE = "societe";
     public static final String CLIENT = "client";
-    public static final String CREDIT="credit";
     public static final String TOTAL_CREDIT="totalcredit";
     public static final String TOTAL_ACCOUNT="totalaccount";
     public static final String NBRCREDIT = "nbrcredit";
     public static final String NBRACCOUNT="nbraccount";
-    public static final String VERSEMENT = "versement";
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase bd;
     private final Context contexte;
 
     public AccessLocalClient(Context contexte) {
         this.contexte = contexte;
-        this.accessBD = new MySqliteOpenHelper(contexte, null);
+        this.accessBD =  MySqliteOpenHelper.getInstance(contexte, null);
     }
 
-    public ContentValues ajouterClient(String codeclient,String nom,String prenoms, String telephone,Integer nbrcredit,Integer totalcredit, Integer nbraccount,Integer totalaccount) {
+    public ContentValues ajoutClientContentValue(String codeclient, String nom, String prenoms, String telephone, Integer nbrcredit, Integer totalcredit, Integer nbraccount, Integer totalaccount) {
         ContentValues cv= new ContentValues();
         cv.put(CODECLIENT,codeclient);
         cv.put(NOM,nom);
@@ -55,62 +55,53 @@ public class AccessLocalClient {
     }
 
     public boolean modifierclient(ClientModel client) {
-
+        bd = accessBD.getWritableDatabase();
         boolean success = false;
         try{
-            bd = accessBD.getWritableDatabase();
-            ContentValues cv = new ContentValues();
-            cv.put(CODECLIENT,client.getCodeclient());
-            cv.put(NOM,client.getNom());
-            cv.put(PRENOMS,client.getPrenoms());
-            cv.put(TELEPHONE,client.getTelephone());
-            cv.put(ADRESSEELECTRO,client.getEmail());
-            cv.put(RESIDENCE,client.getResidence());
-            cv.put(CNI,client.getCni());
-            cv.put(PERMIS,client.getPermis());
-            cv.put(PASSPORT,client.getPassport());
-            cv.put(SOCIETE,client.getSociete());
+            ContentValues cv = getClientContentValues(client);
             bd.update(CLIENT,cv,CODECLIENT+"='"+client.getCodeclient()+"'",null);
             Clientcontrolleur clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(contexte);
             clientcontrolleur.setClient(client);
             clientcontrolleur.setMclient(client);
-
             success = true;
         }catch (Exception e){
             Toast.makeText(contexte, "un probleme est survenu lors de la modification", Toast.LENGTH_SHORT).show();
-
-        }finally {
-           bd.close();
         }
-
        return success;
+    }
+
+    @NonNull
+    private ContentValues getClientContentValues(ClientModel client) {
+        ContentValues cv = new ContentValues();
+        cv.put(CODECLIENT, client.getCodeclient());
+        cv.put(NOM, client.getNom());
+        cv.put(PRENOMS, client.getPrenoms());
+        cv.put(TELEPHONE, client.getTelephone());
+        cv.put(ADRESSEELECTRO, client.getEmail());
+        cv.put(RESIDENCE, client.getResidence());
+        cv.put(CNI, client.getCni());
+        cv.put(PERMIS, client.getPermis());
+        cv.put(PASSPORT, client.getPassport());
+        cv.put(SOCIETE, client.getSociete());
+        return cv;
     }
 
     public boolean supprimerclient(ClientModel client) {
         bd = accessBD.getReadableDatabase();
-        bd.beginTransaction();
         boolean success ;
         try{
             bd.delete(CLIENT,CODECLIENT +"=?",new String[]{client.getCodeclient()});
-            bd.delete(CREDIT,"clientid =?", new String[]{String.valueOf(client.getId())});
-            bd.delete(VERSEMENT,"clientid =?", new String[]{String.valueOf(client.getId())});
-            bd.setTransactionSuccessful();
             success = true;
         }catch (Exception e){
              success = false;
         }
-            finally {
-            bd.endTransaction();
-        }
-
         return success;
     }
 
     public ArrayList<ClientModel> listeClients(){
+        bd = accessBD.getReadableDatabase();
         ArrayList<ClientModel> clients = new ArrayList<>();
         try {
-            bd = accessBD.getReadableDatabase();
-
             String req = "select * from client ";
             Cursor cursor = bd.rawQuery(req, null);
             cursor.moveToFirst();
@@ -134,9 +125,7 @@ public class AccessLocalClient {
                 clients.add(client);
             }
             while (cursor.moveToNext());
-
             cursor.close();
-
         }catch(Exception e){
             return clients;
         }
@@ -146,14 +135,12 @@ public class AccessLocalClient {
 
     public ClientModel recupUnClient(Integer clientid){
         ClientModel client = null;
-
+        bd = accessBD.getReadableDatabase();
         try {
-            bd = accessBD.getReadableDatabase();
             String req = "select * from client where " + ID + "='"+clientid+"'";
             Cursor cursor = bd.rawQuery(req, null);
             cursor.moveToLast();
             if (!cursor.isAfterLast()) {
-
                 int id = cursor.getInt(0);
                 String code = cursor.getString(1);
                 String nom = cursor.getString(2);
@@ -169,14 +156,12 @@ public class AccessLocalClient {
                 Long totalcredit = cursor.getLong(12);
                 Integer nbraccount = cursor.getInt(13);
                 Long totalaccount = cursor.getLong(14);
-
                 client = new ClientModel(id, code, nom,prenoms, telephone, email, residence, cni, permis,passport,societe,nbrcredit,totalcredit,nbraccount,totalaccount);
-
             }
             cursor.close();
-
         }catch (Exception e){
             //do nothing
+            return null;
         }
         return client;
 

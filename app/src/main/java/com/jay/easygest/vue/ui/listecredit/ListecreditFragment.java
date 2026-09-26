@@ -8,12 +8,19 @@ import android.view.ViewGroup;
 import android.widget.SearchView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
+import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentListecreditBinding;
+import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.outils.CheckProductKey;
+import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
@@ -21,7 +28,7 @@ import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import java.util.ArrayList;
 
 
-public class ListecreditFragment extends Fragment {
+public class ListecreditFragment extends Fragment implements CheckProductKey {
 
 
     private SessionManagement sessionManagement;
@@ -39,12 +46,18 @@ public class ListecreditFragment extends Fragment {
         Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
         creditcontrolleur.listecredits();
         creditViewModel = new  ViewModelProvider(this).get(CreditViewModel.class);
+        NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
         creerListe();
         recherchercredit();
         return root;
     }
-
-
+    @Override
+    public void checkProductKey(NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
+    }
     public void creerListe() {
         try {
             listecredits = creditViewModel.getCredits().getValue();
@@ -54,8 +67,6 @@ public class ListecreditFragment extends Fragment {
         }catch (Exception e){
             //
         }
-
-
     }
 
     public  ArrayList<CreditModel> getFilter(String mtext){
@@ -118,4 +129,15 @@ public class ListecreditFragment extends Fragment {
             startActivity(intent);
         }
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+
+    }
+
+//    @Override
+//    public void checkProductKey(NavController navController, AppKessModel appKessModel) {
+//
+//    }
 }

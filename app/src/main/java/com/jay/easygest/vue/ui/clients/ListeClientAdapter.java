@@ -59,7 +59,7 @@ public class ListeClientAdapter extends BaseAdapter {
 
             convertView.setTag(holder);
         }else {
-            holder = (ListeClientAdapter.ViewHolder) convertView.getTag();
+            holder = (ViewHolder) convertView.getTag();
         }
         try {
             SpannableString content = new SpannableString(clients.get(position).getCodeclient());

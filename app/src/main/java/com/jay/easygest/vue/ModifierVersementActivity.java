@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
+import com.google.android.material.textfield.TextInputEditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,8 +40,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
     private SmsSender smsSender;
     Button bouton_modifier;
     TextView EDTcodeclient ;
-    EditText EDTsomme ;
-    EditText EDTdatecredit;
+    TextInputEditText EDTsomme ;
+    TextInputEditText EDTdatecredit;
     TextView title;
     private Versementcontrolleur versementcontrolleur;
     private Creditcontrolleur creditcontrolleur;
@@ -66,7 +66,7 @@ public class ModifierVersementActivity extends AppCompatActivity {
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
 
-        com.jay.easygest.databinding.ActivityModifierVersementBinding binding = ActivityModifierVersementBinding.inflate(getLayoutInflater());
+        ActivityModifierVersementBinding binding = ActivityModifierVersementBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         versement = versementViewModel.getMversement().getValue();
         assert versement != null;
@@ -79,7 +79,9 @@ public class ModifierVersementActivity extends AppCompatActivity {
         title =  findViewById(R.id.txtmodifversementtitle);
         init();
         modifierVersement();
-
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
     }
 
     public void init(){
@@ -118,10 +120,10 @@ public class ModifierVersementActivity extends AppCompatActivity {
                     try {
                         int nouvellesommeverse = Integer.parseInt(edt_somme);
                         CreditModel credit = creditViewModel.getCredit().getValue();
-                        int somme_du_credit = 0;
-                        if (credit != null) {
-                            somme_du_credit = credit.getSommecredit();
-                        }
+//                        int somme_du_credit = 0;
+//                        if (credit != null) {
+                        int somme_du_credit = credit != null ? credit.getSommecredit() : 0;
+//                        }
 
                         int anncien_total_versement = creditViewModel.getCredit().getValue().getVersement();
                         int annciennesommeverse = Integer.parseInt(String.valueOf(versement.getSommeverse())) ;
@@ -133,9 +135,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                 VersementsModel versementsModel = new VersementsModel(versement.getId(),client,credit,(long)nouvellesommeverse,credit.getId(), date.getTime());
                                 versementViewModel.getMversement().setValue(versementsModel);
                                 if (annciennesommeverse != nouvellesommeverse ){
-
                                     appKessModel = accessLocalAppKes.getAppkes();
-                                    appKessModel = accessLocalAppKes.getAppkes();
+//                                    appKessModel = accessLocalAppKes.getAppkes();
                                     creditcontrolleur.setRecapTresteClient(client);
                                     creditcontrolleur.setRecapTcreditClient(client);
 
@@ -153,7 +154,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
 
                                     SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                     smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    Intent intent_to = new Intent(this, AfficherclientActivity.class);
+                                    smsSender.sentReceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);
@@ -196,6 +198,12 @@ public class ModifierVersementActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         sessionManagement.removeSession();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 
 }

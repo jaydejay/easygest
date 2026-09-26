@@ -159,6 +159,8 @@ public class AfficherversementaccActivity extends AppCompatActivity {
 
                                 SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
                                 smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+                                Intent intent_to = new Intent(this, AfficherclientActivity.class);
+                                intent_to.putExtra("smssentmessge"," client notifier");
                                 smsSender.sentReiceiver(smsnoSentModel);
 
 
@@ -203,7 +205,7 @@ public class AfficherversementaccActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
         }
-//        smsSender.sentReiceiver();
+//        smsSender.sentReceiver();
     }
 
     @Override

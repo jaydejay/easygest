@@ -11,16 +11,21 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentChangeUsernameBinding;
+import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.UserModel;
+import com.jay.easygest.outils.CheckProductKey;
+import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.GestionActivity;
 import com.jay.easygest.vue.MainActivity;
 
-public class ChangeUsernameFragment extends Fragment {
+public class ChangeUsernameFragment extends Fragment implements CheckProductKey {
 
     private SessionManagement sessionManagement;
     private FragmentChangeUsernameBinding binding;
@@ -38,10 +43,17 @@ public class ChangeUsernameFragment extends Fragment {
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext());
         passwordHascher = new PasswordHascher();
         View root = binding.getRoot();
+        NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
         changerUsername();
         return root;
     }
-
+    @Override
+    public void checkProductKey(@Nullable NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
+    }
     public void changerUsername(){
         binding.btnchangeusername.setOnClickListener(v -> {
             binding.btnchangeusername.setEnabled(false);

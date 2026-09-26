@@ -12,10 +12,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.FragmentListeversementBinding;
+import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.VersementsModel;
+import com.jay.easygest.outils.CheckProductKey;
+import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
@@ -23,7 +29,7 @@ import com.jay.easygest.vue.ui.versement.VersementViewModel;
 import java.util.ArrayList;
 
 
-public class ListeversementFragment extends Fragment {
+public class ListeversementFragment extends Fragment implements CheckProductKey {
 
     private SessionManagement sessionManagement;
     private ListeversementAdapter adapter;
@@ -42,13 +48,20 @@ public class ListeversementFragment extends Fragment {
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
 
         View root = binding.getRoot();
+        NavController navController = NavHostFragment.findNavController(this) ;
+        checkProductKey(navController);
         creerListe();
         rechercherversement();
         return root;
     }
 
 
-
+    @Override
+    public void checkProductKey(NavController navController) {
+        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+        MesOutils.checkProductKey(navController,appKessModel);
+    }
     public void creerListe() {
 
         ArrayList<VersementsModel> listeversements = new ArrayList<>();

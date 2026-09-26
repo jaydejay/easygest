@@ -9,7 +9,7 @@ public class Image {
 
     private Integer id;
     private Bitmap image;
-    private byte[] image2;
+    private final byte[] image2;
     private Integer articleid;
 
 

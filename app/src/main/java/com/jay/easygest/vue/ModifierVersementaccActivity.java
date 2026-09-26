@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
+import com.google.android.material.textfield.TextInputEditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -48,8 +48,8 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
     private VersementsaccModel versement;
     private ClientModel client;
    TextView EDTcodeclient;
-   EditText EDTsomme;
-   EditText EDTdateaccount;
+   TextInputEditText EDTsomme;
+   TextInputEditText EDTdateaccount;
    Button bouton_modifier;
 
     @Override
@@ -145,7 +145,8 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
 
                                     SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                     smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    Intent intent_to = new Intent(this, AfficherversementaccActivity.class);
+                                    smsSender.sentReceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);

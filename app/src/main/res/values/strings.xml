@@ -182,4 +182,5 @@
     <string name="medium_legend">medium : 6 mois de licence</string>
     <string name="low_legend">low : 2 mois de licence</string>
     <string name="appli_key">appli key</string>
+    <string name="appnumber">appnumber</string>
 </resources>

@@ -4,7 +4,6 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.util.Log;
 
 import com.jay.easygest.model.Image;
 
@@ -19,14 +18,14 @@ public class AccessLocalImage {
     private SQLiteDatabase bd;
 
     public AccessLocalImage(Context context) {
-        this.accessBD = new MySqliteOpenHelper(context,null);
+        this.accessBD =  MySqliteOpenHelper.getInstance(context,null);
     }
 
     public ArrayList<Image> imagesDunArticles(int articleid){
         bd = accessBD.getReadableDatabase();
         ArrayList<Image> images = new ArrayList<>();
             try {
-                String req = "select * from image where " + ARTICLEID + "="+articleid+"";
+                String req = "select * from image where " + ARTICLEID + "="+articleid;
                 Cursor cursor = bd.rawQuery(req, null);
                 cursor.moveToFirst();
                 do {
@@ -35,12 +34,9 @@ public class AccessLocalImage {
                 }while (cursor.moveToNext());
                 cursor.close();
             } catch (Exception e) {
-                e.printStackTrace();
-//                bd.close();
+               return images;
             }
-
         return images;
-
     }
 
     public int updateImageInt(Image newImage) {
@@ -50,10 +46,8 @@ public class AccessLocalImage {
         image_cv.put(IMAGE,newImage.getImage2());
         try {
             rslt = bd.update(TABLE_IMAGE,image_cv,ID+"=?",new String[] {String.valueOf(newImage.getId())});
-//            bd.close();
         }catch (Exception e){
             rslt = 0;
-//            bd.close();
         }
         return rslt;
     }
@@ -66,12 +60,8 @@ public class AccessLocalImage {
             image_cv.put(IMAGE,image.getImage2());
             image_cv.put(ARTICLEID,image.getArticleid());
             rslt = bd.insertOrThrow(TABLE_IMAGE,null,image_cv);
-//            bd.close();
         }catch (Exception e){
             rslt = -1;
-//            bd.close();
-            Log.d("accesslocalimage", "isertImage: SQLException "+e.getMessage());
-
         }
         return rslt;
     }

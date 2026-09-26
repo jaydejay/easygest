@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
@@ -24,24 +25,30 @@ public static final String MESSAGE = "message";
 
     public AccessLocalSmsSender(Context context) {
 //        this.context = context;
-     accessBD = new MySqliteOpenHelper(context,null);
+     accessBD =  MySqliteOpenHelper.getInstance(context,null);
      accessLocalClient = new AccessLocalClient(context);
     }
 
     public boolean insert(SmsnoSentModel smsnoSentModel){
         boolean success;
+        Log.d("TAG", "insert: SmsnoSentModel7 " + smsnoSentModel.getClientid());
+        Log.d("TAG", "insert: SmsnoSentModel8 " + smsnoSentModel.getMessage());
+        Log.d("TAG", "insert: SmsnoSentModel9 " + smsnoSentModel.getSmsid());
         try{
-        db = accessBD.getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put(CLIENTID,smsnoSentModel.getClientid());
-        cv.put(MESSAGE,smsnoSentModel.getMessage());
-        cv.put(SMSID,smsnoSentModel.getSmsid());
-        db.insert(SMSFAILLED,null,cv);
-        success = true;
+            db = accessBD.getWritableDatabase();
+            ContentValues cv = new ContentValues();
+            cv.put(CLIENTID,smsnoSentModel.getClientid());
+            cv.put(MESSAGE,smsnoSentModel.getMessage());
+            cv.put(SMSID,smsnoSentModel.getSmsid());
+       long rslt = db.insert(SMSFAILLED, null, cv);
+        Log.d("TAG", "insert: SmsnoSentModel " + rslt);
+        success = rslt != -1;
+
         }catch (Exception e){
             success=false;
-        }
+            Log.d("TAG", "insert: SmsnoSentModel ");
 
+        }
         return success;
     }
 
@@ -54,7 +61,6 @@ public static final String MESSAGE = "message";
             if (rslt != -1) {
                 success = true;
             }
-            db.close();
         }catch (Exception e){
             //do nthing
         }
@@ -67,17 +73,20 @@ public static final String MESSAGE = "message";
         ArrayList<SmsnoSentModel> smsnoSentModels = new ArrayList<>();
         try {
             Cursor cursor = db.query(SMSFAILLED,null,"id > 0",null,null,null,null);
-            if (cursor != null){
-                cursor.moveToFirst();
+            if (cursor != null && cursor.moveToFirst()) {
                 do {
-                    ClientModel client = accessLocalClient.recupUnClient(cursor.getInt(1));
-                    SmsnoSentModel sms = new SmsnoSentModel(cursor.getInt(0), client,cursor.getString(2), cursor.getInt(3));
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
+                    int clientId = cursor.getInt(cursor.getColumnIndexOrThrow(CLIENTID));
+                    String message = cursor.getString(cursor.getColumnIndexOrThrow(MESSAGE));
+                    int smsId = cursor.getInt(cursor.getColumnIndexOrThrow(SMSID));
+                    ClientModel client = accessLocalClient.recupUnClient(clientId);
+                    SmsnoSentModel sms = new SmsnoSentModel(id, client, message, smsId);
                     smsnoSentModels.add(sms);
-                }while(cursor.moveToNext());
+                } while(cursor.moveToNext());
                 cursor.close();
             }
         }catch (Exception e){
-            //do nothing
+            Log.e("TAG", "listSmsnoSent error: ", e);
         }
 
       return smsnoSentModels;

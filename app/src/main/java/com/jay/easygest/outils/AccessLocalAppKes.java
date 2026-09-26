@@ -1,18 +1,12 @@
 package com.jay.easygest.outils;
 
-import static com.jay.easygest.outils.VariablesStatique.TABLE_USEDKEY;
-
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.util.Log;
-
 import com.jay.easygest.model.AppKessModel;
 
-import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
 
 public class AccessLocalAppKes {
 
@@ -22,23 +16,19 @@ public class AccessLocalAppKes {
     public static final String BASECODE = "basecode";
     public static final String TELEPHONE = "telephone";
     public static final String ADRESSEELECTRO = "adresseelectro";
-
-    public static final String DATELICENCE = "datelicence";
-    public static final String DUREELICENCE = "dureelicence";
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase bd;
 
     public AccessLocalAppKes(Context context) {
-        accessBD = new MySqliteOpenHelper(context, null);
+        accessBD =  MySqliteOpenHelper.getInstance(context, null);
     }
 
     public AppKessModel getAppkes() {
 
         ArrayList<AppKessModel> _appKessModels = new ArrayList<>();
         AppKessModel appKessModel;
-
+        bd = accessBD.getReadableDatabase();
         try {
-            bd = accessBD.getReadableDatabase();
             String req = "select * from APPPKES";
             Cursor cursor = bd.rawQuery(req, null);
             cursor.moveToFirst();
@@ -65,14 +55,13 @@ public class AccessLocalAppKes {
 
     /**
      * permet de mettre a jour les infos generales sans la cle et app number
-     *
      * @param appKessModel Le model
      * @return true si reussi sinon faux
      */
     public boolean updateAppkes(AppKessModel appKessModel) {
         boolean success = false;
+        bd = accessBD.getWritableDatabase();
         try {
-            bd = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put(OWNER, appKessModel.getOwner());
             cv.put(BASECODE, appKessModel.getBasecode());
@@ -91,89 +80,60 @@ public class AccessLocalAppKes {
 
     /**
      * permet de mettre a jour la cle d'activation du produit
-     *
-     * @param appKessModel   gestIonnaire d'activation
-     * @param appcredentials Les credentials
+     * @param appKessModel gestIonnaire d'activation
      * @return boolean
      */
-    public boolean updateAppkesKey(AppKessModel appKessModel, String[] appcredentials) {
+    public boolean updateAppkesKey(AppKessModel appKessModel) {
         boolean success = false;
         bd = accessBD.getWritableDatabase();
         bd.beginTransaction();
         try {
 
             ContentValues appkey_cv = new ContentValues();
-            ContentValues usedkey_cv = new ContentValues();
-
-            Timestamp timestamp = new Timestamp(new Date().getTime());
-            long temp_restant = Long.parseLong(appcredentials[6]) - (new Date().getTime());
-            long duree_licence = MesOutils.getDureeLicence(appKessModel.getApppkey()) + temp_restant;
 
             appkey_cv.put(APPPKEY, appKessModel.getApppkey());
-            appkey_cv.put(DATELICENCE, timestamp.getTime());
-            appkey_cv.put(DUREELICENCE, duree_licence);
-            int rslt = bd.update(VariablesStatique.TABLE_APPPKES, appkey_cv, APPNUMBER + "= ?", new String[] {appcredentials[0]} );
+            int rslt = bd.updateWithOnConflict(VariablesStatique.TABLE_APPPKES, appkey_cv, APPNUMBER + "= ?", new String[] {String.valueOf(appKessModel.getAppnumber())},1 );
             if (rslt > 0) {
-                usedkey_cv.put("cle",appKessModel.getApppkey());
-                long rslt2 = bd.insertOrThrow(TABLE_USEDKEY,null,usedkey_cv);
-                if (rslt2 != -1) {
-                    success = true;
-                    bd.setTransactionSuccessful();
-                }
+                bd.setTransactionSuccessful();
+                success = true;
 
             }
         } catch (Exception e) {
-            // do nothing
             return false;
         }finally {
-            bd.endTransaction();
+            if (bd.inTransaction()){
+                bd.endTransaction();
+            }
         }
         return success;
     }
 
 
     /**
-     * permet de mettre a jour la cle d'activation du produit
+     * creer une agence
      *
-     * @param appcredentials Les credentials
+     * @param appKessModel   gestIonnaire d'activation
      * @return boolean
      */
-    public boolean newupdateAppkesKey(String cleproduit, String _appnumber, String[] appcredentials) {
+    public boolean createAgence(AppKessModel appKessModel) {
         boolean success = false;
         bd = accessBD.getWritableDatabase();
-        bd.beginTransaction();
         try {
 
-            ContentValues cv = new ContentValues();
-            Timestamp timestamp = new Timestamp(new Date().getTime());
-
-            long temp_restant = Long.parseLong(appcredentials[6]) - (new Date().getTime());
-            long duree_licence = MesOutils.getDureeLicence(cleproduit) + temp_restant;
-
-            cv.put(APPNUMBER, _appnumber);
-            cv.put(APPPKEY, cleproduit);
-            cv.put(DATELICENCE, timestamp.getTime());
-            cv.put(DUREELICENCE, duree_licence);
-            cv.put(OWNER, appcredentials[2]);
-            cv.put(TELEPHONE,appcredentials[4]);
-            cv.put(ADRESSEELECTRO,appcredentials[7]);
-            cv.put(BASECODE,appcredentials[3]);
-
-//            int rslt = bd.update("APPPKES", cv, APPNUMBER + "=" + Integer.parseInt(appcredentials[0]), null);
-            long rslt = bd.insertOrThrow(VariablesStatique.TABLE_APPPKES,null,cv);
-            if (rslt != -1) {
-                bd.delete(VariablesStatique.TABLE_APPPKES,APPNUMBER + "= ?", new String[] {appcredentials[0]});
-                success = true;
-
-                bd.setTransactionSuccessful();
-            }
+        ContentValues appkey_cv = new ContentValues();
+        appkey_cv.put(OWNER, appKessModel.getOwner());
+        appkey_cv.put(BASECODE, appKessModel.getBasecode());
+        appkey_cv.put(TELEPHONE, appKessModel.getTelephone());
+        appkey_cv.put(ADRESSEELECTRO, appKessModel.getAdresseelectro());
+        int rslt = bd.updateWithOnConflict(VariablesStatique.TABLE_APPPKES, appkey_cv, APPNUMBER + "= ?", new String[] {String.valueOf(appKessModel.getAppnumber())},1 );
+        if (rslt > 0){
+            success = true;
+        }
         } catch (Exception e) {
-            // do nothing
-            return false ;
-
-        }finally {
-            bd.endTransaction();
+            return false;
         }
         return success;
     }
+
+
 }
