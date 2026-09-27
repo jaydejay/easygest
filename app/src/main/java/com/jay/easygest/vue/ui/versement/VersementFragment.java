@@ -136,7 +136,7 @@ public class VersementFragment extends Fragment implements CheckProductKey {
                                             SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                             smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
                                             Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-                                            smsSender.sentReceiver(smsnoSentModel);
+                                            smsSender.sentReiceiver(smsnoSentModel);
 
                                         } else {
                                             Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();

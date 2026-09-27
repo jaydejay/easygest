@@ -56,9 +56,9 @@ public class ArticlesActivity extends AppCompatActivity {
         binding = ActivityArticlesBinding.inflate(getLayoutInflater());
         imageViewModel = new ViewModelProvider(this).get(ImageViewModel.class);
        int itemid = this.getIntent().getIntExtra("itemclickedId",1);
-//       if (itemid == R.id.article_popup_modifier_designation){
-//           binding.llArticleBtn.setVisibility(View.GONE);
-//       }
+       if (itemid == R.id.article_popup_modifier_designation){
+           binding.llArticleBtn.setVisibility(View.GONE);
+       }
         initimagesDrawble();
          activityResultLauncherFace = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->{
             if (result.getData() != null && result.getResultCode() == RESULT_OK){

@@ -314,7 +314,7 @@ public class  AccountFragment extends Fragment implements CheckProductKey {
         SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody_2);
         smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
         Intent intent_to = new Intent(getActivity(), AfficherclientActivity.class);
-        smsSender.sentReceiver(smsnoSentModel);
+        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

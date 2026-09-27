@@ -146,7 +146,7 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                     SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
                                     smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
                                     Intent intent_to = new Intent(this, AfficherversementaccActivity.class);
-                                    smsSender.sentReceiver(smsnoSentModel);
+                                    smsSender.sentReiceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);

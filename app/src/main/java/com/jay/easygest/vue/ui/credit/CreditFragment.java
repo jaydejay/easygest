@@ -299,7 +299,7 @@ public class CreditFragment extends Fragment implements CheckProductKey {
 
                                                                             SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
                                                                             smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-                                                                            smsSender.sentReceiver(smsnoSentModel);
+                                                                            smsSender.sentReiceiver(smsnoSentModel);
                                                                             messageSender(client, creditModel, date, total_reste_client, destinationAdress);
                                                                         }else {
                                                                             Toast.makeText(getContext(), "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
@@ -358,7 +358,7 @@ public class CreditFragment extends Fragment implements CheckProductKey {
         Log.d("TAG", "creerPremierCredit4: smsnoSentModel2 " + smsnoSentModel.getSmsid());
         smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
         Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-        smsSender.sentReceiver(smsnoSentModel);
+        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

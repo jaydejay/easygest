@@ -27,7 +27,6 @@ public class ListecreditsclientFragment extends Fragment {
     private FragmentListecreditsclientBinding binding;
 
     private ListecreditClientAdapter adapter;
-    private Creditcontrolleur creditcontrolleur;
     private ClientViewModel clientViewModel;
     private  ArrayList<CreditModel> listecredits;
 
@@ -39,7 +38,7 @@ public class ListecreditsclientFragment extends Fragment {
         View root = binding.getRoot();
         CreditViewModel creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
-        creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
+        Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
         listecredits = creditViewModel.getCredits_client_soldes_ou_non().getValue();
 //        hideSomeItem();
         creerListe();

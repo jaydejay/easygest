@@ -67,7 +67,7 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
     }
 
     @Override
-    public void checkProductKey(@Nullable NavController navController) {
+    public void checkProductKey(NavController navController) {
         Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
         AppKessModel appKessModel = usercontrolleur.getAppCredentials();
         MesOutils.checkProductKey(navController,appKessModel);

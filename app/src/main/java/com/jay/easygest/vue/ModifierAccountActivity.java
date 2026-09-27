@@ -176,7 +176,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
                             SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
                             smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
                             Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                            smsSender.sentReceiver(smsnoSentModel);
+                            smsSender.sentReiceiver(smsnoSentModel);
 
                         }else {
                             Intent intent = new Intent(ModifierAccountActivity.this, AfficherAccountActivity.class);

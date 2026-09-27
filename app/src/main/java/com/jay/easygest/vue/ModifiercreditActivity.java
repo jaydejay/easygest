@@ -181,7 +181,7 @@ public class ModifiercreditActivity extends AppCompatActivity {
                             smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
                             Intent intent_to = new Intent(this, AffichercreditActivity.class);
 
-                            smsSender.sentReceiver(smsnoSentModel);
+                            smsSender.sentReiceiver(smsnoSentModel);
 
                         }else {
                             Intent intent = new Intent(ModifiercreditActivity.this, AffichercreditActivity.class);

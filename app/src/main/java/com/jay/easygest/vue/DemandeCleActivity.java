@@ -1,8 +1,5 @@
 package com.jay.easygest.vue;
 
-import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
-import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS_2;
-
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -13,11 +10,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-import com.jay.easygest.R;
 import com.jay.easygest.databinding.ActivityDemandeCleBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.SmsnoSentModel;
