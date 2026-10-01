@@ -47,7 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class  AccountFragment extends Fragment implements CheckProductKey {
+public class  AccountFragment extends Fragment  {
 
     private SessionManagement sessionManagement;
 
@@ -82,8 +82,8 @@ public class  AccountFragment extends Fragment implements CheckProductKey {
         smsSender = new SmsSender(getContext(), getActivity());
         spinnerArt1 =  binding.spinneraccArticle1;
         spinnerArt2 = binding.spinneraccArticle2;
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        NavController navController = NavHostFragment.findNavController(this) ;
+//        checkProductKey(navController);
         initFragment();
         creerAccount();
         chargerArticlesDeBqd();
@@ -92,12 +92,12 @@ public class  AccountFragment extends Fragment implements CheckProductKey {
         return binding.getRoot();
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
 
     private void initFragment(){
         AppKessModel appKessModel = accessLocalAppKes.getAppkes();

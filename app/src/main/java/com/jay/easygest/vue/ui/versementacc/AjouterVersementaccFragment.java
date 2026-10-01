@@ -41,7 +41,7 @@ import java.util.Objects;
  * Use the {@link AjouterVersementaccFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class AjouterVersementaccFragment extends Fragment implements CheckProductKey {
+public class AjouterVersementaccFragment extends Fragment {
 
     private SessionManagement sessionManagement;
 
@@ -77,7 +77,7 @@ public class AjouterVersementaccFragment extends Fragment implements CheckProduc
         client = clientViewModel.getClient().getValue();
         accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        checkProductKey(navController);
 
     }
 
@@ -90,12 +90,12 @@ public class AjouterVersementaccFragment extends Fragment implements CheckProduc
         return binding.getRoot();
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void ajouterversement(){
         binding.btnversementacc.setOnClickListener(v -> {
             binding.btnversementacc.setEnabled(false);

@@ -35,7 +35,7 @@ import com.jay.easygest.vue.ui.credit.CreditViewModel;
 
 import java.util.Objects;
 
-public class VersementFragment extends Fragment implements CheckProductKey {
+public class VersementFragment extends Fragment  {
 
     private static final int MY_PERMISSIONS_REQUEST_SEND_SMS = 2;
     private SessionManagement sessionManagement;
@@ -62,19 +62,19 @@ public class VersementFragment extends Fragment implements CheckProductKey {
         client = clientViewModel.getClient().getValue();
         creditcontrolleur.setRecapTcreditClient(client);
 
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        NavController navController = NavHostFragment.findNavController(this) ;
+//        checkProductKey(navController);
         ajouterversement();
         desactiverEditextCodeclient();
         return binding.getRoot();
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void ajouterversement(){
         binding.btnversement.setOnClickListener(v -> {
             binding.btnversement.setEnabled(false);

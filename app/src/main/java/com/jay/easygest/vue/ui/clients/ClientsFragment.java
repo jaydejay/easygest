@@ -27,7 +27,7 @@ import com.jay.easygest.vue.MainActivity;
 import java.util.ArrayList;
 
 
-public class ClientsFragment extends Fragment implements CheckProductKey {
+public class ClientsFragment extends Fragment {
 
     private Clientcontrolleur clientcontrolleur;
     private ClientViewModel clientViewModel;
@@ -45,18 +45,18 @@ public class ClientsFragment extends Fragment implements CheckProductKey {
         clientcontrolleur.listeClients();
         binding = FragmentClientBinding.inflate(inflater,container,false);
        View root = binding.getRoot();
-       NavController navController = NavHostFragment.findNavController(this) ;
-       checkProductKey(navController);
+//       NavController navController = NavHostFragment.findNavController(this) ;
+//       checkProductKey(navController);
        creerListe();
        rechercherclient();
        return root;
     }
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void creerListe() {
         try {
             ArrayList<ClientModel> listeclients = clientViewModel.getListeClients().getValue();

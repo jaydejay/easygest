@@ -38,10 +38,13 @@ import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
+import com.jay.easygest.outils.SenderSms;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.SmsSender;
+import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
+import com.jay.easygest.vue.SmsSenderActivity;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 
@@ -51,7 +54,7 @@ import java.util.Map;
 import java.util.Objects;
 
 
-public class CreditFragment extends Fragment implements CheckProductKey {
+public class CreditFragment extends Fragment {
 
     private static final int MY_PERMISSIONS_REQUEST_SEND_SMS = 1;
     private SessionManagement sessionManagement;
@@ -87,7 +90,7 @@ public class CreditFragment extends Fragment implements CheckProductKey {
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
         appKessModel = accessLocalAppKes.getAppkes();
         NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        checkProductKey(navController);
         this.initFragment();
         getSelectedArticle1();
         getSelectedArticle2();
@@ -95,12 +98,12 @@ public class CreditFragment extends Fragment implements CheckProductKey {
 
         return  binding.getRoot();
     }
-    @Override
-    public void checkProductKey( NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey( NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
 
 //    @Override
 //    public void checkProductKey(Intent intent_to) {}
@@ -277,7 +280,6 @@ public class CreditFragment extends Fragment implements CheckProductKey {
                                                                         data.put("article2",article2);
 
                                                                         CreditModel creditModel =  this.creditcontrolleur.creerCredit(data);
-                                                                        Log.d("TAG", "creerPremierCredit1: " + creditModel);
                                                                         if (creditModel != null) {
 
                                                                             ClientModel client = clientcontrolleur.recupererClient(creditModel.getClient().getId());
@@ -297,10 +299,17 @@ public class CreditFragment extends Fragment implements CheckProductKey {
                                                                                     +"votre nouveau code est : "+ client.getCodeclient()+"\n"
                                                                                     +"merci de votre compréhension";
 
-                                                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
-                                                                            smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-                                                                            smsSender.sentReiceiver(smsnoSentModel);
-                                                                            messageSender(client, creditModel, date, total_reste_client, destinationAdress);
+//                                                                                SenderSms.sendSMS(getActivity(), destinationAdress, messageBody_2);
+
+                                                                                Intent intent = new Intent(getActivity(), SmsSenderActivity.class);
+                                                                                intent.putExtra("phonenumber",destinationAdress);
+                                                                                intent.putExtra("message",messageBody_2);
+                                                                                startActivity(intent);
+//                                                                                binding.btncreercredit.setEnabled(true);
+//                                                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
+//                                                                            smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
+//                                                                            smsSender.sentReiceiver(smsnoSentModel);
+//                                                                            messageSender(client, creditModel, date, total_reste_client, destinationAdress);
                                                                         }else {
                                                                             Toast.makeText(getContext(), "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                             binding.btncreercredit.setEnabled(true);

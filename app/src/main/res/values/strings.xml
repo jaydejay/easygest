@@ -251,4 +251,8 @@
     <string name="appnumber">numero d\'appli</string>
     <string name="ajouter_un_account">Ajouter un account</string>
     <string name="ajouter_un_credit">Ajouter un credit</string>
+    <string name="agence_title">" Votre agence"</string>
+    <string name="num_de_phone">Numéro de téléphone</string>
+    <string name="message">Message</string>
+    <string name="envoyer_le_sms">Envoyer le SMS</string>
 </resources>

@@ -27,7 +27,7 @@ import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import java.util.ArrayList;
 
 
-public class ListecreditFragment extends Fragment implements CheckProductKey {
+public class ListecreditFragment extends Fragment {
 
 
     private SessionManagement sessionManagement;
@@ -45,18 +45,18 @@ public class ListecreditFragment extends Fragment implements CheckProductKey {
         Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
         creditcontrolleur.listecredits();
         creditViewModel = new  ViewModelProvider(this).get(CreditViewModel.class);
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        NavController navController = NavHostFragment.findNavController(this) ;
+//        checkProductKey(navController);
         creerListe();
         recherchercredit();
         return root;
     }
-    @Override
-    public void checkProductKey(NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void creerListe() {
         try {
             listecredits = creditViewModel.getCredits().getValue();

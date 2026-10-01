@@ -26,7 +26,7 @@ import java.util.ArrayList;
  * Use the {@link ListeVersementaccFragment#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class  ListeVersementaccFragment extends Fragment implements CheckProductKey {
+public class  ListeVersementaccFragment extends Fragment {
     private FragmentListeVersementaccBinding binding;
 
     private ArrayList<VersementsaccModel> versements;
@@ -51,8 +51,8 @@ public class  ListeVersementaccFragment extends Fragment implements CheckProduct
         VersementaccViewModel versementaccViewModel = new ViewModelProvider(this).get(VersementaccViewModel.class);
         versements = new ArrayList<>();
         versements = versementaccViewModel.getMlisteversementacc().getValue();
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        NavController navController = NavHostFragment.findNavController(this) ;
+//        checkProductKey(navController);
     }
 
     @Override
@@ -63,12 +63,12 @@ public class  ListeVersementaccFragment extends Fragment implements CheckProduct
         return binding.getRoot();
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void creerliste(){
         VersementaccAdapter adapter = new VersementaccAdapter(versements, getContext());
 //        VersementaccAdapter adapter = new ListeversementAdapter(versements, getContext());

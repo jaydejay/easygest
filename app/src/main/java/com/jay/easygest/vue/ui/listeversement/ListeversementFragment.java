@@ -29,7 +29,7 @@ import com.jay.easygest.vue.ui.versement.VersementViewModel;
 import java.util.ArrayList;
 
 
-public class ListeversementFragment extends Fragment implements CheckProductKey {
+public class ListeversementFragment extends Fragment {
 
     private SessionManagement sessionManagement;
     private ListeversementAdapter adapter;
@@ -48,20 +48,20 @@ public class ListeversementFragment extends Fragment implements CheckProductKey 
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
 
         View root = binding.getRoot();
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
+//        NavController navController = NavHostFragment.findNavController(this) ;
+//        checkProductKey(navController);
         creerListe();
         rechercherversement();
         return root;
     }
 
 
-    @Override
-    public void checkProductKey(NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    @Override
+//    public void checkProductKey(NavController navController) {
+//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
+//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
+//        MesOutils.checkProductKey(navController,appKessModel);
+//    }
     public void creerListe() {
 
         ArrayList<VersementsModel> listeversements = new ArrayList<>();

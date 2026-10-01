@@ -46,7 +46,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Objects;
 
-public class AfficherAccountActivity extends AppCompatActivity implements CheckProductKey {
+public class AfficherAccountActivity extends AppCompatActivity {
 
     private ActivityAfficherAccountBinding binding;
     private SessionManagement sessionManagement;
@@ -83,7 +83,7 @@ public class AfficherAccountActivity extends AppCompatActivity implements CheckP
         appKessModel = accessLocalAppKes.getAppkes();
 //        NavHostFragment navHostFragment = new NavHostFragment();
 
-        checkProductKey((NavController) null);
+//        checkProductKey((NavController) null);
         afficheraccount();
         modifierdateaccont();
         affichermodifarticle1Form();
@@ -99,10 +99,10 @@ public class AfficherAccountActivity extends AppCompatActivity implements CheckP
 
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
+//    @Override
+//    public void checkProductKey(@Nullable NavController navController) {
 //        MesOutils.checkProductKey(navController,appKessModel);
-    }
+//    }
 
 //    @Override
 //    public void checkProductKey(Intent intent ) {
