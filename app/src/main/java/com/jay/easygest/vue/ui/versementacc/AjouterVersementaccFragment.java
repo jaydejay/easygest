@@ -46,7 +46,7 @@ public class AjouterVersementaccFragment extends Fragment {
     private SessionManagement sessionManagement;
 
     private FragmentAjouterVersementaccBinding binding;
-    private SmsSender smsSender ;
+//    private SmsSender smsSender ;
     private ClientViewModel clientViewModel;
     private ClientModel client;
     private AccountViewModel accountViewModel;
@@ -72,11 +72,11 @@ public class AjouterVersementaccFragment extends Fragment {
         sessionManagement = new SessionManagement(requireContext());
         versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(getActivity());
 
-        smsSender = new SmsSender(getContext(), getActivity());
+//        smsSender = new SmsSender(getContext(), getActivity());
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         client = clientViewModel.getClient().getValue();
         accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
-       NavController navController = NavHostFragment.findNavController(this) ;
+//       NavController navController = NavHostFragment.findNavController(this) ;
 //        checkProductKey(navController);
 
     }
@@ -152,11 +152,12 @@ public class AjouterVersementaccFragment extends Fragment {
                                             +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre account"+"\n"
                                             +"le "+date+"\n"
                                             +"reste à payer : "+total_reste_account ;
+                                    MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody,client.getId());
 
-                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-                                    smsSender.sentReiceiver(smsnoSentModel );
+//                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                                    Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
+//                                    smsSender.sentReiceiver(smsnoSentModel );
 
                                 } else {
                                     Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();

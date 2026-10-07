@@ -93,7 +93,8 @@
             android:label="@string/modif_credit" />
         <activity
             android:name=".vue.AffichercreditActivity"
-            android:label="@string/recap_credit" />
+            android:label="@string/recap_credit"
+            android:parentActivityName=".vue.AfficherclientActivity"/>
         <activity
             android:name=".vue.AfficherCreditsClientActivity"
             android:exported="false"
@@ -119,7 +120,7 @@
         <activity
             android:name=".vue.AfficheversementActivity"
             android:label="@string/info_versement"
-            android:parentActivityName=".vue.GestionActivity" />
+            android:parentActivityName=".vue.AfficherclientActivity" />
         <activity
             android:name=".vue.ParametresActivity"
             android:label="@string/parametre"

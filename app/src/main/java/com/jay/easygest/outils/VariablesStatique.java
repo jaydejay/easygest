@@ -4,7 +4,7 @@ public abstract class VariablesStatique {
 
     public static final String AUTH_SHARED_PREF_COMPTE_CREATED = "is_compte_utilisateur_created";
     public static final String AUTH_SHARED_PREF_KEY_ACTIVATED = "is_key_activated";
-    public static final String AUTH_SHARED_PREF_FREE_KEY_ACTIVATED = "is_free_key_activated";
+
     public static final String AUTH_SHARED_PREF_LICENCE_STATUS = "is_licence_expired";
     public static final String APPNUMBER = "appnumber";
 
@@ -52,7 +52,6 @@ public abstract class VariablesStatique {
     public static final String EMULATEUR_1_TELEPHONE = "5554";
     public static final String DATABASE_NAME = "gestioncredit.db";
     public static final String BACKUP_DATABASE_NAME = "easygestdata.db";
-    public static final String EMU_BACKUP_DATABASE_NAME = "emueasygestdata.db";
     public static final String DEVELOPER_PHONE = "+2250556287703";
     public static final String AUTH_SHARED_PREF_AGENCE_CREATED = "is_agence_created";
     public static String  STR = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789";

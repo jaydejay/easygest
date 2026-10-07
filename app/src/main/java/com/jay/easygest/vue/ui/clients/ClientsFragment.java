@@ -76,7 +76,7 @@ public class ClientsFragment extends Fragment {
 
         for (ClientModel client: listeclients) {
 
-            if (client.getCodeclient().contains(mtext) || client.getNom().contains(mtext) || client.getPrenoms().contains(mtext)  ){
+            if (client.getCodeclient().contains(mtext.toLowerCase()) || client.getNom().contains(mtext.toLowerCase()) || client.getPrenoms().contains(mtext.toLowerCase())  ){
                 filterliste.add(client);
             }
 

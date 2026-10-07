@@ -26,7 +26,8 @@
         android:hint="@string/num_de_phone"
         android:layout_gravity="center_horizontal"
         android:autofillHints="Numéro de téléphone"
-        android:inputType="phone"/>
+        android:inputType="phone"
+        android:visibility="gone"/>
 
     <EditText
         android:id="@+id/editMessage"
@@ -39,7 +40,8 @@
         android:hint="@string/message"
         android:autofillHints="Message"
         android:inputType="textMultiLine"
-        android:minLines="3"/>
+        android:minLines="3"
+        android:visibility="gone"/>
 
     <Button
         android:id="@+id/buttonSend"
@@ -47,7 +49,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_gravity="center_horizontal"
-        android:text="@string/envoyer_le_sms"/>
+        android:text="@string/envoyer_le_sms"
+        android:visibility="gone"/>
 
     <TextView
         android:id="@+id/textStatus"
@@ -56,6 +59,16 @@
         android:layout_marginTop="24dp"
         android:layout_gravity="center_horizontal"
         android:textStyle="bold"/>
+
+        <Button
+            android:id="@+id/buttonRedirectToCredits"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/liste_credit"
+            android:visibility="gone"/>
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

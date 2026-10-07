@@ -6,7 +6,6 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,33 +17,22 @@ import android.widget.Toast;
 
 //import androidx.annotation.NonNull;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentCreditBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
-import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
-import com.jay.easygest.outils.SenderSms;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
-import com.jay.easygest.outils.VariablesStatique;
-import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
-import com.jay.easygest.vue.SmsSenderActivity;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 
@@ -62,7 +50,7 @@ public class CreditFragment extends Fragment {
     private Creditcontrolleur creditcontrolleur;
     private Clientcontrolleur clientcontrolleur;
     private ClientViewModel clientViewModel;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private AppKessModel appKessModel;
     private Spinner spinnerArt1;
     private Spinner spinnerArt2;
@@ -86,10 +74,10 @@ public class CreditFragment extends Fragment {
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(getContext());
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
-        smsSender = new SmsSender(getContext(), getActivity());
+//        smsSender = new SmsSender(getContext(), getActivity());
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
         appKessModel = accessLocalAppKes.getAppkes();
-        NavController navController = NavHostFragment.findNavController(this) ;
+//        NavController navController = NavHostFragment.findNavController(this) ;
 //        checkProductKey(navController);
         this.initFragment();
         getSelectedArticle1();
@@ -186,8 +174,8 @@ public class CreditFragment extends Fragment {
         binding.btncreercredit.setOnClickListener(v -> {
             try{
                 binding.btncreercredit.setEnabled(false);
-                String nomclient = Objects.requireNonNull(binding.edittxtcreernom.getText()).toString().trim();
-                String prenomsclient = Objects.requireNonNull(binding.edittxtcreerprenoms.getText()).toString().trim();
+                String nomclient = Objects.requireNonNull(binding.edittxtcreernom.getText()).toString().trim().toLowerCase();
+                String prenomsclient = Objects.requireNonNull(binding.edittxtcreerprenoms.getText()).toString().trim().toLowerCase();
                 String article1prix = Objects.requireNonNull(binding.edittxtcreerarticle1prix.getText()).toString().trim();
                 String article1qte = Objects.requireNonNull(binding.edittxtcreerNbrarticle1.getText()).toString().trim();
                 String article2prix  = Objects.requireNonNull(binding.edittxtcreerarticle2prix.getText()).toString().trim();
@@ -288,28 +276,8 @@ public class CreditFragment extends Fragment {
                                                                             clientViewModel.getClient().setValue(client);
 
                                                                             int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue() != null ? creditcontrolleur.getRecapTresteClient().getValue() : 0;
-                                                                            String destinationAdress = "+225"+client.getTelephone();
-
-//                            String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-                                                                            String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
-                                                                                    +"cher(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
-                                                                                    +"suite a un réaménagement structurel nous vous rappelons l'etat de votre compte"+"\n"
-                                                                                    +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
-                                                                                    +"reste à payer : "+ total_reste_client +"\n"
-                                                                                    +"votre nouveau code est : "+ client.getCodeclient()+"\n"
-                                                                                    +"merci de votre compréhension";
-
-//                                                                                SenderSms.sendSMS(getActivity(), destinationAdress, messageBody_2);
-
-                                                                                Intent intent = new Intent(getActivity(), SmsSenderActivity.class);
-                                                                                intent.putExtra("phonenumber",destinationAdress);
-                                                                                intent.putExtra("message",messageBody_2);
-                                                                                startActivity(intent);
-//                                                                                binding.btncreercredit.setEnabled(true);
-//                                                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
-//                                                                            smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-//                                                                            smsSender.sentReiceiver(smsnoSentModel);
-//                                                                            messageSender(client, creditModel, date, total_reste_client, destinationAdress);
+//
+                                                                            messageSender(client, creditModel, date, total_reste_client);
                                                                         }else {
                                                                             Toast.makeText(getContext(), "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                             binding.btncreercredit.setEnabled(true);
@@ -345,8 +313,10 @@ public class CreditFragment extends Fragment {
         });
     }
 
-    private void messageSender(ClientModel client, CreditModel creditModel, String date, int total_reste_client, String destinationAdress) {
-        Log.d("TAG", "creerPremierCredit4: client " + client);
+    private void messageSender(ClientModel client, CreditModel creditModel, String date, int total_reste_client) {
+        String destinationAdress = "+225"+client.getTelephone();
+//      String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
+
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                 +"bienvenu(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
                 +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
@@ -361,13 +331,11 @@ public class CreditFragment extends Fragment {
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ client.getCodeclient()+"\n"
                 +"merci de votre compréhension";
-        Log.d("TAG", "creerPremierCredit4: client2 " + client.getId());
-        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
-        Log.d("TAG", "creerPremierCredit4: smsnoSentModel1 " + smsnoSentModel);
-        Log.d("TAG", "creerPremierCredit4: smsnoSentModel2 " + smsnoSentModel.getSmsid());
-        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-        Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-        smsSender.sentReiceiver(smsnoSentModel);
+        MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,client.getId());
+//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
+//        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
+//        Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
+//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

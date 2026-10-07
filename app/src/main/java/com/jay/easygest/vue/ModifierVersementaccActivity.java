@@ -22,12 +22,10 @@ import com.jay.easygest.databinding.ActivityModifierVersementaccBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsaccModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.versementacc.VersementaccViewModel;
 
@@ -37,7 +35,7 @@ import java.util.Objects;
 public class ModifierVersementaccActivity extends AppCompatActivity {
 
     private SessionManagement sessionManagement ;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private AccessLocalAppKes accessLocalAppKes;
     private ActivityModifierVersementaccBinding binding;
     private Versementacccontrolleur versementacccontrolleur;
@@ -57,7 +55,7 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         sessionManagement = new SessionManagement(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         accessLocalAppKes = new AccessLocalAppKes(this);
         binding = ActivityModifierVersementaccBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -143,10 +141,12 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                             +"total account : "+total_account_client+"\n"
                                             +"reste a payer : "+total_reste_client;
 
-                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    Intent intent_to = new Intent(this, AfficherversementaccActivity.class);
-                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+
+//                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                                    Intent intent_to = new Intent(this, AfficherversementaccActivity.class);
+//                                    smsSender.sentReiceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);

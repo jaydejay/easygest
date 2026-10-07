@@ -30,6 +30,7 @@ import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.SmsSender;
+import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -46,7 +47,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
     private Accountcontroller accountcontroller;
     private Clientcontrolleur clientcontrolleur;
     private ClientModel client;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private AppKessModel appKessModel;
     private  ArticlesModel article1 = null;
     private  ArticlesModel article2 = null;
@@ -72,7 +73,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
         appKessModel = accessLocalAppKes.getAppkes();
         spinnerArt1 = binding.spinnerajoutaccountArticle1;
         spinnerArt2 = binding.spinnerajoutaccountArticle2;
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         init();
         ajouterAccount();
         setContentView(binding.getRoot());
@@ -242,7 +243,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
 
                                                                     int total_account_client = accountcontroller.getRecapTaccountClient().getValue() != null ? accountcontroller.getRecapTaccountClient().getValue() : 0;
                                                                     int total_reste_client = accountcontroller.getRecapTresteClient().getValue() != null ? accountcontroller.getRecapTresteClient().getValue() : 0;
-//                            String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
+//
                                                                     messageSender(clientModel, accountModel, date,total_account_client, total_reste_client);
                                                                 }else {
                                                                     Toast.makeText(this, "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
@@ -273,6 +274,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
 
     private void messageSender(ClientModel clientModel, AccountModel accountModel, String date, int total_account_client, int total_reste_client) {
         String destinationAdress = "+225"+ clientModel.getTelephone();
+//        String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                 + clientModel.getNom() + " "+ clientModel.getPrenoms() +"\n"
                 +"vous avez pris un autre account de "+ accountModel.getSommeaccount()+" FCFA"+"\n"
@@ -280,10 +282,11 @@ public class AjouterAccountActivity extends AppCompatActivity {
                 +"total credit "+ total_account_client +"\n"
                 +"reste à payer : "+ total_reste_client;
 
-        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-        Intent intent_to = new Intent(this, AfficherclientActivity.class);
-        smsSender.sentReiceiver(smsnoSentModel);
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//        Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

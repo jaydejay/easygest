@@ -72,7 +72,6 @@ public class  ListeVersementaccFragment extends Fragment {
     public void creerliste(){
         VersementaccAdapter adapter = new VersementaccAdapter(versements, getContext());
 //        VersementaccAdapter adapter = new ListeversementAdapter(versements, getContext());
-
         binding.lstviewversementacc.setAdapter(adapter);
 
     }

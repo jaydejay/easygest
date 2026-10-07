@@ -190,7 +190,9 @@ public class MySqliteOpenHelper extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase sqLiteDatabase, int oldversion, int newversion) {}
+    public void onUpgrade(SQLiteDatabase sqLiteDatabase, int oldversion, int newversion) {
+
+    }
 
 
     public ContentValues apppPersitence(){

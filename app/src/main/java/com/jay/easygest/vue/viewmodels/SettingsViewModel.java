@@ -4,6 +4,8 @@ package com.jay.easygest.vue.viewmodels;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.jay.easygest.model.SmsnoSentModel;
+
 public class SettingsViewModel extends ViewModel {
 
     private final MutableLiveData<String> owner ;
@@ -15,6 +17,7 @@ public class SettingsViewModel extends ViewModel {
     private final MutableLiveData<String> setting_password ;
 
     private final MutableLiveData<String> creditOrccount ;
+    private final MutableLiveData<SmsnoSentModel> sms ;
 
     public SettingsViewModel() {
 
@@ -25,6 +28,7 @@ public class SettingsViewModel extends ViewModel {
         cle = new MutableLiveData<>();
         creditOrccount = new MutableLiveData<>();
         setting_password = new MutableLiveData<>();
+        sms = new MutableLiveData<>();
     }
 
 
@@ -46,6 +50,8 @@ public class SettingsViewModel extends ViewModel {
     public MutableLiveData<String> getSetting_password() {
         return setting_password;
     }
+
+    public MutableLiveData<SmsnoSentModel> getSms() {return sms;}
 
     public MutableLiveData<String> getCreditOrccount() {return creditOrccount;}
 }

@@ -1,6 +1,5 @@
 package com.jay.easygest.outils;
 
-import static androidx.core.content.ContextCompat.startActivity;
 import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
 
 import android.Manifest;
@@ -23,7 +22,7 @@ import com.jay.easygest.R;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.vue.MainActivity;
+import com.jay.easygest.vue.SmsSenderActivity;
 
 import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
@@ -38,8 +37,6 @@ import java.util.regex.Pattern;
 
 
 public abstract  class MesOutils {
-
-
 
     public enum Level {
         LOW,
@@ -244,24 +241,21 @@ public abstract  class MesOutils {
         return stringBuilder.toString();
     }
 
-    public  static long getSppressionDate(long value){
+    public  static long getSuppressionDate(long value){
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(value);
-        calendar.add(Calendar.MONTH,6);
+        calendar.add(Calendar.MONTH,12);
         return calendar.getTimeInMillis();
     }
     public  static long getSppressionDate2(long value){
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             java.time.Instant instant = java.time.Instant.ofEpochMilli(value);
             java.time.LocalDate ladate = instant.atZone(java.time.ZoneId.systemDefault()).toLocalDate();
-//            java.time.LocalDate date = ladate.plusMonths(12);
-            java.time.LocalDate date = ladate.plusDays(1);
+            java.time.LocalDate date = ladate.plusMonths(12);
+//            java.time.LocalDate date = ladate.plusDays(1);
             return date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
         }else {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTimeInMillis(value);
-            calendar.add(Calendar.HOUR,24);
-            return calendar.getTimeInMillis();
+         return getSuppressionDate(value);
         }
     }
 
@@ -793,6 +787,15 @@ public abstract  class MesOutils {
 
     public static void refreshPage(Context context, Activity activityTo) {
         Intent intent = new Intent(context, activityTo.getClass());
+        context.startActivity(intent);
+    }
+
+    public static void redirectToSmsSender(Context context,String destinationAdress, String messageBody, Integer clientId) {
+        Intent intent = new Intent(context, SmsSenderActivity.class);
+        intent.putExtra("phonenumber",destinationAdress);
+        intent.putExtra("message",messageBody);
+        intent.putExtra("clientId",clientId);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }
 

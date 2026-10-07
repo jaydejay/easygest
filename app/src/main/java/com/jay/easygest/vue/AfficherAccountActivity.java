@@ -15,12 +15,10 @@ import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
 
 import com.jay.easygest.R;
 import com.jay.easygest.controleur.Accountcontroller;
@@ -32,12 +30,9 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
-import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -50,7 +45,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     private ActivityAfficherAccountBinding binding;
     private SessionManagement sessionManagement;
-    private SmsSender smsSender;
     private AppKessModel appKessModel;
     private Accountcontroller accountcontroller;
     private Clientcontrolleur clientcontrolleur;
@@ -72,7 +66,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAfficherAccountBinding.inflate(getLayoutInflater());
         sessionManagement = new SessionManagement(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
 
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
         accountcontroller = Accountcontroller.getAccountcontrolleurInstance(this);
@@ -81,9 +75,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         appKessModel = accessLocalAppKes.getAppkes();
-//        NavHostFragment navHostFragment = new NavHostFragment();
-
-//        checkProductKey((NavController) null);
         afficheraccount();
         modifierdateaccont();
         affichermodifarticle1Form();
@@ -222,8 +213,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
         builder.setPositiveButton(positiveButtonText, (dialog, which)->{
             try {
                 getSelectedArticle();
-                String articleprix = editModifCreditArticle.getText().toString().trim() ;
-                String articleqte = editModifCreditqte.getText().toString().trim() ;
+                String articleprix = Objects.requireNonNull(editModifCreditArticle.getText()).toString().trim() ;
+                String articleqte = Objects.requireNonNull(editModifCreditqte.getText()).toString().trim() ;
                 if (article.getDesignation().equals("Choisir un article") || article.getPrix() == 0 ){
                     Toast.makeText(AfficherAccountActivity.this, "article obligatoire", Toast.LENGTH_SHORT).show();
 
@@ -239,7 +230,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                 Toast.makeText(AfficherAccountActivity.this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                             }else {
                                 int nouvellesommecredit = article_a_modifier.equals("article1") ? account.getSommeaccount() - account.getArticle1().getSomme() + nbrarticle*Integer.parseInt(articleprix) : account.getSommeaccount() - account.getArticle2().getSomme() + nbrarticle*Integer.parseInt(articleprix) ;
-                                if (account.getVersement() > nouvellesommecredit)   {
+                                if (account.getVersement() > nouvellesommecredit) {
                                     Toast.makeText(this, "versement superireur a l'accompte", Toast.LENGTH_SHORT).show();
                                 }else {
                                     AccountModel accountModel = accountcontroller.modifierArticledunAccount(account,articleprix,articleqte,article_a_modifier,article);
@@ -264,6 +255,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
         return builder;
     }
     private void messageSender(ClientModel client, AccountModel accountModel,String date) {
+        String destinationAdress = "+225"+client.getTelephone();
+        // String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                 + client.getNom() + " "+client.getPrenoms() +"\n"
                 +"vous avez modifier l'account "+account.getNumeroaccount()+"\n"
@@ -271,11 +264,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
                 +"ancien account : "+accountModel.getSommeaccount()+"\n"
                 +"nouveau account : "+account.getSommeaccount()+"\n"
                 +"reste à payer : "+accountModel.getReste();
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
 
-        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-        smsSender.smsSendwithInnerClass(messageBody, client.getTelephone(),smsnoSentModel.getSmsid() );
-        Intent intent = new Intent(this, AfficherAccountActivity.class);
-        smsSender.sentReiceiverGeneric(smsnoSentModel,intent);
     }
 
     private void chargerArticlesDeBqd(ArticlesModel articleModel) {
@@ -417,10 +407,11 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                     +"total account "+total_account_client+"\n"
                                     +"reste à payer : "+total_reste_client;
 
-                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                            smsSender.sentReiceiver(smsnoSentModel);
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
+//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//                            smsSender.sentReiceiver(smsnoSentModel);
                         }
                     }
                 });

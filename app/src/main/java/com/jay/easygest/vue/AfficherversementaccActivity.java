@@ -21,12 +21,10 @@ import com.jay.easygest.databinding.ActivityAfficherversementaccBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsaccModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.versementacc.VersementaccViewModel;
@@ -38,7 +36,6 @@ public class AfficherversementaccActivity extends AppCompatActivity {
 
     SessionManagement sessionManagement;
     private AccessLocalAppKes accessLocalAppKes;
-    private SmsSender smsSender;
     private ActivityAfficherversementaccBinding binding;
     private Versementacccontrolleur versementacccontrolleur;
     private Clientcontrolleur clientcontrolleur;
@@ -56,7 +53,7 @@ public class AfficherversementaccActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         sessionManagement = new SessionManagement(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         accessLocalAppKes = new AccessLocalAppKes(this);
         binding = ActivityAfficherversementaccBinding.inflate(getLayoutInflater());
         versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(this);
@@ -157,11 +154,12 @@ public class AfficherversementaccActivity extends AppCompatActivity {
                                         +"total account : "+total_account_client+"\n"
                                         +"reste a payer : "+total_reste_client;
 
-                                SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                                smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                                intent_to.putExtra("smssentmessge"," client notifier");
-                                smsSender.sentReiceiver(smsnoSentModel);
+                                MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//                                SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
+//                                smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                                Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//                                intent_to.putExtra("smssentmessge"," client notifier");
+//                                smsSender.sentReiceiver(smsnoSentModel);
 
 
                             }

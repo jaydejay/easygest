@@ -18,10 +18,8 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 
@@ -35,7 +33,7 @@ public class ModifiercreditActivity extends AppCompatActivity {
     private ActivityModifiercreditBinding binding;
     private CreditModel credit;
     private ClientModel client;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private AppKessModel appKessModel;
 
     @Override
@@ -52,7 +50,7 @@ public class ModifiercreditActivity extends AppCompatActivity {
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
 
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
 
         appKessModel = accessLocalAppKes.getAppkes();
         afficherCredit();
@@ -177,11 +175,12 @@ public class ModifiercreditActivity extends AppCompatActivity {
                                     +"nouveau credit : "+credit_modifier.getSommecredit()+"\n"
                                     +"reste à payer : "+total_reste_client;
 
-                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                            Intent intent_to = new Intent(this, AffichercreditActivity.class);
-
-                            smsSender.sentReiceiver(smsnoSentModel);
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
+//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                            Intent intent_to = new Intent(this, AffichercreditActivity.class);
+//
+//                            smsSender.sentReiceiver(smsnoSentModel);
 
                         }else {
                             Intent intent = new Intent(ModifiercreditActivity.this, AffichercreditActivity.class);

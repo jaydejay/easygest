@@ -5,6 +5,8 @@ import android.content.Context;
 import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalSmsSender;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 
 public class SmsSendercontrolleur {

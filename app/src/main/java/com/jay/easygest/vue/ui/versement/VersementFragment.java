@@ -9,26 +9,18 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.FragmentVersementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
-import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
-import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
@@ -39,7 +31,7 @@ public class VersementFragment extends Fragment  {
 
     private static final int MY_PERMISSIONS_REQUEST_SEND_SMS = 2;
     private SessionManagement sessionManagement;
-    private SmsSender smsSender;
+
     private FragmentVersementBinding binding;
     private Versementcontrolleur versementcontrolleur;
     private ClientViewModel clientViewModel;
@@ -51,7 +43,6 @@ public class VersementFragment extends Fragment  {
                              ViewGroup container, Bundle savedInstanceState) {
 
         sessionManagement = new SessionManagement(requireContext());
-         smsSender = new SmsSender(getContext(), getActivity());
         binding = FragmentVersementBinding.inflate(inflater, container, false);
         this.versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(getContext());
         Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
@@ -128,15 +119,16 @@ public class VersementFragment extends Fragment  {
                                             String prenomsDestinataire = client.getPrenoms();
 
                                             String messageBody = expediteurName +"\n"+"\n"
-                                                    + nomDestinataire + " "+prenomsDestinataire +"\n"
+                                                    + client.getNom() + " "+client.getPrenoms() +"\n"
                                                     +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre credit"+"\n"
                                                     +"le "+date+"\n"
                                                     +"reste à payer : "+total_reste_credit ;
+                                            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody,client.getId());
 
-                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-                                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                            Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-                                            smsSender.sentReiceiver(smsnoSentModel);
+//                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//                                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                                            Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
+//                                            smsSender.sentReiceiver(smsnoSentModel);
 
                                         } else {
                                             Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();

@@ -9,6 +9,8 @@ import android.util.Log;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 
 
@@ -18,6 +20,7 @@ public class AccessLocalSmsSender {
     public static final String CLIENTID = "clientid";
 public static final String MESSAGE = "message";
     public static final String SMSID = "smsid";
+    public static final String STATUS = "status";
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase db;
 //    private final Context context;
@@ -31,23 +34,16 @@ public static final String MESSAGE = "message";
 
     public boolean insert(SmsnoSentModel smsnoSentModel){
         boolean success;
-        Log.d("TAG", "insert: SmsnoSentModel7 " + smsnoSentModel.getClientid());
-        Log.d("TAG", "insert: SmsnoSentModel8 " + smsnoSentModel.getMessage());
-        Log.d("TAG", "insert: SmsnoSentModel9 " + smsnoSentModel.getSmsid());
         try{
             db = accessBD.getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put(CLIENTID,smsnoSentModel.getClientid());
             cv.put(MESSAGE,smsnoSentModel.getMessage());
             cv.put(SMSID,smsnoSentModel.getSmsid());
-       long rslt = db.insert(SMSFAILLED, null, cv);
-        Log.d("TAG", "insert: SmsnoSentModel " + rslt);
-        success = rslt != -1;
-
+            long rslt = db.insert(SMSFAILLED, null, cv);
+            success = rslt != -1;
         }catch (Exception e){
             success=false;
-            Log.d("TAG", "insert: SmsnoSentModel ");
-
         }
         return success;
     }

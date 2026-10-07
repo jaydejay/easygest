@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.telephony.SmsManager
+import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -19,12 +20,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.jay.easygest.R
+import com.jay.easygest.controleur.SmsSendercontrolleur
+import com.jay.easygest.model.SmsnoSentModel
+import com.jay.easygest.vue.viewmodels.SettingsViewModel
+
+private const val MSM_NON_ENVOYE = "non envoyé"
 
 class SmsSenderActivity : AppCompatActivity() {
 
     private lateinit var editPhoneNumber: EditText
     private lateinit var editMessage: EditText
     private lateinit var buttonSend: Button
+    private lateinit var buttonRedirectToListeCredits: Button
     private lateinit var textStatus: TextView
 
     // Actions utilisées pour les PendingIntent renvoyés par le système SMS
@@ -36,10 +43,19 @@ class SmsSenderActivity : AppCompatActivity() {
     // Message en attente d'envoi si la permission vient d'être demandée
     private var pendingPhoneNumber: String? = null
     private var pendingMessage: String? = null
+    private var settingsViewModel: SettingsViewModel? = null
+    private lateinit var smsModel: SmsnoSentModel
+    private var isMessageInserted = false // Flag anti-doublon
+
 
     // --- Listener : statut d'ENVOI (le SMS a-t-il quitté le téléphone ?) ---
     private val smsSentReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            val sms_id = intent.getIntExtra("sms_id", 1)
+            var status = when (resultCode) {
+                Activity.RESULT_OK -> "envoyé"
+                else -> MSM_NON_ENVOYE
+            }
             val statusText = when (resultCode) {
                 Activity.RESULT_OK ->
                     "✅ SMS envoyé avec succès"
@@ -55,7 +71,20 @@ class SmsSenderActivity : AppCompatActivity() {
                     "❌ Échec de l'envoi : code inconnu ($resultCode)"
             }
             textStatus.text = statusText
-            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
+//            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
+            if (status.equals(MSM_NON_ENVOYE)){
+                val smsid = smsModel.smsid
+                if (smsid == sms_id && !isMessageInserted ){
+                    val smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(context)
+                    val success = smsSendercontrolleur.insert(smsModel)
+                    val intenttoaff = Intent(this@SmsSenderActivity, AfficherclientActivity::class.java)
+                    if (success){
+                        isMessageInserted = true // Empêche double insertion
+                        intenttoaff.putExtra("smssentmessge", " client notifier")
+                    }
+                    context.startActivity( intenttoaff, null)
+                }
+            }
         }
     }
 
@@ -78,28 +107,35 @@ class SmsSenderActivity : AppCompatActivity() {
         val bundle: Bundle? = intent.extras
         val destinataire: String? = intent.getStringExtra("phonenumber")
         val message: String? = intent.getStringExtra("message")
-        editPhoneNumber = findViewById(R.id.editPhoneNumber)
-        editPhoneNumber.setText(destinataire)
-        editMessage = findViewById(R.id.editMessage)
-        editMessage.setText(message)
+        val clientId: Int = intent.getIntExtra("clientId",1)
+        smsModel = SmsnoSentModel(clientId, message);
+//        editPhoneNumber = findViewById(R.id.editPhoneNumber)
+//        editPhoneNumber.setText(destinataire)
+//        editMessage = findViewById(R.id.editMessage)
+//        editMessage.setText(message)
         buttonSend = findViewById(R.id.buttonSend)
+        buttonRedirectToListeCredits = findViewById(R.id.buttonRedirectToCredits)
         textStatus = findViewById(R.id.textStatus)
 
         // Enregistrement dynamique des BroadcastReceiver
         registerSmsReceivers()
-
+        sendSmsWithPermissionCheck(destinataire, message)
         buttonSend.setOnClickListener {
-            val phone = editPhoneNumber.text.toString().trim()
-            val message = editMessage.text.toString().trim()
+            buttonSend.isEnabled = false
+//            val phone = editPhoneNumber.text.toString().trim()
+//            val message = editMessage.text.toString().trim()
 
-            if (phone.isEmpty() || message.isEmpty()) {
-                Toast.makeText(this, "Veuillez remplir le numéro et le message", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+//            if (destinataire?.isEmpty() == true || message?.isEmpty() == true) {
+//                Toast.makeText(this, "Veuillez remplir le numéro et le message", Toast.LENGTH_SHORT).show()
+//                buttonSend.isEnabled = true
+//                return@setOnClickListener
+//            }
 
-            sendSmsWithPermissionCheck(phone, message)
+            sendSmsWithPermissionCheck(destinataire, message)
         }
     }
+
+
 
     /**
      * Enregistre les deux receivers qui écoutent les broadcasts déclenchés
@@ -120,12 +156,13 @@ class SmsSenderActivity : AppCompatActivity() {
         }
     }
 
+
     /**
      * Vérifie la permission SEND_SMS. Si elle n'est pas accordée, la demande
      * à l'utilisateur et mémorise le message pour l'envoyer une fois la
      * permission obtenue (voir onRequestPermissionsResult).
      */
-    private fun sendSmsWithPermissionCheck(phone: String, message: String) {
+    private fun sendSmsWithPermissionCheck(phone: String?, message: String?) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -136,8 +173,11 @@ class SmsSenderActivity : AppCompatActivity() {
                 arrayOf(Manifest.permission.SEND_SMS),
                 REQUEST_CODE_SEND_SMS
             )
+//            buttonSend.isEnabled = true
         } else {
-            sendSms(phone, message)
+            Log.d("TAG", "sendSmsWithPermissionCheck: evoie 1 ")
+            sendSms(phone, message, smsModel)
+
         }
     }
 
@@ -152,7 +192,8 @@ class SmsSenderActivity : AppCompatActivity() {
                 val phone = pendingPhoneNumber
                 val message = pendingMessage
                 if (phone != null && message != null) {
-                    sendSms(phone, message)
+                    Log.d("TAG", "onRequestPermissionsResult: envoie 2 ")
+                    sendSms(phone, message,smsModel)
                 }
             } else {
                 Toast.makeText(
@@ -160,6 +201,7 @@ class SmsSenderActivity : AppCompatActivity() {
                     "Permission SEND_SMS refusée : impossible d'envoyer le SMS",
                     Toast.LENGTH_LONG
                 ).show()
+                buttonSend.isEnabled = true
             }
             pendingPhoneNumber = null
             pendingMessage = null
@@ -174,7 +216,7 @@ class SmsSenderActivity : AppCompatActivity() {
      * Un message long (>160 caractères) est automatiquement découpé en
      * plusieurs parties via divideMessage / sendMultipartTextMessage.
      */
-    private fun sendSms(phoneNumber: String, message: String) {
+    private fun sendSms(phoneNumber: String?, message: String?, smsmodel: SmsnoSentModel) {
         val smsManager: SmsManager =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 getSystemService(SmsManager::class.java)
@@ -188,12 +230,15 @@ class SmsSenderActivity : AppCompatActivity() {
         } else {
             0
         }
-
+           val sentIntent = Intent(ACTION_SMS_SENT)
+        sentIntent.putExtra("sms_id", smsmodel.smsid)
         val sentPendingIntent = PendingIntent.getBroadcast(
-            this, 0, Intent(ACTION_SMS_SENT), piFlags
+            this, smsmodel.smsid, sentIntent , piFlags
         )
+        val deliveredIntent = Intent(ACTION_SMS_DELIVERED)
+        deliveredIntent.putExtra("sms_id", smsmodel.smsid)
         val deliveredPendingIntent = PendingIntent.getBroadcast(
-            this, 0, Intent(ACTION_SMS_DELIVERED), piFlags
+            this, smsmodel.smsid, deliveredIntent , piFlags
         )
 
         textStatus.text = "⏳ Envoi en cours..."

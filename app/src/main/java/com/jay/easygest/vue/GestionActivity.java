@@ -18,7 +18,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -51,7 +50,6 @@ import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.SmsreSender;
 import com.jay.easygest.outils.VariablesStatique;
-import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
@@ -67,15 +65,12 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private Accountcontroller accountcontrolleur;
     private Clientcontrolleur clientcontrolleur;
     private CreditViewModel creditViewModel;
-    private AccountViewModel accountViewModel;
     private ClientViewModel clientViewModel;
     private VersementViewModel versementViewModel;
     TextInputEditText settingpassw;
     private SharedPreferences sharedPreferences;
     private PasswordHascher passwordHascher;
     private Usercontrolleur usercontrolleur ;
-    private int totalcredits;
-    private int totalversements;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,7 +89,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
-        accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+//        accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
         passwordHascher = new PasswordHascher();
         sharedPreferences = this.getSharedPreferences(VariablesStatique.SETTING_SHARED_PREF_NAME, Context.MODE_PRIVATE);
 
@@ -124,7 +119,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
         checkProductKey(navController);
-        afficherecap();
+        afficheRecap();
 
     }
 
@@ -228,19 +223,9 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 || super.onSupportNavigateUp();
     }
 
-    private void replaceFragment(Fragment fragment) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.drawer_layout, fragment)
-                .commit();
-    }
-
-
-
-    public void afficherecap(){
+    public void afficheRecap(){
         creditViewModel.getTotalcredits().observe(this, integer -> {
             TextView total_credit = findViewById(R.id.totalcredit);
-            this.totalcredits = integer;
             total_credit.setText(String.valueOf(integer));
         });
 

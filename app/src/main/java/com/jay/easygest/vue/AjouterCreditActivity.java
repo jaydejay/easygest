@@ -25,11 +25,9 @@ import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
@@ -48,7 +46,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
     private CreditViewModel creditViewModel;
     private ClientViewModel clientViewModel;
     private ClientModel client;
-    private  SmsSender smsSender;
+//    private  SmsSender smsSender;
     private AppKessModel appKessModel;
     private ArticlesViewModel articlesViewModel;
     private final ArrayList<ArticlesModel> listeArticles = new ArrayList<>();
@@ -79,7 +77,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
         article2 = null;
 
         client = clientViewModel.getClient().getValue();
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
          appKessModel = accessLocalAppKes.getAppkes();
 
@@ -318,10 +316,11 @@ public class AjouterCreditActivity extends AppCompatActivity {
                 +"total credit "+ total_credit_client +"\n"
                 +"reste à payer : "+ total_reste_client;
 
-        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-        Intent intent_to = new Intent(this, AfficherclientActivity.class);
-        smsSender.sentReiceiver(smsnoSentModel);
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//        Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

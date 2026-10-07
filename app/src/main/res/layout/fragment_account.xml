@@ -40,41 +40,37 @@
                 android:textColor="@color/black"
                 android:textStyle="bold" />
 
-            <LinearLayout
+
+            <TextView
+                android:id="@+id/txtcreeracccodeclt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="horizontal"
-                android:layout_marginTop="20dp"
+                android:minWidth="70dp"
                 android:layout_gravity="center_horizontal"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
+                android:gravity="center"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"/>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tl_edittxtcreeaccrnom"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edittxtcreeaccrnom"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minWidth="180dp"
+                        android:minWidth="250dp"
                         android:autofillHints="@string/nom_client"
                         android:ems="10"
+                        android:layout_gravity="center_horizontal"
                         android:gravity="center_horizontal|center_vertical"
                         android:hint="@string/nom_client"
                         android:inputType="textPersonName"
                         android:maxLength="20" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <TextView
-                    android:id="@+id/txtcreeracccodeclt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="70dp"
-                    android:gravity="center" />
-            </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tl_edittxtcreeraccprenoms"
@@ -206,7 +202,9 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tl_editTextaccDate"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_gravity="center_horizontal">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editTextaccDate"
@@ -215,7 +213,8 @@
                         android:minWidth="250dp"
                         android:autofillHints="@string/date"
                         android:ems="10"
-                        android:gravity="center_horizontal|center_vertical"
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center_horizontal"
                         android:hint="@string/date"
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -223,7 +222,8 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tl_edittxtcreeraccversement"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edittxtcreeraccversement"
@@ -232,7 +232,8 @@
                         android:minWidth="250dp"
                         android:autofillHints="@string/versement"
                         android:ems="10"
-                        android:gravity="center_horizontal|center_vertical"
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center_horizontal"
                         android:hint="@string/versement"
                         android:inputType="number" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -249,6 +250,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="250dp"
+                    android:layout_gravity="center_horizontal"
                     android:gravity="center_horizontal"
                     android:autofillHints="@string/telephone"
                     android:ems="10"

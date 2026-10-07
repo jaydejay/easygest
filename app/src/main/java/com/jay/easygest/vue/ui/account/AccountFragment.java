@@ -20,28 +20,21 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Accountcontroller;
 import com.jay.easygest.controleur.Clientcontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentAccountBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
-import com.jay.easygest.vue.AfficherclientActivity;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
-import com.jay.easygest.outils.CheckProductKey;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +51,7 @@ public class  AccountFragment extends Fragment  {
     private FragmentAccountBinding binding;
     private AccessLocalAppKes accessLocalAppKes;
     private  AppKessModel appKessModel;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private ArticlesViewModel articlesViewModel;
     private final List<ArticlesModel> listeArticles = new ArrayList<>() ;
     private Spinner spinnerArt1;
@@ -79,7 +72,7 @@ public class  AccountFragment extends Fragment  {
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         appKessModel = accessLocalAppKes.getAppkes();
-        smsSender = new SmsSender(getContext(), getActivity());
+//        smsSender = new SmsSender(getContext(), getActivity());
         spinnerArt1 =  binding.spinneraccArticle1;
         spinnerArt2 = binding.spinneraccArticle2;
 //        NavController navController = NavHostFragment.findNavController(this) ;
@@ -310,11 +303,11 @@ public class  AccountFragment extends Fragment  {
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ clientModel.getCodeclient()
                 +"merci de votre compréhension";
-
-        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody_2);
-        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-        Intent intent_to = new Intent(getActivity(), AfficherclientActivity.class);
-        smsSender.sentReiceiver(smsnoSentModel);
+            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,clientModel.getId());
+//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody_2);
+//        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
+//        Intent intent_to = new Intent(getActivity(), AfficherclientActivity.class);
+//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

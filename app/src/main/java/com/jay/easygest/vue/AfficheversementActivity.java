@@ -20,12 +20,10 @@ import com.jay.easygest.databinding.ActivityAfficheversementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
@@ -36,7 +34,6 @@ public class AfficheversementActivity extends AppCompatActivity {
 
 
     private SessionManagement sessionManagement;
-    private SmsSender smsSender;
     private ActivityAfficheversementBinding binding;
     private Versementcontrolleur versementcontrolleur;
     private Clientcontrolleur clientcontrolleur;
@@ -54,7 +51,7 @@ public class AfficheversementActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         sessionManagement= new SessionManagement(this);
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
-        smsSender= new SmsSender(this, this);
+//        smsSender= new SmsSender(this, this);
         binding = ActivityAfficheversementBinding.inflate(getLayoutInflater());
         versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
         clientcontrolleur =Clientcontrolleur.getClientcontrolleurInstance(this);
@@ -153,11 +150,11 @@ public class AfficheversementActivity extends AppCompatActivity {
                                 +"total credit : "+total_credit_client+"\n"
                                 +"reste a payer : "+total_reste_client;
 
-                        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                        Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                        smsSender.sentReiceiver(smsnoSentModel);
-
+                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//                        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
+//                        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                        Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//                        smsSender.sentReiceiver(smsnoSentModel);
                     }
                 }
 

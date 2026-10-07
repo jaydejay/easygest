@@ -18,11 +18,9 @@ import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 
@@ -39,7 +37,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
     private ClientViewModel clientViewModel;
     private AccountModel account;
     private ClientModel client;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     private AppKessModel appKessModel;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,7 +54,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
         account = accountViewModel.getAccount().getValue();
         client = clientViewModel.getClient().getValue();
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         appKessModel = accessLocalAppKes.getAppkes();
         afficherAccount();
         modifierAccount();
@@ -173,10 +171,11 @@ public class ModifierAccountActivity extends AppCompatActivity {
                                     +"nouveau account : "+account_modifier.getSommeaccount()+"\n"
                                     +"reste a payer : "+total_reste_client;
 
-                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                            smsSender.sentReiceiver(smsnoSentModel);
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
+//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//                            smsSender.sentReiceiver(smsnoSentModel);
 
                         }else {
                             Intent intent = new Intent(ModifierAccountActivity.this, AfficherAccountActivity.class);

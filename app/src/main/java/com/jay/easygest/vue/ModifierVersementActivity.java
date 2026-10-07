@@ -22,12 +22,10 @@ import com.jay.easygest.databinding.ActivityModifierVersementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
 
@@ -37,7 +35,7 @@ public class ModifierVersementActivity extends AppCompatActivity {
 
     private SessionManagement sessionManagement;
     private AccessLocalAppKes accessLocalAppKes;
-    private SmsSender smsSender;
+//    private SmsSender smsSender;
     Button bouton_modifier;
     TextView EDTcodeclient ;
     TextInputEditText EDTsomme ;
@@ -58,7 +56,7 @@ public class ModifierVersementActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         sessionManagement = new SessionManagement(this);
-        smsSender = new SmsSender(this, this);
+//        smsSender = new SmsSender(this, this);
         accessLocalAppKes = new AccessLocalAppKes(this);
         versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
@@ -120,10 +118,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
                     try {
                         int nouvellesommeverse = Integer.parseInt(edt_somme);
                         CreditModel credit = creditViewModel.getCredit().getValue();
-//                        int somme_du_credit = 0;
-//                        if (credit != null) {
+
                         int somme_du_credit = credit != null ? credit.getSommecredit() : 0;
-//                        }
 
                         int anncien_total_versement = creditViewModel.getCredit().getValue().getVersement();
                         int annciennesommeverse = Integer.parseInt(String.valueOf(versement.getSommeverse())) ;
@@ -136,7 +132,6 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                 versementViewModel.getMversement().setValue(versementsModel);
                                 if (annciennesommeverse != nouvellesommeverse ){
                                     appKessModel = accessLocalAppKes.getAppkes();
-//                                    appKessModel = accessLocalAppKes.getAppkes();
                                     creditcontrolleur.setRecapTresteClient(client);
                                     creditcontrolleur.setRecapTcreditClient(client);
 
@@ -152,10 +147,11 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                             +"total credit : "+total_credit_client+"\n"
                                             +"reste a payer : "+total_reste_client;
 
-                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                                    Intent intent_to = new Intent(this, AfficherclientActivity.class);
-                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+//                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
+//                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
+//                                    Intent intent_to = new Intent(this, AfficherclientActivity.class);
+//                                    smsSender.sentReiceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);

@@ -74,7 +74,7 @@ public class ListecreditFragment extends Fragment {
 
             for (CreditModel credit : listecredits) {
                 if (credit.getClient() != null){
-                    if (credit.getClient().getCodeclient().contains(mtext) || credit.getClient().getNom().contains(mtext) || credit.getClient().getPrenoms().contains(mtext)  ){
+                    if (credit.getClient().getCodeclient().contains(mtext.toLowerCase()) || credit.getClient().getNom().contains(mtext.toLowerCase()) || credit.getClient().getPrenoms().contains(mtext.toLowerCase())  ){
                         filterliste.add(credit);
                     }
                 }

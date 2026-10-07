@@ -13,6 +13,7 @@ public class SmsnoSentModel {
     private ClientModel client;
     private final String message;
     private int smsid;
+//    private String status;
 
 
     public SmsnoSentModel(Integer clientid, String message) {
@@ -30,6 +31,7 @@ public class SmsnoSentModel {
         }
         this.message = message;
         this.smsid = smsid;
+
     }
 
     public Integer getId() {
@@ -54,6 +56,10 @@ public class SmsnoSentModel {
     public int getSmsid() {
         return smsid;
     }
+
+//    public String getStatus() {
+//        return status;
+//    }
 
     public void calculUuid(){
 
