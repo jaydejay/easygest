@@ -375,7 +375,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         super.onStart();
         supprimerCreditsSoldes();
         supprimerAccounttsSoldes();
-        smsresender();
+//        smsresender();
     }
 
     @Override

@@ -21,6 +21,7 @@ public class AccessLocalSmsSender {
 public static final String MESSAGE = "message";
     public static final String SMSID = "smsid";
     public static final String STATUS = "status";
+    private static final String OBJET = "objet";
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase db;
 //    private final Context context;
@@ -40,6 +41,7 @@ public static final String MESSAGE = "message";
             cv.put(CLIENTID,smsnoSentModel.getClientid());
             cv.put(MESSAGE,smsnoSentModel.getMessage());
             cv.put(SMSID,smsnoSentModel.getSmsid());
+//            cv.put(OBJET,smsnoSentModel.getObjet);
             long rslt = db.insert(SMSFAILLED, null, cv);
             success = rslt != -1;
         }catch (Exception e){
@@ -63,12 +65,26 @@ public static final String MESSAGE = "message";
         return success;
     }
 
+    public boolean deleteAll(){
+        boolean success = false;
+        try {
+            db = accessBD.getWritableDatabase();
+            int rslt = db.delete(SMSFAILLED, "id > ?", new String[]{String.valueOf(0)});
+            if (rslt != -1) {
+                success = true;
+            }
+        }catch (Exception e){
+            //do nthing
+        }
+        return success;
+    }
+
     public ArrayList<SmsnoSentModel> listSmsnoSent(){
 
         db = accessBD.getReadableDatabase();
         ArrayList<SmsnoSentModel> smsnoSentModels = new ArrayList<>();
         try {
-            Cursor cursor = db.query(SMSFAILLED,null,"id > 0",null,null,null,null);
+            Cursor cursor = db.query(SMSFAILLED,null,null,null,null,null,null);
             if (cursor != null && cursor.moveToFirst()) {
                 do {
                     int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));

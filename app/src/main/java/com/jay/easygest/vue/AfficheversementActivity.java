@@ -150,7 +150,7 @@ public class AfficheversementActivity extends AppCompatActivity {
                                 +"total credit : "+total_credit_client+"\n"
                                 +"reste a payer : "+total_reste_client;
 
-                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annulation de versement");
 //                        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
 //                        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
 //                        Intent intent_to = new Intent(this, AfficherclientActivity.class);

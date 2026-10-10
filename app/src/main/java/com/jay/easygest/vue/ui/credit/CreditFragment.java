@@ -269,14 +269,12 @@ public class CreditFragment extends Fragment {
 
                                                                         CreditModel creditModel =  this.creditcontrolleur.creerCredit(data);
                                                                         if (creditModel != null) {
-
                                                                             ClientModel client = clientcontrolleur.recupererClient(creditModel.getClient().getId());
                                                                             creditcontrolleur.setRecapTresteClient(client);
                                                                             creditcontrolleur.setRecapTcreditClient(client);
                                                                             clientViewModel.getClient().setValue(client);
-
                                                                             int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue() != null ? creditcontrolleur.getRecapTresteClient().getValue() : 0;
-//
+
                                                                             messageSender(client, creditModel, date, total_reste_client);
                                                                         }else {
                                                                             Toast.makeText(getContext(), "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
@@ -331,7 +329,7 @@ public class CreditFragment extends Fragment {
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ client.getCodeclient()+"\n"
                 +"merci de votre compréhension";
-        MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,client.getId());
+        MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,client.getId(),"credit");
 //        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
 //        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
 //        Intent intent = new Intent(getActivity(), AfficherclientActivity.class);

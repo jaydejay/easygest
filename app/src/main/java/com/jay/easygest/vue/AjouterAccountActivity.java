@@ -282,7 +282,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
                 +"total credit "+ total_account_client +"\n"
                 +"reste à payer : "+ total_reste_client;
 
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"account");
 //        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
 //        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
 //        Intent intent_to = new Intent(this, AfficherclientActivity.class);

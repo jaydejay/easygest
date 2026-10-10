@@ -5,70 +5,56 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:backgroundTint="#4E5DAAE9"
+    android:background="@color/white"
     tools:context=".vue.SmsSenderActivity">
 
     <LinearLayout
+        android:id="@+id/llactivitysender"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="14dp"
+        android:gravity="center_horizontal|center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-    <EditText
-        android:id="@+id/editPhoneNumber"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:minWidth="250dp"
-        android:hint="@string/num_de_phone"
-        android:layout_gravity="center_horizontal"
-        android:autofillHints="Numéro de téléphone"
-        android:inputType="phone"
-        android:visibility="gone"/>
+        <androidx.cardview.widget.CardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/white"
+            app:cardCornerRadius="5dp"
+            app:cardElevation="30dp">
 
-    <EditText
-        android:id="@+id/editMessage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:minWidth="250dp"
-        android:layout_marginTop="16dp"
-        android:layout_gravity="center_horizontal"
-        android:hint="@string/message"
-        android:autofillHints="Message"
-        android:inputType="textMultiLine"
-        android:minLines="3"
-        android:visibility="gone"/>
-
-    <Button
-        android:id="@+id/buttonSend"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_gravity="center_horizontal"
-        android:text="@string/envoyer_le_sms"
-        android:visibility="gone"/>
-
-    <TextView
-        android:id="@+id/textStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:layout_gravity="center_horizontal"
-        android:textStyle="bold"/>
+            <TextView
+                android:id="@+id/textStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:gravity="center_horizontal"
+                android:minWidth="150dp"
+                android:textStyle="bold" />
+        </androidx.cardview.widget.CardView>
 
         <Button
             android:id="@+id/buttonRedirectToCredits"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_gravity="center_horizontal"
+            android:layout_marginHorizontal="10dp"
             android:text="@string/liste_credit"
-            android:visibility="gone"/>
+            android:textSize="10sp" />
 
     </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/sms_recycleView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/llactivitysender" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

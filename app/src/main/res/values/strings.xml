@@ -255,4 +255,5 @@
     <string name="num_de_phone">Numéro de téléphone</string>
     <string name="message">Message</string>
     <string name="envoyer_le_sms">Envoyer le SMS</string>
+    <string name="envoyer">envoyer</string>
 </resources>

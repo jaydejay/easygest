@@ -1,7 +1,6 @@
 package com.jay.easygest.vue
 
 import android.Manifest
-import android.app.Activity
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -16,20 +15,35 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.jay.easygest.R
 import com.jay.easygest.controleur.SmsSendercontrolleur
 import com.jay.easygest.model.SmsnoSentModel
-import com.jay.easygest.vue.viewmodels.SettingsViewModel
+import com.jay.easygest.outils.VariablesStatique.ATTENTION
+import com.jay.easygest.outils.VariablesStatique.ECHEC_BUTTON
+import com.jay.easygest.outils.VariablesStatique.OK_BUTTON
+import com.jay.easygest.outils.VariablesStatique.PARTI
+import com.jay.easygest.outils.VariablesStatique.PENDING
+import com.jay.easygest.vue.ui.clients.ClientViewModel
+import com.jay.easygest.vue.viewmodels.RecycleViewSmsAdapter
 
-private const val MSM_NON_ENVOYE = "non envoyé"
+private const val SMS_NON_ENVOYE = "non envoyé"
+private const val SMS_ENVOYE = "envoyé"
 
 class SmsSenderActivity : AppCompatActivity() {
 
+    private var adapter: RecyclerView.Adapter<*>? = null
+    private lateinit var recyclerView: RecyclerView
     private lateinit var editPhoneNumber: EditText
     private lateinit var editMessage: EditText
+
+    private val clientViewModel: ClientViewModel by viewModels()
     private lateinit var buttonSend: Button
     private lateinit var buttonRedirectToListeCredits: Button
     private lateinit var textStatus: TextView
@@ -43,7 +57,6 @@ class SmsSenderActivity : AppCompatActivity() {
     // Message en attente d'envoi si la permission vient d'être demandée
     private var pendingPhoneNumber: String? = null
     private var pendingMessage: String? = null
-    private var settingsViewModel: SettingsViewModel? = null
     private lateinit var smsModel: SmsnoSentModel
     private var isMessageInserted = false // Flag anti-doublon
 
@@ -53,38 +66,85 @@ class SmsSenderActivity : AppCompatActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val sms_id = intent.getIntExtra("sms_id", 1)
             var status = when (resultCode) {
-                Activity.RESULT_OK -> "envoyé"
-                else -> MSM_NON_ENVOYE
+                RESULT_OK -> SMS_ENVOYE
+                else -> SMS_NON_ENVOYE
             }
             val statusText = when (resultCode) {
-                Activity.RESULT_OK ->
-                    "✅ SMS envoyé avec succès"
+                RESULT_OK ->
+                    "${OK_BUTTON}SMS envoyé avec succès"
                 SmsManager.RESULT_ERROR_GENERIC_FAILURE ->
-                    "❌ Échec de l'envoi : erreur générique"
+                    "$ECHEC_BUTTON Échec de l'envoi : erreur générique"
                 SmsManager.RESULT_ERROR_NO_SERVICE ->
-                    "❌ Échec de l'envoi : pas de service réseau"
+                    "$ECHEC_BUTTON Échec de l'envoi : pas de service réseau"
                 SmsManager.RESULT_ERROR_NULL_PDU ->
-                    "❌ Échec de l'envoi : PDU nul"
+                    "$ECHEC_BUTTON Échec de l'envoi : PDU nul"
                 SmsManager.RESULT_ERROR_RADIO_OFF ->
-                    "❌ Échec de l'envoi : radio éteinte (mode avion ?)"
+                    "$ECHEC_BUTTON Échec de l'envoi : radio éteinte (mode avion ?)"
                 else ->
-                    "❌ Échec de l'envoi : code inconnu ($resultCode)"
+                    "$ECHEC_BUTTON Échec de l'envoi : code inconnu ($resultCode)"
             }
             textStatus.text = statusText
 //            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
-            if (status.equals(MSM_NON_ENVOYE)){
-                val smsid = smsModel.smsid
+            if (status.equals(SMS_NON_ENVOYE)){
+                val lesms = clientViewModel.smsnoSentModel.value
+                val smsid = lesms?.smsid
+//                val smsid = smsModel.smsid
                 if (smsid == sms_id && !isMessageInserted ){
+                    Log.d("TAG", "onReceive: sms_id : $sms_id smsid: $smsid isMessageInserted: $isMessageInserted")
                     val smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(context)
                     val success = smsSendercontrolleur.insert(smsModel)
                     val intenttoaff = Intent(this@SmsSenderActivity, AfficherclientActivity::class.java)
                     if (success){
                         isMessageInserted = true // Empêche double insertion
-                        intenttoaff.putExtra("smssentmessge", " client notifier")
+//                        intenttoaff.putExtra("smssentmessge", " client notifier")
+
                     }
-                    context.startActivity( intenttoaff, null)
+//                    context.startActivity( intenttoaff, null)
                 }
             }
+//            viderTextStatus(3000)
+        }
+    }
+
+    private val smsReSentReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val sms_id = intent.getIntExtra("sms_id", 1)
+            var status = when (resultCode) {
+                RESULT_OK -> SMS_ENVOYE
+                else -> SMS_NON_ENVOYE
+            }
+            val statusText = when (resultCode) {
+                RESULT_OK ->
+                    "${OK_BUTTON}SMS renvoyé avec succès"
+                SmsManager.RESULT_ERROR_GENERIC_FAILURE ->
+                    "$ECHEC_BUTTON Échec du renvoi : erreur générique"
+                SmsManager.RESULT_ERROR_NO_SERVICE ->
+                    "$ECHEC_BUTTON Échec du renvoi : pas de service réseau"
+                SmsManager.RESULT_ERROR_NULL_PDU ->
+                    "$ECHEC_BUTTON Échec du renvoi : PDU nul"
+                SmsManager.RESULT_ERROR_RADIO_OFF ->
+                    "$ECHEC_BUTTON Échec du renvoi : radio éteinte (mode avion ?)"
+                else ->
+                    "$ECHEC_BUTTON Échec du renvoi : code inconnu ($resultCode)"
+            }
+            textStatus.text = statusText
+//            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
+            if (status.equals(SMS_ENVOYE)){
+                val lesms = clientViewModel.smsnoSentModel.value
+                val smsid = lesms?.smsid
+                if (smsid == sms_id ){
+                    val smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(context)
+                    val success = smsSendercontrolleur.delete(lesms)
+//                    val success = smsSendercontrolleur.deleteAll()
+                    if (success){
+//                        Thread.sleep(5000)
+                        textStatus.text = ""
+                    }
+//                    context.startActivity( intenttoaff, null)
+                }
+            }
+//            viderTextStatus(3000)
+            textStatus.text = ""
         }
     }
 
@@ -92,9 +152,9 @@ class SmsSenderActivity : AppCompatActivity() {
     private val smsDeliveredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val deliveryText = when (resultCode) {
-                Activity.RESULT_OK -> "📩 SMS livré au destinataire"
-                Activity.RESULT_CANCELED -> "⚠️ SMS non livré"
-                else -> "⚠️ Statut de livraison inconnu"
+                RESULT_OK -> "$PARTI SMS livré au destinataire"
+                RESULT_CANCELED -> "$ATTENTION SMS non livré"
+                else -> "$ATTENTION Statut de livraison inconnu"
             }
             // On complète le texte de statut sans écraser le message d'envoi
             textStatus.append("\n$deliveryText")
@@ -104,24 +164,34 @@ class SmsSenderActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_smssender)
-        val bundle: Bundle? = intent.extras
         val destinataire: String? = intent.getStringExtra("phonenumber")
         val message: String? = intent.getStringExtra("message")
-        val clientId: Int = intent.getIntExtra("clientId",1)
+        val clientId: Int = intent.getIntExtra("clientId",0)
+        Log.d("TAG", "onCreate: clientid: $clientId message: $message adresse de destination: $destinataire ")
         smsModel = SmsnoSentModel(clientId, message);
+        clientViewModel.smsnoSentModel.value = smsModel
 //        editPhoneNumber = findViewById(R.id.editPhoneNumber)
 //        editPhoneNumber.setText(destinataire)
 //        editMessage = findViewById(R.id.editMessage)
 //        editMessage.setText(message)
-        buttonSend = findViewById(R.id.buttonSend)
+//        buttonSend = findViewById(R.id.buttonSend)
         buttonRedirectToListeCredits = findViewById(R.id.buttonRedirectToCredits)
         textStatus = findViewById(R.id.textStatus)
 
+        recyclerView = findViewById(R.id.sms_recycleView)
+        val layoutManager: RecyclerView.LayoutManager = LinearLayoutManager(this)
+        recyclerView.setLayoutManager(layoutManager)
+        recyclerView.setHasFixedSize(true)
+        clientViewModel.smsnoSentModels
         // Enregistrement dynamique des BroadcastReceiver
         registerSmsReceivers()
-        sendSmsWithPermissionCheck(destinataire, message)
-        buttonSend.setOnClickListener {
-            buttonSend.isEnabled = false
+//        registerResentSmsReceivers()
+        observerSender(destinataire)
+        creerliste()
+        redirectToArticle()
+
+//        buttonSend.setOnClickListener {
+//            buttonSend.isEnabled = false
 //            val phone = editPhoneNumber.text.toString().trim()
 //            val message = editMessage.text.toString().trim()
 
@@ -131,7 +201,29 @@ class SmsSenderActivity : AppCompatActivity() {
 //                return@setOnClickListener
 //            }
 
-            sendSmsWithPermissionCheck(destinataire, message)
+//            sendSmsWithPermissionCheck(destinataire, smsModel)
+//        }
+    }
+
+    private fun redirectToArticle() {
+        buttonRedirectToListeCredits.setOnClickListener {
+            val intenttoaff = Intent(this@SmsSenderActivity, GestionActivity::class.java)
+            startActivity(intenttoaff)
+        }
+
+    }
+
+
+    fun creerliste() {
+        try {
+            clientViewModel.smsnoSentModels.observe(
+                this,
+                Observer { smss ->
+                     adapter = RecycleViewSmsAdapter(this, smss)
+                    recyclerView.setAdapter(adapter)
+                })
+        } catch (e: Exception) {
+            Toast.makeText(this, "un probleme rencontré", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -146,11 +238,26 @@ class SmsSenderActivity : AppCompatActivity() {
         val deliveredFilter = IntentFilter(ACTION_SMS_DELIVERED)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(smsSentReceiver, sentFilter, Context.RECEIVER_NOT_EXPORTED)
-            registerReceiver(smsDeliveredReceiver, deliveredFilter, Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(smsSentReceiver, sentFilter, RECEIVER_NOT_EXPORTED)
+            registerReceiver(smsDeliveredReceiver, deliveredFilter, RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(smsSentReceiver, sentFilter)
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(smsDeliveredReceiver, deliveredFilter)
+        }
+    }
+
+    private fun registerResentSmsReceivers() {
+        val sentFilter = IntentFilter(ACTION_SMS_SENT)
+        val deliveredFilter = IntentFilter(ACTION_SMS_DELIVERED)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(smsReSentReceiver, sentFilter, RECEIVER_NOT_EXPORTED)
+            registerReceiver(smsDeliveredReceiver, deliveredFilter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(smsReSentReceiver, sentFilter)
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(smsDeliveredReceiver, deliveredFilter)
         }
@@ -162,12 +269,12 @@ class SmsSenderActivity : AppCompatActivity() {
      * à l'utilisateur et mémorise le message pour l'envoyer une fois la
      * permission obtenue (voir onRequestPermissionsResult).
      */
-    private fun sendSmsWithPermissionCheck(phone: String?, message: String?) {
+    private fun sendSmsWithPermissionCheck(phone: String?, smsnoSentModel: SmsnoSentModel ) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
             != PackageManager.PERMISSION_GRANTED
         ) {
             pendingPhoneNumber = phone
-            pendingMessage = message
+            pendingMessage = smsnoSentModel.message
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(Manifest.permission.SEND_SMS),
@@ -175,8 +282,7 @@ class SmsSenderActivity : AppCompatActivity() {
             )
 //            buttonSend.isEnabled = true
         } else {
-            Log.d("TAG", "sendSmsWithPermissionCheck: evoie 1 ")
-            sendSms(phone, message, smsModel)
+            sendSms(phone, smsnoSentModel.message, smsnoSentModel)
 
         }
     }
@@ -192,7 +298,6 @@ class SmsSenderActivity : AppCompatActivity() {
                 val phone = pendingPhoneNumber
                 val message = pendingMessage
                 if (phone != null && message != null) {
-                    Log.d("TAG", "onRequestPermissionsResult: envoie 2 ")
                     sendSms(phone, message,smsModel)
                 }
             } else {
@@ -241,7 +346,8 @@ class SmsSenderActivity : AppCompatActivity() {
             this, smsmodel.smsid, deliveredIntent , piFlags
         )
 
-        textStatus.text = "⏳ Envoi en cours..."
+        val pendingMessage = "$PENDING Envoi en cours..."
+        textStatus.text = pendingMessage
 
         val parts = smsManager.divideMessage(message)
         if (parts.size > 1) {
@@ -268,4 +374,28 @@ class SmsSenderActivity : AppCompatActivity() {
         unregisterReceiver(smsSentReceiver)
         unregisterReceiver(smsDeliveredReceiver)
     }
+
+    fun resendSms(smsnoSentModel: SmsnoSentModel) {
+        val destinationAdress = "+225 ${ smsnoSentModel.client.telephone }"
+        clientViewModel.smsnoSentModel.value = smsnoSentModel
+        observerSender(destinationAdress)
+        registerResentSmsReceivers()
+
+    }
+
+
+    private fun observerSender(destinataire: String?) {
+        clientViewModel.smsnoSentModel.observe(this, Observer { sms ->
+            sendSmsWithPermissionCheck(destinataire, sms)
+        })
+    }
+
+    private fun SmsSenderActivity.viderTextStatus(temps: Long ) {
+        Thread.sleep(temps)
+        textStatus.text = ""
+    }
 }
+
+
+
+

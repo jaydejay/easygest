@@ -264,7 +264,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                 +"ancien account : "+accountModel.getSommeaccount()+"\n"
                 +"nouveau account : "+account.getSommeaccount()+"\n"
                 +"reste à payer : "+accountModel.getReste();
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification d'account");
 
     }
 
@@ -407,7 +407,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                     +"total account "+total_account_client+"\n"
                                     +"reste à payer : "+total_reste_client;
 
-                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annullation d'account");
 //                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
 //                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
 //                            Intent intent_to = new Intent(this, AfficherclientActivity.class);

@@ -175,7 +175,7 @@ public class ModifiercreditActivity extends AppCompatActivity {
                                     +"nouveau credit : "+credit_modifier.getSommecredit()+"\n"
                                     +"reste à payer : "+total_reste_client;
 
-                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId());
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"modification de credit");
 //                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
 //                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
 //                            Intent intent_to = new Intent(this, AffichercreditActivity.class);

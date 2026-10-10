@@ -141,7 +141,7 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                             +"total account : "+total_account_client+"\n"
                                             +"reste a payer : "+total_reste_client;
 
-                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versement");
 
 //                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
 //                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );

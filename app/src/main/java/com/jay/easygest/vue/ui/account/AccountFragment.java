@@ -303,7 +303,7 @@ public class  AccountFragment extends Fragment  {
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ clientModel.getCodeclient()
                 +"merci de votre compréhension";
-            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,clientModel.getId());
+            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,clientModel.getId(),"account");
 //        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody_2);
 //        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
 //        Intent intent_to = new Intent(getActivity(), AfficherclientActivity.class);

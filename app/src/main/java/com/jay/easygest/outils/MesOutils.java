@@ -654,44 +654,6 @@ public abstract  class MesOutils {
         return is_appkey_permanent;
     }
 
-//    public static boolean isKeyvalide(String appkey, String appnumber){
-//
-//      Level level =  MesOutils.getLicenceLevel(appkey);
-//      boolean success ;
-//        try{
-//            switch(level) {
-//                case LOW:
-//                    success =  verifyApppkeyLow(appkey,appnumber);
-//                    break;
-//                case MEDIUM:
-//                    // code block 6 mois
-//                    success = verifyApppkeyMedium(appkey,appnumber);
-//                    break;
-//                case HIGH:
-//                    // code block 12 mois
-//                    success = verifyApppkeyHigh(appkey,appnumber);
-//                    break;
-//                case PERMANENT:
-//                    // code block 49 ans
-//                    success = verifyApppkeyPermanent(appkey,appnumber);
-//                    break;
-//                case FREE:
-//                    // code block 10 jours
-//                    success = verifyApppkeyFree(appkey,appnumber);
-//                    break;
-//                default:
-//                    // code block
-//                    success = false ;
-//            }
-//        } catch (Exception e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//
-//        return success;
-//    }
-
-
 
     public static boolean isKeyvalide(String appkey, String appnumber){
 
@@ -790,12 +752,13 @@ public abstract  class MesOutils {
         context.startActivity(intent);
     }
 
-    public static void redirectToSmsSender(Context context,String destinationAdress, String messageBody, Integer clientId) {
+    public static void redirectToSmsSender(Context context,String destinationAdress, String messageBody, Integer clientId,String objet) {
         Intent intent = new Intent(context, SmsSenderActivity.class);
         intent.putExtra("phonenumber",destinationAdress);
         intent.putExtra("message",messageBody);
         intent.putExtra("clientId",clientId);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        intent.putExtra("objet",objet);
+//        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }
 

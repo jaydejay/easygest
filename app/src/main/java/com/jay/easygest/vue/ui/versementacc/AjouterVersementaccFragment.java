@@ -152,7 +152,7 @@ public class AjouterVersementaccFragment extends Fragment {
                                             +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre account"+"\n"
                                             +"le "+date+"\n"
                                             +"reste à payer : "+total_reste_account ;
-                                    MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody,client.getId());
+                                    MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody,client.getId(),"versement");
 
 //                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
 //                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );

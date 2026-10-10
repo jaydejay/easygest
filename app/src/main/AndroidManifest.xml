@@ -36,7 +36,8 @@
         <activity
             android:name=".vue.AgenceActivity"
             android:exported="false"
-            android:theme="@style/Theme.EasyGest" />
+            android:theme="@style/Theme.EasyGest"
+            android:parentActivityName=".vue.MainActivity"/>
         <activity
             android:name=".vue.ActiverProduitActivity"
             android:exported="false"
@@ -64,7 +65,8 @@
             android:parentActivityName=".vue.GestionActivity" />
         <activity
             android:name=".vue.InitMdpActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:parentActivityName=".vue.MainActivity"/>
         <activity
             android:name=".vue.SettingsActivity"
             android:exported="false"
@@ -72,7 +74,8 @@
             android:parentActivityName=".vue.GestionActivity" />
         <activity
             android:name=".vue.ModifierVersementaccActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:parentActivityName=".vue.AfficherclientActivity"/>
         <activity
             android:name=".vue.AfficherversementaccActivity"
             android:exported="false" />
@@ -116,7 +119,7 @@
         <activity
             android:name=".vue.ModifierVersementActivity"
             android:label="@string/modif_versement"
-            android:parentActivityName=".vue.AfficheversementActivity" />
+            android:parentActivityName=".vue.AfficherclientActivity" />
         <activity
             android:name=".vue.AfficheversementActivity"
             android:label="@string/info_versement"
@@ -136,7 +139,8 @@
         <activity
             android:name=".vue.SmsSenderActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".vue.GestionActivity"/>
         <activity
             android:name=".vue.MainActivity"
             android:exported="true"

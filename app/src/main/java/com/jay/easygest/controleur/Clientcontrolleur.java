@@ -14,6 +14,7 @@ public class Clientcontrolleur {
     private static Clientcontrolleur clientcontrolleurInstance = null;
     private static AccessLocalClient accessLocalClient;
     private final MutableLiveData<ClientModel> mclient = new MutableLiveData<>();
+
     private final MutableLiveData<ArrayList<ClientModel>> mlisteClients = new MutableLiveData<>() ;
     private  ClientModel client;
    private ArrayList<ClientModel> clients;

@@ -54,6 +54,14 @@ public abstract class VariablesStatique {
     public static final String BACKUP_DATABASE_NAME = "easygestdata.db";
     public static final String DEVELOPER_PHONE = "+2250556287703";
     public static final String AUTH_SHARED_PREF_AGENCE_CREATED = "is_agence_created";
+
     public static String  STR = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789";
     public static String STR_MDP = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789abcdefghijklmnopqrstuvwxyz";
+    public static String OK_BUTTON = "✅";
+
+    public static String ECHEC_BUTTON = "❌";
+    public static String ATTENTION = "⚠️";
+
+    public static String PARTI = "📩";
+    public static String PENDING = "⏳";
 }

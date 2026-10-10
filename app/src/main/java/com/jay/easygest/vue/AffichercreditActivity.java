@@ -409,7 +409,7 @@ public class AffichercreditActivity extends AppCompatActivity {
                                     +"total credit : "+total_credit_client+"\n"
                                     +"reste a payer : "+total_reste_client;
 
-                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"annullation de credit");
 
 //                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
 //                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
@@ -441,7 +441,7 @@ public class AffichercreditActivity extends AppCompatActivity {
                 +"nouveau credit : "+creditModel.getSommecredit()+"\n"
                 +"reste à payer : "+creditModel.getReste();
 
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId());
+        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de credit");
 
 //        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
 //        smsSender.smsSendwithInnerClass(messageBody, client.getTelephone(),smsnoSentModel.getSmsid() );
