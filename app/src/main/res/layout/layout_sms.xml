@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:minWidth="350dp"
     android:backgroundTint="@color/white"
-    app:cardCornerRadius="10dp"
+    app:cardCornerRadius="5dp"
     app:cardElevation="30dp"
-    android:layout_marginHorizontal="14dp"
+    android:layout_marginHorizontal="9dp"
     android:layout_marginVertical="5dp"
-    android:layout_marginBottom="5dp"
+    android:layout_marginBottom="2dp"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
@@ -36,7 +36,7 @@
         <ImageButton
             android:id="@+id/btnsentsms"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="40dp"
             android:layout_gravity="center_vertical"
             app:srcCompat="@drawable/baseline_send_24"
             android:layout_marginStart="5dp"

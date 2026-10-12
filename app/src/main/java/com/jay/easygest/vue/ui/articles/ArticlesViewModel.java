@@ -41,7 +41,7 @@ public class ArticlesViewModel extends ViewModel {
         if (value == null) {
             Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(null);
             if (articlescontrolleur != null) {
-                articlescontrolleur.listeArticles2();
+                articlescontrolleur.listeArticles();
                 value = getArticlelivedatas().getValue();
             }
         }

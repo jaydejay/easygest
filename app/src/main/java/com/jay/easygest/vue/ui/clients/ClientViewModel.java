@@ -8,7 +8,6 @@ import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.SmsSendercontrolleur;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
-import com.jay.easygest.outils.CoroutineUtilsKt;
 
 import java.util.ArrayList;
 

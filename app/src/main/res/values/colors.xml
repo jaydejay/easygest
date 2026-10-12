@@ -12,4 +12,7 @@
     <color name="gris_peu_fonce">#626D73</color>
     <color name="bleue_brillant">#673EE6</color>
     <color name="red">#B11105</color>
+    <color name="light_green">#0BD512</color>
+    <color name="dark_green">#042C06</color>
+    <color name="yellow">#FFEB3B</color>
 </resources>

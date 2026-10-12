@@ -1,10 +1,13 @@
 package com.jay.easygest.vue;
 
 
+import static android.view.View.GONE;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -30,7 +33,6 @@ import com.jay.easygest.controleur.Accountcontroller;
 import com.jay.easygest.controleur.Articlescontrolleur;
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
-import com.jay.easygest.controleur.SmsSendercontrolleur;
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.ActivityGestionBinding;
@@ -39,7 +41,6 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.UserModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.AccessLocalAccount;
@@ -48,14 +49,16 @@ import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsreSender;
 import com.jay.easygest.outils.VariablesStatique;
+import com.jay.easygest.vue.ui.account.AccountViewModel;
+import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Objects;
 
 public class GestionActivity extends AppCompatActivity implements CheckProductKey {
     private ActivityGestionBinding binding;
@@ -64,6 +67,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private SessionManagement sessionManagement;
     private Accountcontroller accountcontrolleur;
     private Clientcontrolleur clientcontrolleur;
+    private Articlescontrolleur articlescontrolleur;
     private CreditViewModel creditViewModel;
     private ClientViewModel clientViewModel;
     private VersementViewModel versementViewModel;
@@ -71,6 +75,8 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private SharedPreferences sharedPreferences;
     private PasswordHascher passwordHascher;
     private Usercontrolleur usercontrolleur ;
+    private AccountViewModel accountViewModel;
+    private ArticlesViewModel articlesViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,20 +90,25 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
-        Articlescontrolleur.getArticlescontrolleurInstance(this);
+        articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+
 
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
-//        accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+        accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
+        articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
+
         passwordHascher = new PasswordHascher();
         sharedPreferences = this.getSharedPreferences(VariablesStatique.SETTING_SHARED_PREF_NAME, Context.MODE_PRIVATE);
 
         try {
-            ArrayList<ClientModel> listeClients = clientcontrolleur.listeClients();
-            ArrayList<CreditModel> credits = creditcontrolleur.listecredits();
-            clientViewModel.getListeClients().setValue(listeClients);
-            creditViewModel.getCredits().setValue(credits);
+//            ArrayList<ClientModel> listeClients = clientcontrolleur.listeClients();
+//            ArrayList<CreditModel> credits = creditcontrolleur.listecredits();
+            accountcontrolleur.listeaccounts();
+            articlescontrolleur.listeArticles();
+            clientViewModel.getListeClients().setValue(clientcontrolleur.listeClients());
+            creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
             versementViewModel.getMversements().setValue(versementcontrolleur.listeversements());
 
         }catch (Exception e){
@@ -154,6 +165,11 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
 
         } else if (item.getItemId() == R.id.action_ask_key) {
             Intent intent = new Intent(this, DemandeCleActivity.class);
+            startActivity(intent);
+            return true;
+
+        } else if (item.getItemId() == R.id.action_send_sms) {
+            Intent intent = new Intent(this, SmsSenderActivity.class);
             startActivity(intent);
             return true;
 
@@ -224,20 +240,123 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     }
 
     public void afficheRecap(){
-        creditViewModel.getTotalcredits().observe(this, integer -> {
-            TextView total_credit = findViewById(R.id.totalcredit);
-            total_credit.setText(String.valueOf(integer));
-        });
+        try {
+            accountViewModel.getAccounts().observe(this, accounts -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem nbr_account_menuItem = navigationView.getMenu().findItem(R.id.nav_listeaccount);
+                TextView nbr_accountTextView = Objects.requireNonNull(nbr_account_menuItem.getActionView()).findViewById(R.id.nbr_account);
+                if (!accounts.isEmpty() ){
+                    nbr_accountTextView.setText(String.valueOf(accounts.size()));
+                }else {
+                    nbr_accountTextView.setVisibility(GONE);
+                }
 
-        creditViewModel.getTotalversements().observe(this, integer -> {
-            TextView total_versement = findViewById(R.id.totalversement);
-            total_versement.setText(String.valueOf(integer));
-        });
 
-        creditViewModel.getTotalrestes().observe(this, integer -> {
-            TextView totalreste = findViewById(R.id.totalreste);
-            totalreste.setText(String.valueOf(integer));
-        });
+            });
+            accountViewModel.getTotalrestes().observe(this, integer -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem total_account_menuItem = navigationView.getMenu().findItem(R.id.nav_account);
+                TextView total_accountTextView = Objects.requireNonNull(total_account_menuItem.getActionView()).findViewById(R.id.total_account);
+                if (integer > 0){
+                    total_accountTextView.setText(String.valueOf(integer));
+                }else {
+                    total_accountTextView.setVisibility(GONE);
+                }
+
+
+            });
+            //pour afficher le nbr totale de clients effectifs
+            clientViewModel.getListeClients().observe(this, clients -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem nbr_client_menuItem = navigationView.getMenu().findItem(R.id.nav_clients);
+                TextView nbr_clientTextView = Objects.requireNonNull(nbr_client_menuItem.getActionView()).findViewById(R.id.nbr_client);
+               if (!clients.isEmpty()){
+                   nbr_clientTextView.setText(String.valueOf(clients.size()));
+               }else{
+                   nbr_clientTextView.setVisibility(GONE);
+               }
+
+
+            });
+            //pour afficher la somme totale des credits actifs
+            creditViewModel.getTotalcredits().observe(this, integer -> {
+                TextView total_credit = findViewById(R.id.totalcredit);
+                total_credit.setText(String.valueOf(integer));
+
+            });
+            //pour afficher la somme des credits effectifs
+            creditViewModel.getTotalrestes().observe(this, integer -> {
+                TextView totalreste = findViewById(R.id.totalreste);
+                totalreste.setText(String.valueOf(integer));
+                NavigationView navigationView = binding.navView;
+                MenuItem credit_menuItem = navigationView.getMenu().findItem(R.id.nav_credit);
+                TextView total_creditTextView = Objects.requireNonNull(credit_menuItem.getActionView()).findViewById(R.id.total_credit);
+                if (integer > 0){
+                    total_creditTextView.setText(String.valueOf(integer));
+                }else {
+                    total_creditTextView.setVisibility(GONE);
+                }
+
+            });
+
+            //pour afficher le nbr total de credits actifs
+            creditViewModel.getCredits().observe(this, credits -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem nbr_credit_menuItem = navigationView.getMenu().findItem(R.id.nav_listecredit);
+                TextView nbr_creditTextView = Objects.requireNonNull(nbr_credit_menuItem.getActionView()).findViewById(R.id.nbr_credit);
+
+                if (!credits.isEmpty()){
+                    nbr_creditTextView.setText(String.valueOf(credits.size()));
+                }else {
+                    nbr_creditTextView.setVisibility(GONE );
+                }
+
+
+            });
+
+            //pour afficher le nbr total de credits'
+            creditViewModel.getCredits().observe(this, credits -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem nbr_credit_menuItem = navigationView.getMenu().findItem(R.id.nav_listecredit);
+                TextView nbr_creditTextView = Objects.requireNonNull(nbr_credit_menuItem.getActionView()).findViewById(R.id.nbr_credit);
+
+                if (!credits.isEmpty()){
+                    nbr_creditTextView.setText(String.valueOf(credits.size()));
+                }else {
+                    nbr_creditTextView.setVisibility(GONE );
+                }
+
+
+            });
+
+            //pour afficher la somme totale de versements pour les credits actifs
+            creditViewModel.getTotalversements().observe(this, integer -> {
+                TextView total_versement = findViewById(R.id.totalversement);
+                total_versement.setText(String.valueOf(integer));
+            });
+
+            //pour afficher le nbr total d'articles'
+            articlesViewModel.getArticlelivedatas().observe(this, articles -> {
+                NavigationView navigationView = binding.navView;
+                MenuItem nbr_article_menuItem = navigationView.getMenu().findItem(R.id.nav_articles);
+                TextView nbr_creditTextView = Objects.requireNonNull(nbr_article_menuItem.getActionView()).findViewById(R.id.nbr_articles);
+
+                if (!articles.isEmpty()){
+                    nbr_creditTextView.setText(String.valueOf(articles.size()));
+                }else {
+                    nbr_creditTextView.setVisibility(GONE );
+                }
+
+
+            });
+        }catch (NullPointerException e){
+            Log.d("TAG", "afficheRecap: errure");
+        }
+        //pour afficher le nbr totale d'account effectifs
+
+
+
+
 
 
 //        accountViewModel.getTotalaccounts().observe(this, integer -> {
@@ -424,16 +543,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         });
     }
 
-    private void smsresender() {
-        new Thread(() -> {
-            SmsSendercontrolleur smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(GestionActivity.this);
-            SmsreSender smsreSender = new SmsreSender(GestionActivity.this, GestionActivity.this);
-            ArrayList<SmsnoSentModel> sms_no_Sents = smsSendercontrolleur.getSmsnoSentList();
-            if (!sms_no_Sents.isEmpty()){
-                smsreSender.sendingUnSentMsg(sms_no_Sents);
-            }
 
-        }).start();
-    }
 
 }

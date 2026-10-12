@@ -19,9 +19,12 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
 
 import com.jay.easygest.R;
+import com.jay.easygest.controleur.SmsSendercontrolleur;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
+import com.jay.easygest.vue.GestionActivity;
 import com.jay.easygest.vue.SmsSenderActivity;
 
 import java.io.ByteArrayOutputStream;
@@ -761,6 +764,18 @@ public abstract  class MesOutils {
 //        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }
+
+//    private void smsresender() {
+//        new Thread(() -> {
+//            SmsSendercontrolleur smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(GestionActivity.this);
+//            SmsreSender smsreSender = new SmsreSender(GestionActivity.this, GestionActivity.this);
+//            ArrayList<SmsnoSentModel> sms_no_Sents = smsSendercontrolleur.getSmsnoSentList();
+//            if (!sms_no_Sents.isEmpty()){
+//                smsreSender.sendingUnSentMsg(sms_no_Sents);
+//            }
+//
+//        }).start();
+//    }
 
 
 }

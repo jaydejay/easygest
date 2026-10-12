@@ -204,7 +204,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
             int rslt = articlescontrolleur.deleteArticle(articles.get(position));
             if (rslt > 0){
                 articles.remove(position);
-                articlescontrolleur.listeArticles2();
+                articlescontrolleur.listeArticles();
 //                articlescontrolleur.setAdaptermarticles(articles);
             }
         });

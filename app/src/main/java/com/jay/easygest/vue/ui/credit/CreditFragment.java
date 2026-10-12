@@ -330,11 +330,9 @@ public class CreditFragment extends Fragment {
                 +"votre nouveau code est : "+ client.getCodeclient()+"\n"
                 +"merci de votre compréhension";
         MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,client.getId(),"credit");
-//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody_2);
-//        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-//        Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-//        smsSender.sentReiceiver(smsnoSentModel);
+//
     }
+
 
 
     @Override

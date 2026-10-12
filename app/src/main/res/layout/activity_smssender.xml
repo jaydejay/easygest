@@ -6,6 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:backgroundTint="#4E5DAAE9"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginVertical="10dp"
     android:background="@color/white"
     tools:context=".vue.SmsSenderActivity">
 
@@ -13,10 +15,10 @@
         android:id="@+id/llactivitysender"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_horizontal|center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp"
+        android:padding="5dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -25,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/white"
-            app:cardCornerRadius="5dp"
+            app:cardCornerRadius="2dp"
             app:cardElevation="30dp">
 
             <TextView
@@ -51,7 +53,8 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/sms_recycleView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginTop="70dp"
         android:layout_marginBottom="20dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

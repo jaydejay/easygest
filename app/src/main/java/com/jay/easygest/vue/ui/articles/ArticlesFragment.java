@@ -47,7 +47,7 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentArticlesBinding.inflate(inflater,container,false);
         Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(getContext());
-        articlescontrolleur.listeArticles2();
+        articlescontrolleur.listeArticles();
         articlescontrolleur.listeArticlescredit();
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         articlesViewModel.getArticleslivedatas();

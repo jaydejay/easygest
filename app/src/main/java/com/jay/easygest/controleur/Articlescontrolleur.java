@@ -5,7 +5,6 @@ import android.content.Context;
 import androidx.lifecycle.MutableLiveData;
 
 import com.jay.easygest.model.ArticlesModel;
-import com.jay.easygest.model.CreditModel;
 import com.jay.easygest.outils.AccessLocalArticles;
 
 import java.util.ArrayList;
@@ -69,7 +68,7 @@ public class Articlescontrolleur {
     }
 
 
-    public void listeArticles2(){
+    public void listeArticles(){
         ArrayList<ArticlesModel> liste_articles =  accessLocalArticles.listeArticles();
         this.setMarticles(liste_articles);
     }

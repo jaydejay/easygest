@@ -381,7 +381,7 @@ public class AccessLocalAccount {
 
     /**
      *
-     * @return la liste de tous les accounts en cours
+     * @return la liste de tous les accounts soldes
      */
 
     public ArrayList<AccountModel> listeAccountsSoldes(){

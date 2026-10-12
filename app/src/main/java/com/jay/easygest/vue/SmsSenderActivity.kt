@@ -32,6 +32,7 @@ import com.jay.easygest.outils.VariablesStatique.PARTI
 import com.jay.easygest.outils.VariablesStatique.PENDING
 import com.jay.easygest.vue.ui.clients.ClientViewModel
 import com.jay.easygest.vue.viewmodels.RecycleViewSmsAdapter
+import kotlin.getValue
 
 private const val SMS_NON_ENVOYE = "non envoyé"
 private const val SMS_ENVOYE = "envoyé"
@@ -84,25 +85,18 @@ class SmsSenderActivity : AppCompatActivity() {
                     "$ECHEC_BUTTON Échec de l'envoi : code inconnu ($resultCode)"
             }
             textStatus.text = statusText
-//            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
             if (status.equals(SMS_NON_ENVOYE)){
                 val lesms = clientViewModel.smsnoSentModel.value
                 val smsid = lesms?.smsid
-//                val smsid = smsModel.smsid
                 if (smsid == sms_id && !isMessageInserted ){
-                    Log.d("TAG", "onReceive: sms_id : $sms_id smsid: $smsid isMessageInserted: $isMessageInserted")
                     val smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(context)
                     val success = smsSendercontrolleur.insert(smsModel)
-                    val intenttoaff = Intent(this@SmsSenderActivity, AfficherclientActivity::class.java)
                     if (success){
                         isMessageInserted = true // Empêche double insertion
-//                        intenttoaff.putExtra("smssentmessge", " client notifier")
-
+                        creerliste()
                     }
-//                    context.startActivity( intenttoaff, null)
                 }
             }
-//            viderTextStatus(3000)
         }
     }
 
@@ -128,22 +122,19 @@ class SmsSenderActivity : AppCompatActivity() {
                     "$ECHEC_BUTTON Échec du renvoi : code inconnu ($resultCode)"
             }
             textStatus.text = statusText
-//            Toast.makeText(this@SmsSenderActivity, statusText, Toast.LENGTH_SHORT).show()
             if (status.equals(SMS_ENVOYE)){
                 val lesms = clientViewModel.smsnoSentModel.value
                 val smsid = lesms?.smsid
                 if (smsid == sms_id ){
                     val smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(context)
                     val success = smsSendercontrolleur.delete(lesms)
-//                    val success = smsSendercontrolleur.deleteAll()
                     if (success){
 //                        Thread.sleep(5000)
                         textStatus.text = ""
+                        creerliste()
                     }
-//                    context.startActivity( intenttoaff, null)
                 }
             }
-//            viderTextStatus(3000)
             textStatus.text = ""
         }
     }
@@ -167,14 +158,9 @@ class SmsSenderActivity : AppCompatActivity() {
         val destinataire: String? = intent.getStringExtra("phonenumber")
         val message: String? = intent.getStringExtra("message")
         val clientId: Int = intent.getIntExtra("clientId",0)
-        Log.d("TAG", "onCreate: clientid: $clientId message: $message adresse de destination: $destinataire ")
+
         smsModel = SmsnoSentModel(clientId, message);
         clientViewModel.smsnoSentModel.value = smsModel
-//        editPhoneNumber = findViewById(R.id.editPhoneNumber)
-//        editPhoneNumber.setText(destinataire)
-//        editMessage = findViewById(R.id.editMessage)
-//        editMessage.setText(message)
-//        buttonSend = findViewById(R.id.buttonSend)
         buttonRedirectToListeCredits = findViewById(R.id.buttonRedirectToCredits)
         textStatus = findViewById(R.id.textStatus)
 
@@ -185,24 +171,14 @@ class SmsSenderActivity : AppCompatActivity() {
         clientViewModel.smsnoSentModels
         // Enregistrement dynamique des BroadcastReceiver
         registerSmsReceivers()
-//        registerResentSmsReceivers()
-        observerSender(destinataire)
+        // envoie automatique du message
+        if (clientId != 0 && message != null && destinataire != null){
+            observerSender(destinataire)
+        }
+
         creerliste()
         redirectToArticle()
 
-//        buttonSend.setOnClickListener {
-//            buttonSend.isEnabled = false
-//            val phone = editPhoneNumber.text.toString().trim()
-//            val message = editMessage.text.toString().trim()
-
-//            if (destinataire?.isEmpty() == true || message?.isEmpty() == true) {
-//                Toast.makeText(this, "Veuillez remplir le numéro et le message", Toast.LENGTH_SHORT).show()
-//                buttonSend.isEnabled = true
-//                return@setOnClickListener
-//            }
-
-//            sendSmsWithPermissionCheck(destinataire, smsModel)
-//        }
     }
 
     private fun redirectToArticle() {

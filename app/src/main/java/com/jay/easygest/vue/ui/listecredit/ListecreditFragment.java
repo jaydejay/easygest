@@ -2,6 +2,7 @@ package com.jay.easygest.vue.ui.listecredit;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,12 +60,15 @@ public class ListecreditFragment extends Fragment {
 //    }
     public void creerListe() {
         try {
-            listecredits = creditViewModel.getCredits().getValue();
-            adapter = new ListecreditAdapter(getContext(), listecredits);
-            adapter.notifyDataSetChanged();
-            binding.lstviewcredits.setAdapter(adapter);
+//            listecredits = creditViewModel.getCredits().getValue();
+             creditViewModel.getCredits().observe(getViewLifecycleOwner(), listeCredits  ->{
+                 adapter = new ListecreditAdapter(getContext(), listeCredits);
+                 adapter.notifyDataSetChanged();
+                 binding.lstviewcredits.setAdapter(adapter);
+             });
         }catch (Exception e){
             //
+           Log.d("TAG", "erreur de la liste des credits ");
         }
     }
 

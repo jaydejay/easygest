@@ -45,8 +45,7 @@ public class ClientsFragment extends Fragment {
         clientcontrolleur.listeClients();
         binding = FragmentClientBinding.inflate(inflater,container,false);
        View root = binding.getRoot();
-//       NavController navController = NavHostFragment.findNavController(this) ;
-//       checkProductKey(navController);
+
        creerListe();
        rechercherclient();
        return root;

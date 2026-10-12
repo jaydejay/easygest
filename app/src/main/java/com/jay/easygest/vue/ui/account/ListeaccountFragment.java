@@ -1,5 +1,7 @@
 package com.jay.easygest.vue.ui.account;
 
+import static android.view.View.GONE;
+
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -32,7 +34,6 @@ public class ListeaccountFragment extends Fragment implements CheckProductKey {
     private FragmentListeaccountBinding binding;
     private AccountViewModel accountViewModel;
     private ArrayList<AccountModel> accounts;
-    private ListeaccountAdapter adapter;
 
 
     @Override
@@ -51,6 +52,7 @@ public class ListeaccountFragment extends Fragment implements CheckProductKey {
         NavController navController = NavHostFragment.findNavController(this) ;
         checkProductKey(navController);
         creerListe();
+        desactiveSearch();
         // Inflate the layout for this fragment
         return binding.getRoot();
     }
@@ -64,11 +66,19 @@ public class ListeaccountFragment extends Fragment implements CheckProductKey {
     public void creerListe() {
         try {
             accounts = accountViewModel.getAccounts().getValue();
-            adapter = new ListeaccountAdapter(getContext(), accounts);
+            ListeaccountAdapter adapter = new ListeaccountAdapter(getContext(), accounts);
             adapter.notifyDataSetChanged();
             binding.lstviewaccounts.setAdapter(adapter);
         }catch (Exception e){
             //
         }
+    }
+
+    private void desactiveSearch() {
+        accountViewModel.getAccounts().observe(getViewLifecycleOwner(), accountModels -> {
+            binding.searchAccount.setVisibility(GONE);
+            binding.laccountadapter.setVisibility(GONE);
+        });
+
     }
 }

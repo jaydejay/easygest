@@ -9,30 +9,37 @@
         <item
             android:id="@+id/nav_clients"
             android:icon="@drawable/ic_baseline_person_24"
+            app:actionLayout="@layout/badge_nbr_client"
+            app:showAsAction="always"
             android:title="@string/clients" />
 
         <item
             android:id="@+id/nav_articles"
             android:icon="@drawable/ic_menu_addchart"
+            app:actionLayout="@layout/badge_nbr_articles"
             android:title="@string/ajouter_article" />
 
         <item
             android:id="@+id/nav_credit"
             android:icon="@drawable/ic_menu_addchart"
+            app:actionLayout="@layout/badge_total_credit"
             android:title="@string/menu_credit" />
         <item
             android:id="@+id/nav_listecredit"
             android:icon="@drawable/ic_inventory"
+            app:actionLayout="@layout/badge_nbr_credit"
             android:title="@string/menu_listecredit" />
 
         <item
             android:id="@+id/nav_account"
             android:icon="@drawable/ic_menu_addchart"
+            app:actionLayout="@layout/badge_total_account"
             android:title="@string/menu_account" />
 
         <item
             android:id="@+id/nav_listeaccount"
             android:icon="@drawable/ic_inventory"
+            app:actionLayout="@layout/badge_nbr_account"
             android:title="@string/menu_listeaccount" />
 
 
