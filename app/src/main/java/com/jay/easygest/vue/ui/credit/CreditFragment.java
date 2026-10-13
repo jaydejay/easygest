@@ -56,7 +56,6 @@ public class CreditFragment extends Fragment {
     private Spinner spinnerArt2;
     private final ArrayList<ArticlesModel> listeArticles = new ArrayList<>();
     private ArticlesViewModel articlesViewModel;
-//    private ArrayList<Article> liste_article_selectionne;
     private ArticlesModel article1;
     private ArticlesModel article2;
 
@@ -67,7 +66,7 @@ public class CreditFragment extends Fragment {
         binding = FragmentCreditBinding.inflate(inflater, container, false);
         spinnerArt1 =  binding.spinnerArticle1;
         spinnerArt2 = binding.spinnerArticle2;
-//        liste_article_selectionne = new ArrayList<>();
+
         article1 = null;
         article2 = null;
         this.creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
@@ -77,8 +76,6 @@ public class CreditFragment extends Fragment {
 //        smsSender = new SmsSender(getContext(), getActivity());
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
         appKessModel = accessLocalAppKes.getAppkes();
-//        NavController navController = NavHostFragment.findNavController(this) ;
-//        checkProductKey(navController);
         this.initFragment();
         getSelectedArticle1();
         getSelectedArticle2();
@@ -86,15 +83,6 @@ public class CreditFragment extends Fragment {
 
         return  binding.getRoot();
     }
-//    @Override
-//    public void checkProductKey( NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
-
-//    @Override
-//    public void checkProductKey(Intent intent_to) {}
 
     private void initFragment(){
 
@@ -158,7 +146,7 @@ public class CreditFragment extends Fragment {
         Adapter adapter = adapterView.getAdapter();
         article2 = (ArticlesModel) adapter.getItem(position);
         if (article1.getPrix() == 0  ){
-            Toast.makeText(getContext(), "choisisez d'abord le premier article", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "choisissez d'abord le premier article", Toast.LENGTH_SHORT).show();
         }else {
             binding.edittxtcreerarticle2prix.setText(String.valueOf(article2.getPrix()));
         }
@@ -210,11 +198,11 @@ public class CreditFragment extends Fragment {
                                         binding.btncreercredit.setEnabled(true);
                                     }else {
                                         if (!article2.getDesignation().equals(CHOISIR_UN_ARTICLE) && article2prix.isEmpty()){
-                                            Toast.makeText(getContext(), "renseignez le prix du deuxieme article", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(getContext(), "renseignez le prix du deuxième article", Toast.LENGTH_SHORT).show();
                                             binding.btncreercredit.setEnabled(true);
                                         }else {
                                             if (!article2.getDesignation().equals(CHOISIR_UN_ARTICLE) && article2qte.isEmpty()){
-                                                Toast.makeText(getContext(), "renseignez la quantité du deuxieme article", Toast.LENGTH_SHORT).show();
+                                                Toast.makeText(getContext(), "renseignez la quantité du deuxième article", Toast.LENGTH_SHORT).show();
                                                 binding.btncreercredit.setEnabled(true);
                                             }else {
                                                 if (article2.getDesignation().equals(CHOISIR_UN_ARTICLE) && !article2qte.isEmpty() || article2.getDesignation().equals(CHOISIR_UN_ARTICLE) && !article2prix.isEmpty() ){
@@ -224,7 +212,7 @@ public class CreditFragment extends Fragment {
                                                     int prixarticle2 = article2prix.isEmpty() ? 0 : Integer.parseInt(article2prix);
                                                     int nbrarticle2 = article2qte.isEmpty() ? 0 : Integer.parseInt(article2qte) ;
                                                     if (nbrarticle2 > article2.getQuantite()){
-                                                        Toast.makeText(getContext(), "la quantité du deuxieme article est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
+                                                        Toast.makeText(getContext(), "la quantité du deuxième article est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                                                         binding.btncreercredit.setEnabled(true);
                                                     }else {
                                                         if (MesOutils.convertStringToDate(date) == null) {
@@ -232,7 +220,7 @@ public class CreditFragment extends Fragment {
                                                             binding.btncreercredit.setEnabled(true);
                                                         }else {
                                                             if (telephone.length() < 10) {
-                                                                Toast.makeText(getContext(), "numero doit étre de 10 chiffres", Toast.LENGTH_SHORT).show();
+                                                                Toast.makeText(getContext(), "numero doit être de 10 chiffres", Toast.LENGTH_SHORT).show();
                                                                 binding.btncreercredit.setEnabled(true);
                                                             }else {
                                                                 long dateouverture =  MesOutils.convertStringToDate(date).getTime();
@@ -277,14 +265,14 @@ public class CreditFragment extends Fragment {
 
                                                                             messageSender(client, creditModel, date, total_reste_client);
                                                                         }else {
-                                                                            Toast.makeText(getContext(), "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
+                                                                            Toast.makeText(getContext(), "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                             binding.btncreercredit.setEnabled(true);
                                                                         }
 
                                                                     }
 
                                                                 }else {
-                                                                    Toast.makeText(getContext(), "versement superieur ou egal au credit", Toast.LENGTH_SHORT).show();
+                                                                    Toast.makeText(getContext(), "versement supérieur ou égal au crédit", Toast.LENGTH_SHORT).show();
                                                                     binding.btncreercredit.setEnabled(true);
                                                                 }
                                                             }
@@ -305,7 +293,7 @@ public class CreditFragment extends Fragment {
                 binding.btncreercredit.setEnabled(true);
             }
             catch (Exception e){
-                Toast.makeText(getContext(), "probleme interne innattendu", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "problème interne inattendu", Toast.LENGTH_SHORT).show();
                 binding.btncreercredit.setEnabled(true);
             }
         });
@@ -324,7 +312,7 @@ public class CreditFragment extends Fragment {
 
         String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
                 +"cher(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
-                +"suite a un réaménagement structurel nous vous rappelons l'etat de votre compte"+"\n"
+                +"suite a un réaménagement structurel nous vous rappelons l'état de votre compte"+"\n"
                 +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ client.getCodeclient()+"\n"

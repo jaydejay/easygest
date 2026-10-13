@@ -90,86 +90,86 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
 
     public void modifierVersement(){
         bouton_modifier.setOnClickListener(v -> {
-            bouton_modifier.setEnabled(false);
-            String edt_somme = EDTsomme.getText().toString().trim();
-            String dateversement = EDTdateaccount.getText().toString().trim();
-            Date date = MesOutils.convertStringToDate(dateversement);
+            try {
+                bouton_modifier.setEnabled(false);
+                String edt_somme = Objects.requireNonNull(EDTsomme.getText()).toString().trim();
+                String dateversement = Objects.requireNonNull(EDTdateaccount.getText()).toString().trim();
+                Date date = MesOutils.convertStringToDate(dateversement);
 
-            if ( edt_somme.isEmpty() || dateversement.isEmpty()){
-                Toast.makeText(this, "champs obligatoires", Toast.LENGTH_SHORT).show();
-                bouton_modifier.setEnabled(true);
-            } else if (date == null) {
-                Toast.makeText(ModifierVersementaccActivity.this, "format de date incorrect", Toast.LENGTH_SHORT).show();
-                bouton_modifier.setEnabled(true);
-            } else {
-//                if (Integer.parseInt(edt_somme) >= 1000) {
-                if (ActivityCompat.checkSelfPermission(this,
-                        android.Manifest.permission.SEND_SMS) !=
-                        PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(this,
-                            new String[]{android.Manifest.permission.SEND_SMS},
-                            MY_PERMISSIONS_REQUEST_SEND_SMS);
+                if ( edt_somme.isEmpty() || dateversement.isEmpty()){
+                    Toast.makeText(this, "champs obligatoires", Toast.LENGTH_SHORT).show();
+                    bouton_modifier.setEnabled(true);
+                } else if (date == null) {
+                    Toast.makeText(ModifierVersementaccActivity.this, "format de date incorrect", Toast.LENGTH_SHORT).show();
                     bouton_modifier.setEnabled(true);
                 } else {
+//                if (Integer.parseInt(edt_somme) >= 1000) {
+                    if (ActivityCompat.checkSelfPermission(this,
+                            android.Manifest.permission.SEND_SMS) !=
+                            PackageManager.PERMISSION_GRANTED) {
+                        ActivityCompat.requestPermissions(this,
+                                new String[]{android.Manifest.permission.SEND_SMS},
+                                MY_PERMISSIONS_REQUEST_SEND_SMS);
+                        bouton_modifier.setEnabled(true);
+                    } else {
 
-                    try {
-                        int nouvellesommeverse = Integer.parseInt(edt_somme);
-                        AccountModel account = versement.getAccount();
-                        int somme_du_account = account.getSommeaccount();
-                        int anncien_total_versement = account.getVersement();
-                        int annciennesommeverse = Integer.parseInt(String.valueOf(versement.getSommeverse())) ;
-                        int nouveau_total_versement = (anncien_total_versement-annciennesommeverse)+nouvellesommeverse;
+                        try {
+                            int nouvellesommeverse = Integer.parseInt(edt_somme);
+                            AccountModel account = versement.getAccount();
+                            int somme_du_account = account.getSommeaccount();
+                            int anncien_total_versement = account.getVersement();
+                            int annciennesommeverse = Integer.parseInt(String.valueOf(versement.getSommeverse())) ;
+                            int nouveau_total_versement = (anncien_total_versement-annciennesommeverse)+nouvellesommeverse;
 
-                        if (  nouvellesommeverse > 0 & nouveau_total_versement <= somme_du_account){
-                            boolean success = versementacccontrolleur.modifierVersement(account,versement,nouveau_total_versement,nouvellesommeverse,dateversement);
-                            if (success) {
-                                VersementsaccModel versementsaccModel = new VersementsaccModel(versement.getId(),client,account,(long)nouvellesommeverse,date.getTime());
-                                versementaccViewModel.getMversementacc().setValue(versementsaccModel);
-                                if (annciennesommeverse != nouvellesommeverse ){
-                                    appKessModel = accessLocalAppKes.getAppkes();
-                                    accountcontroller.setRecapTresteClient(client);
-                                    accountcontroller.setRecapTaccountClient(client);
+                            if (  nouvellesommeverse > 0 & nouveau_total_versement <= somme_du_account){
+                                boolean success = versementacccontrolleur.modifierVersement(account,versement,nouveau_total_versement,nouvellesommeverse,dateversement);
+                                if (success) {
+                                    VersementsaccModel versementsaccModel = new VersementsaccModel(versement.getId(),client,account,(long)nouvellesommeverse,date.getTime());
+                                    versementaccViewModel.getMversementacc().setValue(versementsaccModel);
+                                    if (annciennesommeverse != nouvellesommeverse ){
+                                        appKessModel = accessLocalAppKes.getAppkes();
+                                        accountcontroller.setRecapTresteClient(client);
+                                        accountcontroller.setRecapTaccountClient(client);
 
-                                    int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
-                                    int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
+                                        int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
+                                        int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                                    String destinationAdress = "+225"+client.getTelephone();
-                                    String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                            + client.getNom() + " "+client.getPrenoms() +"\n"
-                                            +"vous avez modifier un versement pour votre account"+"\n"
-                                            +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                            +"total account : "+total_account_client+"\n"
-                                            +"reste a payer : "+total_reste_client;
+                                        String destinationAdress = "+225"+client.getTelephone();
+                                        String messageBody = appKessModel.getOwner() +"\n"+"\n"
+                                                + client.getNom() + " "+client.getPrenoms() +"\n"
+                                                +"vous avez modifier un versement pour votre account"+"\n"
+                                                +"le "+ MesOutils.convertDateToString(new Date())+"\n"
+                                                +"total account : "+total_account_client+"\n"
+                                                +"reste a payer : "+total_reste_client;
 
-                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versement");
+                                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versement");
 
-//                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                                    Intent intent_to = new Intent(this, AfficherversementaccActivity.class);
-//                                    smsSender.sentReiceiver(smsnoSentModel);
+                                    }else {
+                                        Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
 
-                                }else {
-                                    Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);
-                                    startActivity(intent);
-                                    finish();
+                                } else {
+                                    Toast.makeText(this, "revoyez le versement ", Toast.LENGTH_SHORT).show();
+                                    bouton_modifier.setEnabled(true);
                                 }
-
-                            } else {
-                                Toast.makeText(this, "revoyez le versement ", Toast.LENGTH_SHORT).show();
+                            }else {
+                                Toast.makeText(this, "versement élevé", Toast.LENGTH_SHORT).show();
                                 bouton_modifier.setEnabled(true);
                             }
-                        }else {
-                            Toast.makeText(this, "versement elevé", Toast.LENGTH_SHORT).show();
+
+                        } catch (Exception e) {
+                            Toast.makeText(this, "erreur versement avorté", Toast.LENGTH_SHORT).show();
                             bouton_modifier.setEnabled(true);
                         }
-
-                    } catch (Exception e) {
-                        Toast.makeText(this, "erreur versement avorté", Toast.LENGTH_SHORT).show();
-                        bouton_modifier.setEnabled(true);
                     }
-                }
 
+                }
+            }catch (NullPointerException e){
+                Toast.makeText(this, "erreur structurelle", Toast.LENGTH_SHORT).show();
             }
+
         });
     }
 

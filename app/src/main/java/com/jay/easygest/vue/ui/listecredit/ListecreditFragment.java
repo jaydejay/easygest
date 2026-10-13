@@ -11,16 +11,10 @@ import android.widget.SearchView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentListecreditBinding;
-import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.outils.CheckProductKey;
-import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
@@ -44,23 +38,14 @@ public class ListecreditFragment extends Fragment {
         binding = FragmentListecreditBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
         Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
-        creditcontrolleur.listecredits();
+       listecredits = creditcontrolleur.listecredits();
         creditViewModel = new  ViewModelProvider(this).get(CreditViewModel.class);
-//        NavController navController = NavHostFragment.findNavController(this) ;
-//        checkProductKey(navController);
         creerListe();
         recherchercredit();
         return root;
     }
-//    @Override
-//    public void checkProductKey(NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
-    public void creerListe() {
+public void creerListe() {
         try {
-//            listecredits = creditViewModel.getCredits().getValue();
              creditViewModel.getCredits().observe(getViewLifecycleOwner(), listeCredits  ->{
                  adapter = new ListecreditAdapter(getContext(), listeCredits);
                  adapter.notifyDataSetChanged();
@@ -139,8 +124,4 @@ public class ListecreditFragment extends Fragment {
 
     }
 
-//    @Override
-//    public void checkProductKey(NavController navController, AppKessModel appKessModel) {
-//
-//    }
 }

@@ -26,6 +26,8 @@ import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.GestionActivity;
 import com.jay.easygest.vue.MainActivity;
 
+import java.util.Objects;
+
 public class ChangePaswordFragment extends Fragment implements CheckProductKey {
 
 
@@ -62,10 +64,10 @@ public class ChangePaswordFragment extends Fragment implements CheckProductKey {
         binding.btnchangepassword.setOnClickListener(v -> {
             binding.btnchangepassword.setEnabled(false);
             try {
-                String username = binding.editchangerpasswordusername.getText().toString().trim();
-                String nouveaupassword = binding.editchangerpasswordnouveaupassword.getText().toString().trim();
-                String repeat_nouveaupassword = binding.editchangerpasswordRenouveaupassword.getText().toString().trim();
-                String password = binding.editchangerpasswordpassword.getText().toString().trim();
+                String username = Objects.requireNonNull(binding.editchangerpasswordusername.getText()).toString().trim();
+                String nouveaupassword = Objects.requireNonNull(binding.editchangerpasswordnouveaupassword.getText()).toString().trim();
+                String repeat_nouveaupassword = Objects.requireNonNull(binding.editchangerpasswordRenouveaupassword.getText()).toString().trim();
+                String password = Objects.requireNonNull(binding.editchangerpasswordpassword.getText()).toString().trim();
                 if (username.isEmpty() || password.isEmpty() || nouveaupassword.isEmpty()|| repeat_nouveaupassword.isEmpty() ){
                     Toast.makeText(getContext(), "champs obligatoires", Toast.LENGTH_SHORT).show();
                     binding.btnchangepassword.setEnabled(true);
@@ -110,7 +112,7 @@ public class ChangePaswordFragment extends Fragment implements CheckProductKey {
                 }
             }catch (Exception e){
                 binding.btnchangepassword.setEnabled(true);
-                Toast.makeText(getContext(), "un probleme est survenu impossible de traiter la demande", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "un problème est survenu impossible de traiter la demande", Toast.LENGTH_SHORT).show();
             }
 
 

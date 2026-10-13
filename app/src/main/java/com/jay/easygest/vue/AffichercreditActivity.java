@@ -317,7 +317,7 @@ public class AffichercreditActivity extends AppCompatActivity {
     }
 
     /**
-     * permet de modifier la date du credit
+     * Permet de modifier la date du credit
      */
     public void modifierdateCredit(){
         binding.modifierCreditDate.setOnClickListener(v -> {
@@ -372,7 +372,7 @@ public class AffichercreditActivity extends AppCompatActivity {
     }
 
     /**
-     * permet d'annuller un credit
+     * Permet d'annuller un credit
      * le credit n'etant pas soldé
      */
     public void annullerCredit(){
@@ -411,11 +411,6 @@ public class AffichercreditActivity extends AppCompatActivity {
 
                             MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"annullation de credit");
 
-//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//                            smsSender.sentReiceiver(smsnoSentModel);
-
                         }else{
                             Intent intent = new Intent(AffichercreditActivity.this, GestionActivity.class);
                             startActivity(intent);
@@ -443,10 +438,6 @@ public class AffichercreditActivity extends AppCompatActivity {
 
         MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de credit");
 
-//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//        smsSender.smsSendwithInnerClass(messageBody, client.getTelephone(),smsnoSentModel.getSmsid() );
-//        Intent intent = new Intent(this,AffichercreditActivity.class);
-//        smsSender.sentReiceiverGeneric(smsnoSentModel,intent);
     }
 
     @Override

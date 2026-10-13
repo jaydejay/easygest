@@ -163,7 +163,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
         article2 = (ArticlesModel) adapter.getItem(position);
         if (id != 0){
             if (article1.getPrix() == 0 ){
-                Toast.makeText(this, "choisisez d'abord le premier article", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "choisissez d'abord le premier article", Toast.LENGTH_SHORT).show();
             }else {
 //                liste_article_selectionne.add(article2);
                 binding.ajoutcredarticle2prix.setText(String.valueOf(article2.getPrix()));
@@ -208,11 +208,11 @@ public class AjouterCreditActivity extends AppCompatActivity {
                                         binding.btnajoutcredit.setEnabled(true);
                                     }else {
                                         if (!article2.getDescription().equals("Choisir un article") && article2prix.isEmpty()){
-                                            Toast.makeText(this, "renseignez le prix du deuxieme article", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(this, "renseignez le prix du deuxième article", Toast.LENGTH_SHORT).show();
                                             binding.btnajoutcredit.setEnabled(true);
                                         }else {
                                             if (!article2.getDescription().equals("Choisir un article")  && article2qte.isEmpty()){
-                                                Toast.makeText(this, "renseignez la quantité du deuxieme article", Toast.LENGTH_SHORT).show();
+                                                Toast.makeText(this, "renseignez la quantité du deuxième article", Toast.LENGTH_SHORT).show();
                                                 binding.btnajoutcredit.setEnabled(true);
                                             }else {
                                                 if (article2.getDesignation().equals("Choisir un article") && !article2qte.isEmpty() || article2.getDesignation().equals("Choisir un article") && !article2prix.isEmpty() ){
@@ -275,12 +275,12 @@ public class AjouterCreditActivity extends AppCompatActivity {
 
                                                                         messageSender(clientModel, creditModel, date, total_credit_client, total_reste_client);
                                                                     }else {
-                                                                        Toast.makeText(this, "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
+                                                                        Toast.makeText(this, "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                         binding.btnajoutcredit.setEnabled(true);
                                                                     }
                                                                 }
                                                             }else {
-                                                                Toast.makeText(this, "versement superieur ou egal au credit", Toast.LENGTH_SHORT).show();
+                                                                Toast.makeText(this, "versement supérieur ou égal au crédit", Toast.LENGTH_SHORT).show();
                                                                 binding.btnajoutcredit.setEnabled(true);
                                                             }
 
@@ -317,10 +317,6 @@ public class AjouterCreditActivity extends AppCompatActivity {
                 +"reste à payer : "+ total_reste_client;
 
         MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"credit");
-//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//        Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

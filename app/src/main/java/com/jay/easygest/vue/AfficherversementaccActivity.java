@@ -155,11 +155,6 @@ public class AfficherversementaccActivity extends AppCompatActivity {
                                         +"reste a payer : "+total_reste_client;
 
                                 MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annullation de versement");
-//                                SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-//                                smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                                Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//                                intent_to.putExtra("smssentmessge"," client notifier");
-//                                smsSender.sentReiceiver(smsnoSentModel);
 
 
                             }

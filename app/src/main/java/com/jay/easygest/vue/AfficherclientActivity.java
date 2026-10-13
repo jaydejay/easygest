@@ -261,7 +261,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * redirection pour modifier un client
+     * Redirection pour modifier un client
      */
     public void redirectToModifierClient(){
         binding.btnAfClientModif.setOnClickListener(v -> {
@@ -316,7 +316,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * affiche la liste des accounts en cours d'un client
+     * Affiche la liste des accounts en cours d'un client
      */
     public void afficherListeAccounts(){
         binding.afClientListeAccounts.setOnClickListener(view -> {
@@ -332,7 +332,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * affiche le formulaire pour faire un versement account
+     * Affiche le formulaire pour faire un versement account
      */
     public void afficherAjouterVersementacc(){
         binding.afClientTextAccounts.setOnClickListener(view -> {
@@ -346,7 +346,7 @@ public class AfficherclientActivity extends AppCompatActivity {
     }
 
     /**
-     * affiche la liste des versements des accounts d'un client
+     * Affiche la liste des versements des accounts d'un client
      */
     public void afficherListeVersementacc(){
 
@@ -385,7 +385,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * affiche la liste des credits en cours d'un client
+     * Affiche la liste des credits en cours d'un client
      */
     public void afficherListeCredits(){
 
@@ -402,7 +402,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * affiche le formulaire pour faire un versement d'un credit
+     * Affiche le formulaire pour faire un versement d'un credit
      */
     public void afficherAjouterVersement(){
 
@@ -418,7 +418,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
 
     /**
-     * affiche la liste des versements des credits d'un client
+     * Affiche la liste des versements des credits d'un client
      */
     public void afficherListeVersement(){
 

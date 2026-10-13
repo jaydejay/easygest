@@ -90,23 +90,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     }
 
-//    @Override
-//    public void checkProductKey(@Nullable NavController navController) {
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
-
-//    @Override
-//    public void checkProductKey(Intent intent ) {
-//        Intent intent_to = new Intent(this, MainActivity.class);
-//        if (appKessModel != null) {
-//            String appKey = appKessModel.getApppkey();
-//            String appNumber = String.valueOf(appKessModel.getAppnumber());
-//            if (!MesOutils.isKeyvalide(appKey, appNumber)) {
-//                startActivity(intent_to);
-//            }
-//        }
-//    }
-
     public void afficheraccount(){
         try {
             account = accountViewModel.getAccount().getValue();
@@ -341,30 +324,35 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     public void modifierdateaccont(){
         binding.modifierAccountDate.setOnClickListener(v -> {
-            View view = LayoutInflater.from(AfficherAccountActivity.this).inflate(R.layout.layout_update_credit_date, null);
-            ClientModel client = this.account.getClient();
-            this.clientViewModel.getClient().setValue(client);
+            try {
+                View view = LayoutInflater.from(AfficherAccountActivity.this).inflate(R.layout.layout_update_credit_date, null);
+                ClientModel client = this.account.getClient();
+                this.clientViewModel.getClient().setValue(client);
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle("modifier la date de l'account");
-            builder.setMessage("vous êtes sur le point de modifier la date de l'account");
-            builder.setView(view);
+                AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                builder.setTitle("modifier la date de l'account");
+                builder.setMessage("vous êtes sur le point de modifier la date de l'account");
+                builder.setView(view);
 
-            builder.setPositiveButton("oui", (dialog, which) -> {
-               TextInputEditText editModifCreditdate = view.findViewById(R.id.update_credit_date);
-                String date = editModifCreditdate.getText().toString().trim();
-                if (date.isEmpty()){
-                    Toast.makeText(this, "renseignez la date", Toast.LENGTH_SHORT).show();
-                }else {
-                    AccountModel accountModel = accountcontroller.modifierDateAccount(account,date);
-                    if (accountModel != null){
-                        accountViewModel.getAccount().setValue(accountModel);
-                        MesOutils.refreshPage(this,this);
+                builder.setPositiveButton("oui", (dialog, which) -> {
+                    TextInputEditText editModifCreditdate = view.findViewById(R.id.update_credit_date);
+                    String date = Objects.requireNonNull(editModifCreditdate.getText()).toString().trim();
+                    if (date.isEmpty()){
+                        Toast.makeText(this, "renseignez la date", Toast.LENGTH_SHORT).show();
+                    }else {
+                        AccountModel accountModel = accountcontroller.modifierDateAccount(account,date);
+                        if (accountModel != null){
+                            accountViewModel.getAccount().setValue(accountModel);
+                            MesOutils.refreshPage(this,this);
+                        }
                     }
-                }
-            });
-            builder.setNegativeButton("non", (dialog, which) -> Toast.makeText(this, "modification avortée", Toast.LENGTH_SHORT).show());
-            builder.create().show();
+                });
+                builder.setNegativeButton("non", (dialog, which) -> Toast.makeText(this, "modification avortée", Toast.LENGTH_SHORT).show());
+                builder.create().show();
+            } catch (NullPointerException e) {
+                Toast.makeText(this, "erreur structurelle", Toast.LENGTH_SHORT).show();
+            }
+
 
         });
 
@@ -408,10 +396,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                     +"reste à payer : "+total_reste_client;
 
                             MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annullation d'account");
-//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//                            smsSender.sentReiceiver(smsnoSentModel);
                         }
                     }
                 });

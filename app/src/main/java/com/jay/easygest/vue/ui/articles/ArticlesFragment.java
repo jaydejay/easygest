@@ -104,7 +104,7 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
                    recyclerView.setAdapter(adapter);
                });
         } catch (Exception e) {
-            Toast.makeText(getContext(), "un probleme rencontré", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "un problème rencontré", Toast.LENGTH_SHORT).show();
         }
 
     }
@@ -154,7 +154,7 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
     }
 
     /**
-     * afficher tous les articles
+     * Afficher tous les articles
      */
     public void getArticles(){
         binding.btnListeAricles.setOnClickListener(view -> articlesViewModel.getArticleslivedatas());

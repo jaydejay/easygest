@@ -313,7 +313,7 @@ public class ArticlesActivity extends AppCompatActivity {
                 binding.btnArticleEnreg.setEnabled(true);
 
             }else if (string_description.isEmpty() ) {
-                Toast.makeText(this, "vous devez decrire l'article", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "vous devez décrire l'article", Toast.LENGTH_LONG).show();
                 binding.btnArticleEnreg.setEnabled(true);
 
             }else {

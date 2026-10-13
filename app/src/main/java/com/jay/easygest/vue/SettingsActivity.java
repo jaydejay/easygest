@@ -30,7 +30,6 @@ public class SettingsActivity extends AppCompatActivity {
     private AccessLocalAppKes accessLocalAppKes;
     private AppKessModel appkess;
     private SettingsViewModel settingsViewModel;
-    private  MesOutils.Level level;
 
     private PasswordHascher passwordHascher;
     @Override
@@ -50,7 +49,7 @@ public class SettingsActivity extends AppCompatActivity {
         settingsViewModel.getBase_code().setValue(appkess.getBasecode());
         settingsViewModel.getTelephone().setValue(appkess.getTelephone());
         settingsViewModel.getEmail().setValue(appkess.getAdresseelectro());
-        settingsViewModel.getSetting_password().setValue(getIntent().getExtras().get("mdp").toString());
+        settingsViewModel.getSetting_password().setValue(Objects.requireNonNull(getIntent().getExtras().get("mdp")).toString());
 
         setContentView(binding.getRoot());
         if (getSupportActionBar() != null) {
@@ -89,7 +88,7 @@ public class SettingsActivity extends AppCompatActivity {
             binding.textSettingLicencelevel.setText(level);
             binding.textSettingAppkey.setText(appkey_text);
             settingsViewModel.getOwner().observe(this,owner->{
-                String proprietaire = "Proprietaire "+"\n"+owner;
+                String proprietaire = "Propriétaire "+"\n"+owner;
                 binding.txtsettingOwner.setText(proprietaire);
 
             });
@@ -240,7 +239,7 @@ public class SettingsActivity extends AppCompatActivity {
                 binding.lleditsettingTelephone.setError("obligatoire");
 
             } else if (setting_telephone.length() != 10) {
-                binding.lleditsettingTelephone.setError("10 caracteres");
+                binding.lleditsettingTelephone.setError("10 caractères");
 
             } else {
                 AppKessModel _appkes = new AppKessModel(appkess.getAppnumber(),appkess.getApppkey(),appkess.getOwner(),appkess.getBasecode(),setting_telephone,appkess.getAdresseelectro());

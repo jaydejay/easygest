@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.databinding.FragmentListecreditsclientBinding;
 import com.jay.easygest.model.CreditModel;
 import com.jay.easygest.outils.SessionManagement;
@@ -38,9 +37,7 @@ public class ListecreditsclientFragment extends Fragment {
         View root = binding.getRoot();
         CreditViewModel creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
-        Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
         listecredits = creditViewModel.getCredits_client_soldes_ou_non().getValue();
-//        hideSomeItem();
         creerListe();
         return root;
     }
@@ -54,15 +51,6 @@ public class ListecreditsclientFragment extends Fragment {
         });
 
     }
-
-//    private void hideSomeItem(){
-//        if (creditcontrolleur.getIdmenu() == 0){
-//            binding.textView7.setVisibility(View.GONE);
-//            binding.textView8.setVisibility(View.GONE);
-//        }
-//
-//    }
-
 
 
     public void onStart() {

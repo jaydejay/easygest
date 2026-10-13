@@ -30,6 +30,7 @@ import com.jay.easygest.vue.ui.credit.CreditViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
 
 import java.util.Date;
+import java.util.Objects;
 
 public class ModifierVersementActivity extends AppCompatActivity {
 
@@ -94,8 +95,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
     public void modifierVersement(){
         bouton_modifier.setOnClickListener(v -> {
             bouton_modifier.setEnabled(false);
-            String edt_somme = EDTsomme.getText().toString().trim();
-            String dateversement = EDTdatecredit.getText().toString().trim();
+            String edt_somme = Objects.requireNonNull(EDTsomme.getText()).toString().trim();
+            String dateversement = Objects.requireNonNull(EDTdatecredit.getText()).toString().trim();
             Date date = MesOutils.convertStringToDate(dateversement);
 
             if ( edt_somme.isEmpty() || dateversement.isEmpty()){
@@ -148,10 +149,6 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                             +"reste a payer : "+total_reste_client;
 
                                     MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versemet");
-//                                    SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//                                    smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                                    Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//                                    smsSender.sentReiceiver(smsnoSentModel);
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);
@@ -164,7 +161,7 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                 bouton_modifier.setEnabled(true);
                             }
                         }else {
-                            Toast.makeText(this, "versement elevé", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "versement élevé", Toast.LENGTH_SHORT).show();
                             bouton_modifier.setEnabled(true);
                         }
 

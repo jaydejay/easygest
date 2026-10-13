@@ -101,7 +101,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
                 binding.btnmodifaccount.setEnabled(true);
             }else if (!Objects.requireNonNull(binding.modifaccarticle2.getText()).toString().trim().isEmpty() && Objects.requireNonNull(binding.modifaccarticle2somme.getText()).toString().trim().isEmpty() ||
                     !binding.modifaccarticle2.getText().toString().trim().isEmpty() & Objects.requireNonNull(binding.modifaccNbrarticle2.getText()).toString().trim().isEmpty()) {
-                Toast.makeText(ModifierAccountActivity.this, "renseigner le nombre ou le prix du deuxieme article", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ModifierAccountActivity.this, "renseigner le nombre ou le prix du deuxième article", Toast.LENGTH_SHORT).show();
                 binding.btnmodifaccount.setEnabled(true);
             } else {
 
@@ -165,17 +165,13 @@ public class ModifierAccountActivity extends AppCompatActivity {
                             String destinationAdress = "+225"+clientModel.getTelephone();
                             String messageBody = appKessModel.getOwner() +"\n"+"\n"
                                     + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                    +"vous avez modifier l'account "+account_modifier.getNumeroaccount()+"\n"
+                                    +"vous avez modifié l'account "+account_modifier.getNumeroaccount()+"\n"
                                     +"le "+MesOutils.convertDateToString(new Date())+"\n"
                                     +"ancien account : "+account.getSommeaccount()+"\n"
                                     +"nouveau account : "+account_modifier.getSommeaccount()+"\n"
                                     +"reste a payer : "+total_reste_client;
 
                             MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"modification d'account");
-//                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody);
-//                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                            Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//                            smsSender.sentReiceiver(smsnoSentModel);
 
                         }else {
                             Intent intent = new Intent(ModifierAccountActivity.this, AfficherAccountActivity.class);
@@ -185,7 +181,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
 
 
                     } else {
-                        Toast.makeText(this, "un probleme est survenu : modification avortée", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "un problème est survenu : modification avortée", Toast.LENGTH_SHORT).show();
                         binding.btnmodifaccount.setEnabled(true);
                     }
                 }

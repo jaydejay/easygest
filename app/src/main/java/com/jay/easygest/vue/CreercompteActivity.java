@@ -84,7 +84,7 @@ public class CreercompteActivity extends AppCompatActivity implements AuthInterf
                                 }
 
                             }catch (SQLiteConstraintException e){
-                                Toast.makeText(CreercompteActivity.this, "formulaire invalde", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(CreercompteActivity.this, "formulaire invalide", Toast.LENGTH_SHORT).show();
                                 binding.btncreercompte.setEnabled(true);
                             }
                         }else {
@@ -114,13 +114,18 @@ public class CreercompteActivity extends AppCompatActivity implements AuthInterf
     }
 
     public void afficherMesage(){
-        Intent intent = getIntent();
-        if (intent.getExtras() != null){
-            String msg = getIntent().getExtras().getString("msgactivation");
-            if (msg != null && !msg.isEmpty()) {
-                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        try {
+            Intent intent = getIntent();
+            if (intent.getExtras() != null){
+                String msg = Objects.requireNonNull(getIntent().getExtras()).getString("msgactivation");
+                if (msg != null && !msg.isEmpty()) {
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                }
             }
+        }catch (NullPointerException e){
+            Toast.makeText(this, "erreur structurelle", Toast.LENGTH_SHORT).show();
         }
+
 
 
     }

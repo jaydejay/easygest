@@ -27,7 +27,7 @@ public class ModifierArticleActivity extends AppCompatActivity {
         }
 
         initA();
-        updateArtice();
+        updateArticle();
         redirectToListArticles();
     }
 
@@ -38,7 +38,7 @@ public class ModifierArticleActivity extends AppCompatActivity {
         binding.editarticlesModifDescription.setText(articlesModel.getDescription());
     }
 
-    public void updateArtice(){
+    public void updateArticle(){
         binding.btnArticleModif.setOnClickListener(view -> {
             binding.btnArticleModif.setEnabled(false);
             try{
@@ -75,11 +75,11 @@ public class ModifierArticleActivity extends AppCompatActivity {
                     binding.btnArticleModif.setEnabled(true);
 
                 }else if (string_description.isEmpty() ) {
-                    Toast.makeText(this, "vous devez decrire l'article", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "vous devez décrire l'article", Toast.LENGTH_LONG).show();
                     binding.btnArticleModif.setEnabled(true);
 
                 }else if (string_description.length() < 10) {
-                    Toast.makeText(this, "10 caracteres minimum", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "10 caractères minimum", Toast.LENGTH_LONG).show();
                     binding.btnArticleModif.setEnabled(true);
 
                 }else {
@@ -98,7 +98,7 @@ public class ModifierArticleActivity extends AppCompatActivity {
                 }
 
             }catch (NullPointerException e){
-                Toast.makeText(this, "champs incorects", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "champs incorrects", Toast.LENGTH_SHORT).show();
             }catch (Exception e){
                 Toast.makeText(this, "une erreur est survenue", Toast.LENGTH_SHORT).show();
             }

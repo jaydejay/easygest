@@ -63,13 +63,13 @@ import java.util.List;
  */
 public class ImportExportFragment extends Fragment implements CheckProductKey {
 
-    public static final String IMPORT_CONSIGNE = "suite a un probleme une " +"\n"
+    public static final String IMPORT_CONSIGNE = "suite a un problème une " +"\n"
             +"restoration permet d'avoir" +"\n"
-            +"la derniere sauvegarde des donnees." +"\n"
+            +"la dernière sauvegarde des donnees." +"\n"
             +"cliquer sur restorer pour amorcer une restoration";
 
     public static final String EXPORT_CONSIGNE = "il est important de faire" + "\n"
-            +"une suvegarde regulière"+"\n"
+            +"une sauvegarde régulière"+"\n"
             +"pour pouvoir restorer vos" + "\n"
             +"données en cas de problemes. " + "\n"
             +"La restoration ne conserne que" + "\n"
@@ -139,7 +139,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
 
     /**
      *
-     * @return returne le chemin d'access a la base de donnees
+     * @return rétourne le chemin d'accès à la base de données
      */
     public String getDatabasePath(){
         return  this.requireContext().getDatabasePath(VariablesStatique.DATABASE_NAME).getPath();
@@ -348,7 +348,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
     }
 
 //### 4. Handle the Sign-In Result
-//**a. Override onActivityResult:**
+//** Override onActivityResult:**
 
 
 

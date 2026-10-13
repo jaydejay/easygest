@@ -2,6 +2,7 @@ package com.jay.easygest.vue.ui.articles;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,6 +27,7 @@ import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.GestionActivity;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewArticleAdapter.ViewHolder>{
 
@@ -49,7 +51,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
 
-        String quantite = "Quantite : "+articles.get(position).getQuantite();
+        String quantite = "Quantité : "+articles.get(position).getQuantite();
         String designation = articles.get(position).getDesignation();
         ArrayList<Image> images = articles.get(position).getImages();
 
@@ -85,7 +87,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
                     AlertDialog.Builder builder = getArticleModifierBuilder(title, message,R.layout.layout_article_modifier_designation);
                     edt_article_modifer.setText(String.valueOf( articles.get(position).getDesignation()));
                     builder.setPositiveButton("oui", (dialog, which) -> {
-                        String valeur_champ = edt_article_modifer.getText().toString().trim();
+                        String valeur_champ = Objects.requireNonNull(edt_article_modifer.getText()).toString().trim();
                         if (valeur_champ.isEmpty() ) {
                             Toast.makeText(contexte, "champ obligatoire", Toast.LENGTH_SHORT).show();
                         }else {
@@ -108,7 +110,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
                     AlertDialog.Builder builder = getArticleModifierBuilder(title, message,R.layout.layout_article_modifier);
                     edt_article_modifer.setText(String.valueOf( articles.get(position).getPrix()));
                     builder.setPositiveButton("oui", (dialog, which) -> {
-                        String string_prix = edt_article_modifer.getText().toString().trim();
+                        String string_prix = Objects.requireNonNull(edt_article_modifer.getText()).toString().trim();
                         if (string_prix.isEmpty() ) {
                             Toast.makeText(contexte, "champ obligatoire", Toast.LENGTH_SHORT).show();
                         }else {
@@ -131,7 +133,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
                     String itemId = "article_popup_ajout_stock";
                     AlertDialog.Builder builder = getArticleModifierBuilder(title, message,R.layout.layout_article_modifier);
                     builder.setPositiveButton("oui", (dialog, which) -> {
-                        String string_nbr_article = edt_article_modifer.getText().toString().trim();
+                        String string_nbr_article = Objects.requireNonNull(edt_article_modifer.getText()).toString().trim();
                         if (string_nbr_article.isEmpty() ) {
                             Toast.makeText(contexte, "champ obligatoire", Toast.LENGTH_SHORT).show();
                         }else {
@@ -148,30 +150,34 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
                 }
 
                 if (item.getItemId()== R.id.article_popup_enlever_stock ){
-                    String title = "modifier l'article";
-                    String message = "voulez vous enlever des articles ?";
-                    String itemId = "article_popup_enlever_stock";
-                    AlertDialog.Builder builder = getArticleModifierBuilder(title, message,R.layout.layout_article_modifier);
-                    builder.setPositiveButton("oui", (dialog, which) -> {
-                        String string_nbr_article = edt_article_modifer.getText().toString().trim();
-                        ArticlesModel article = articles.get(position);
-                        if (string_nbr_article.isEmpty() ) {
-                            Toast.makeText(contexte, "champ obligatoire", Toast.LENGTH_SHORT).show();
-                        }else {
-                            if (Integer.parseInt(string_nbr_article) > article.getQuantite()){
-                                Toast.makeText(contexte, "quantite trop grand", Toast.LENGTH_SHORT).show();
+                    try {
+                        String title = "modifier l'article";
+                        String message = "voulez vous enlever des articles ?";
+                        String itemId = "article_popup_enlever_stock";
+                        AlertDialog.Builder builder = getArticleModifierBuilder(title, message,R.layout.layout_article_modifier);
+                        builder.setPositiveButton("oui", (dialog, which) -> {
+                            String string_nbr_article = Objects.requireNonNull(edt_article_modifer.getText()).toString().trim();
+                            ArticlesModel article = articles.get(position);
+                            if (string_nbr_article.isEmpty() ) {
+                                Toast.makeText(contexte, "champ obligatoire", Toast.LENGTH_SHORT).show();
                             }else {
-                                Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(null);
-                                String champ = VariablesStatique.QUANTITE;
-                                int rslt =  articlescontrolleur.modifierArticle(article,champ,string_nbr_article,itemId);
-                                if (rslt > 0){
-                                    ((GestionActivity)contexte).refreshPage();
+                                if (Integer.parseInt(string_nbr_article) > article.getQuantite()){
+                                    Toast.makeText(contexte, "quantité trop grand", Toast.LENGTH_SHORT).show();
+                                }else {
+                                    Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(null);
+                                    String champ = VariablesStatique.QUANTITE;
+                                    int rslt =  articlescontrolleur.modifierArticle(article,champ,string_nbr_article,itemId);
+                                    if (rslt > 0){
+                                        ((GestionActivity)contexte).refreshPage();
+                                    }
                                 }
-                            }
 
-                        }
-                    });
-                    builder.create().show();
+                            }
+                        });
+                        builder.create().show();
+                    }catch (NullPointerException e){
+                        Log.d("TAG", "onBindViewHolder: ");
+                    }
                 }
 
                 return true;
@@ -197,7 +203,7 @@ public class RecycleViewArticleAdapter extends RecyclerView.Adapter<RecycleViewA
     private AlertDialog. Builder getRecycleViewArticleSuprimerBuider(int position) {
         AlertDialog.Builder builder = new AlertDialog.Builder(contexte);
         builder.setTitle("supprimer un article");
-        builder.setMessage("vous etes sur le point de supprimer l'article");
+        builder.setMessage("vous êtes sur le point de supprimer l'article");
 
         builder.setPositiveButton("oui", (dialog, which) -> {
             Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(null);

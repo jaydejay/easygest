@@ -4,16 +4,13 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.jay.easygest.R;
-import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.SmsnoSentModel;
-import com.jay.easygest.vue.GestionActivity;
 import com.jay.easygest.vue.SmsSenderActivity;
 
 import java.util.ArrayList;

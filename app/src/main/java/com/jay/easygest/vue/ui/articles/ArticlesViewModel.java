@@ -83,8 +83,7 @@ public class ArticlesViewModel extends ViewModel {
         return Mfilteredliste;
     }
 
-    //utiliser pour afficher un credit ou un account avec les articles
-    //articles sans immages
+    //utiliser pour afficher un credit ou un account avec les articles sans immages
     public MutableLiveData<ArrayList<ArticlesModel>> getLesArticleInstocklivedatascredit() {
         ArrayList<ArticlesModel> filteredliste = new ArrayList<>();
         MutableLiveData<ArrayList<ArticlesModel>> Mfilteredliste = new MutableLiveData<>();

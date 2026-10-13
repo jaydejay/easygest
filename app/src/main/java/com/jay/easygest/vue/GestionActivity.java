@@ -67,7 +67,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private SessionManagement sessionManagement;
     private Accountcontroller accountcontrolleur;
     private Clientcontrolleur clientcontrolleur;
-    private Articlescontrolleur articlescontrolleur;
     private CreditViewModel creditViewModel;
     private ClientViewModel clientViewModel;
     private VersementViewModel versementViewModel;
@@ -90,7 +89,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
-        articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
 
 
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
@@ -103,8 +102,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         sharedPreferences = this.getSharedPreferences(VariablesStatique.SETTING_SHARED_PREF_NAME, Context.MODE_PRIVATE);
 
         try {
-//            ArrayList<ClientModel> listeClients = clientcontrolleur.listeClients();
-//            ArrayList<CreditModel> credits = creditcontrolleur.listecredits();
             accountcontrolleur.listeaccounts();
             articlescontrolleur.listeArticles();
             clientViewModel.getListeClients().setValue(clientcontrolleur.listeClients());
@@ -188,7 +185,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
 
         builder.setPositiveButton("oui", (dialog, which) -> {
 
-            if (passwordHascher.verifyHashingPass(settingpassw.getText().toString().trim(), setting_pass)){
+            if (passwordHascher.verifyHashingPass(Objects.requireNonNull(settingpassw.getText()).toString().trim(), setting_pass)){
                 Intent intent = new Intent(this, SettingsActivity.class);
                 intent.putExtra("mdp",settingpassw.getText().toString().trim());
                 UserModel user2 = new UserModel(user.getId(), user.getUsername(), user.getPassword(), user.getDateInscription(), user.getStatus(),true,0);
@@ -350,31 +347,8 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
 
             });
         }catch (NullPointerException e){
-            Log.d("TAG", "afficheRecap: errure");
+            Log.d("TAG", "afficheRecap: erreur");
         }
-        //pour afficher le nbr totale d'account effectifs
-
-
-
-
-
-
-//        accountViewModel.getTotalaccounts().observe(this, integer -> {
-//            TextView total_credit = findViewById(R.id.totalcredit);
-//            total_credit.setText(String.valueOf(integer));
-//        });
-//
-//        accountViewModel.getTotalversements().observe(this, integer -> {
-//            TextView total_versement = findViewById(R.id.totalversement);
-//            this.totalversements = integer;
-//            total_versement.setText(String.valueOf(integer));
-//        });
-//
-//        accountViewModel.getTotalrestes().observe(this, integer -> {
-//            TextView totalreste = findViewById(R.id.totalreste);
-//            totalreste.setText(String.valueOf(integer));
-//        });
-
 
     }
 
@@ -392,7 +366,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     }
 
     /**
-     * affiche les détails d'un credit
+     * Affiche les détails d'un credit
      * @param credit le credit à détaillé
      */
     public void redirectToAfficherCreditActivity(CreditModel credit) {
@@ -416,7 +390,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
 
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle("supprimer un client");
-            builder.setMessage("vous etes sur le point de supprimer le client, son compte sera supprimé");
+            builder.setMessage("vous êtes sur le point de supprimer le client, son compte sera supprimé");
 
             builder.setPositiveButton("oui", (dialog, which) -> {
                 clientcontrolleur.supprimerclient(client);

@@ -10,9 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.telephony.SmsManager
-import android.util.Log
 import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -32,7 +30,6 @@ import com.jay.easygest.outils.VariablesStatique.PARTI
 import com.jay.easygest.outils.VariablesStatique.PENDING
 import com.jay.easygest.vue.ui.clients.ClientViewModel
 import com.jay.easygest.vue.viewmodels.RecycleViewSmsAdapter
-import kotlin.getValue
 
 private const val SMS_NON_ENVOYE = "non envoyé"
 private const val SMS_ENVOYE = "envoyé"
@@ -41,9 +38,6 @@ class SmsSenderActivity : AppCompatActivity() {
 
     private var adapter: RecyclerView.Adapter<*>? = null
     private lateinit var recyclerView: RecyclerView
-    private lateinit var editPhoneNumber: EditText
-    private lateinit var editMessage: EditText
-
     private val clientViewModel: ClientViewModel by viewModels()
     private lateinit var buttonSend: Button
     private lateinit var buttonRedirectToListeCredits: Button
@@ -145,7 +139,7 @@ class SmsSenderActivity : AppCompatActivity() {
             val deliveryText = when (resultCode) {
                 RESULT_OK -> "$PARTI SMS livré au destinataire"
                 RESULT_CANCELED -> "$ATTENTION SMS non livré"
-                else -> "$ATTENTION Statut de livraison inconnu"
+                else -> "$ATTENTION statut de livraison inconnu"
             }
             // On complète le texte de statut sans écraser le message d'envoi
             textStatus.append("\n$deliveryText")
@@ -159,7 +153,7 @@ class SmsSenderActivity : AppCompatActivity() {
         val message: String? = intent.getStringExtra("message")
         val clientId: Int = intent.getIntExtra("clientId",0)
 
-        smsModel = SmsnoSentModel(clientId, message);
+        smsModel = SmsnoSentModel(clientId, message)
         clientViewModel.smsnoSentModel.value = smsModel
         buttonRedirectToListeCredits = findViewById(R.id.buttonRedirectToCredits)
         textStatus = findViewById(R.id.textStatus)
@@ -199,7 +193,7 @@ class SmsSenderActivity : AppCompatActivity() {
                     recyclerView.setAdapter(adapter)
                 })
         } catch (e: Exception) {
-            Toast.makeText(this, "un probleme rencontré", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "un problème rencontré", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -292,9 +286,9 @@ class SmsSenderActivity : AppCompatActivity() {
     /**
      * Envoie le SMS via SmsManager. On attache deux PendingIntent :
      * - sentPendingIntent : déclenché quand le SMS quitte l'appareil (ou échoue)
-     * - deliveredPendingIntent : déclenché quand l'accusé de réception réseau arrive
+     * - deliveredPendingIntent : déclenché quand l'accusé de réception réseau arrive.
      *
-     * Un message long (>160 caractères) est automatiquement découpé en
+     * Un méssage long (>160 caractères) est automatiquement découpé en
      * plusieurs parties via divideMessage / sendMultipartTextMessage.
      */
     private fun sendSms(phoneNumber: String?, message: String?, smsmodel: SmsnoSentModel) {

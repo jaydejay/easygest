@@ -11,16 +11,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.controleur.Clientcontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentClientBinding;
-import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.outils.CheckProductKey;
-import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 
@@ -50,17 +44,13 @@ public class ClientsFragment extends Fragment {
        rechercherclient();
        return root;
     }
-//    @Override
-//    public void checkProductKey(@Nullable NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
-    public void creerListe() {
+public void creerListe() {
         try {
-            ArrayList<ClientModel> listeclients = clientViewModel.getListeClients().getValue();
-            adapter = new ListeClientAdapter(getContext(),listeclients);
-            binding.lstviewclients.setAdapter(adapter);
+            clientViewModel.getListeClients().observe(getViewLifecycleOwner(),clientModels -> {
+                adapter = new ListeClientAdapter(getContext(),clientModels);
+                binding.lstviewclients.setAdapter(adapter);
+            });
+
         }catch (Exception e){
             binding.lstviewclients.setAdapter(null);
         }

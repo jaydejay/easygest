@@ -75,8 +75,6 @@ public class  AccountFragment extends Fragment  {
 //        smsSender = new SmsSender(getContext(), getActivity());
         spinnerArt1 =  binding.spinneraccArticle1;
         spinnerArt2 = binding.spinneraccArticle2;
-//        NavController navController = NavHostFragment.findNavController(this) ;
-//        checkProductKey(navController);
         initFragment();
         creerAccount();
         chargerArticlesDeBqd();
@@ -84,13 +82,6 @@ public class  AccountFragment extends Fragment  {
         getSelectedArticle2();
         return binding.getRoot();
     }
-
-//    @Override
-//    public void checkProductKey(@Nullable NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
 
     private void initFragment(){
         AppKessModel appKessModel = accessLocalAppKes.getAppkes();
@@ -156,7 +147,7 @@ public class  AccountFragment extends Fragment  {
         Adapter adapter = adapterView.getAdapter();
         article2 = (ArticlesModel) adapter.getItem(position);
         if (article1.getPrix() == 0  ){
-            Toast.makeText(getContext(), "choisisez d'abord le premier article", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "choisissez d'abord le premier article", Toast.LENGTH_SHORT).show();
         }else {
             binding.edittxtcreeraccarticle2prix.setText(String.valueOf(article2.getPrix()));
         }
@@ -199,11 +190,11 @@ public class  AccountFragment extends Fragment  {
                                 binding.btncreeraccount.setEnabled(true);
                             }else {
                                 if (!article2.getDesignation().equals("Choisir un article") && article2prix.isEmpty()){
-                                    Toast.makeText(getContext(), "renseignez le prix du deuxieme article", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(getContext(), "renseignez le prix du deuxième article", Toast.LENGTH_SHORT).show();
                                     binding.btncreeraccount.setEnabled(true);
                                 }else {
                                     if (!article2.getDesignation().equals("Choisir un article") && article2qte.isEmpty()){
-                                        Toast.makeText(getContext(), "renseignez la quantité du deuxieme article", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(getContext(), "renseignez la quantité du deuxième article", Toast.LENGTH_SHORT).show();
                                         binding.btncreeraccount.setEnabled(true);
                                     }else {
                                         if (article2.getDesignation().equals("Choisir un article") && !article2qte.isEmpty() || article2.getDesignation().equals("Choisir un article") && !article2prix.isEmpty() ){
@@ -218,7 +209,7 @@ public class  AccountFragment extends Fragment  {
                                                 int prixarticle2 = article2prix.isEmpty() ? 0 : Integer.parseInt(article2prix);
                                                 int nbrarticle2 = article2qte.isEmpty() ? 0 : Integer.parseInt(article2qte) ;
                                                 if (nbrarticle2 > article2.getQuantite()){
-                                                    Toast.makeText(getContext(), "la quantité du deuxieme article est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
+                                                    Toast.makeText(getContext(), "la quantité du deuxième article est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                                                     binding.btncreeraccount.setEnabled(true);
                                                 }else {
                                                     if (MesOutils.convertStringToDate(date) == null) {
@@ -226,7 +217,7 @@ public class  AccountFragment extends Fragment  {
                                                         binding.btncreeraccount.setEnabled(true);
                                                     }else {
                                                         if (telephone.length() < 10) {
-                                                            Toast.makeText(getContext(), "numero doit étre de 10 chiffres", Toast.LENGTH_SHORT).show();
+                                                            Toast.makeText(getContext(), "numero doit être de 10 chiffres", Toast.LENGTH_SHORT).show();
                                                             binding.btncreeraccount.setEnabled(true);
                                                         }else {
                                                             long dateouverture =  MesOutils.convertStringToDate(date).getTime();
@@ -264,7 +255,7 @@ public class  AccountFragment extends Fragment  {
                                                                     }
                                                                 }
                                                             }else {
-                                                                Toast.makeText(getContext(), "versement superieur ou egal au credit", Toast.LENGTH_SHORT).show();
+                                                                Toast.makeText(getContext(), "versement superieur ou égal au credit", Toast.LENGTH_SHORT).show();
                                                                 binding.btncreeraccount.setEnabled(true);
                                                             }
                                                         }
@@ -297,17 +288,13 @@ public class  AccountFragment extends Fragment  {
 
         String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
                 +"cher(e) "+ clientModel.getNom() + " "+ clientModel.getPrenoms()+"\n"
-                +"suite a un réaménagement structurel nous vous rappelons l'etat de votre compte"+"\n"
+                +"suite a un réaménagement structurel nous vous rappelons l'état de votre compte"+"\n"
                 +"votre account est de "+ accountModel.getSommeaccount()+" FCFA"+"\n"
                 +"pris le "+ date +"\n"
                 +"reste à payer : "+ total_reste_client +"\n"
                 +"votre nouveau code est : "+ clientModel.getCodeclient()
                 +"merci de votre compréhension";
             MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,clientModel.getId(),"account");
-//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(clientModel.getId(),messageBody_2);
-//        smsSender.smsSendwithInnerClass(messageBody_2, destinationAdress,smsnoSentModel.getSmsid() );
-//        Intent intent_to = new Intent(getActivity(), AfficherclientActivity.class);
-//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

@@ -25,12 +25,9 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
-import com.jay.easygest.outils.SmsSender;
-import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -148,7 +145,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
         Adapter adapter = adapterView.getAdapter();
         article2 = (ArticlesModel) adapter.getItem(position);
         if (article1.getPrix() == 0  ){
-            Toast.makeText(AjouterAccountActivity.this, "choisisez d'abord le premier article", Toast.LENGTH_SHORT).show();
+            Toast.makeText(AjouterAccountActivity.this, "choisissez d'abord le premier article", Toast.LENGTH_SHORT).show();
         }else {
             binding.ajoutaccarticle2prix.setText(String.valueOf(article2.getPrix()));
         }
@@ -158,117 +155,123 @@ public class AjouterAccountActivity extends AppCompatActivity {
     public void  ajouterAccount(){
 
         binding.btnajoutaccount.setOnClickListener(view -> {
-            binding.btnajoutaccount.setEnabled(false);
-            String article1prix = binding.ajoutaccarticle1prix.getText().toString().trim();
-            String article1qte = binding.ajoutaccNbrarticle1.getText().toString().trim();
-            String article2prix  = binding.ajoutaccarticle2prix.getText().toString().trim();
-            String article2qte = binding.ajoutaccNbrarticle2.getText().toString().trim();
+            try {
+                binding.btnajoutaccount.setEnabled(false);
+                String article1prix = Objects.requireNonNull(binding.ajoutaccarticle1prix.getText()).toString().trim();
+                String article1qte = Objects.requireNonNull(binding.ajoutaccNbrarticle1.getText()).toString().trim();
+                String article2prix  = Objects.requireNonNull(binding.ajoutaccarticle2prix.getText()).toString().trim();
+                String article2qte = Objects.requireNonNull(binding.ajoutaccNbrarticle2.getText()).toString().trim();
 
-            String versement = binding.ajoutaccversement.getText().toString().trim();
-            String date = binding.ajoutaccDate.getText().toString().trim();
-            if ( date.isEmpty() || versement.isEmpty())
-            {
-                Toast.makeText(this, "date et versement  obligatoires", Toast.LENGTH_SHORT).show();
-                binding.btnajoutaccount.setEnabled(true);
-            }else {
-                if (article1.getDescription().equals("Choisir un article") || article1 == null ){
-                    Toast.makeText(this, "premier article obligatoire", Toast.LENGTH_SHORT).show();
+                String versement = Objects.requireNonNull(binding.ajoutaccversement.getText()).toString().trim();
+                String date = Objects.requireNonNull(binding.ajoutaccDate.getText()).toString().trim();
+                if ( date.isEmpty() || versement.isEmpty())
+                {
+                    Toast.makeText(this, "date et versement  obligatoires", Toast.LENGTH_SHORT).show();
                     binding.btnajoutaccount.setEnabled(true);
                 }else {
-                    if (article1prix.isEmpty()){
-                        Toast.makeText(this, "renseignez le prix du premier article", Toast.LENGTH_SHORT).show();
+                    if (article1.getDescription().equals("Choisir un article") || article1 == null ){
+                        Toast.makeText(this, "premier article obligatoire", Toast.LENGTH_SHORT).show();
                         binding.btnajoutaccount.setEnabled(true);
                     }else {
-                        if (article1qte.isEmpty()){
-                            Toast.makeText(this, "renseignez la quantité du premier article", Toast.LENGTH_SHORT).show();
+                        if (article1prix.isEmpty()){
+                            Toast.makeText(this, "renseignez le prix du premier article", Toast.LENGTH_SHORT).show();
                             binding.btnajoutaccount.setEnabled(true);
                         }else {
-                            if (Integer.parseInt(article1qte) > article1.getQuantite()){
-                                Toast.makeText(this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
+                            if (article1qte.isEmpty()){
+                                Toast.makeText(this, "renseignez la quantité du premier article", Toast.LENGTH_SHORT).show();
                                 binding.btnajoutaccount.setEnabled(true);
                             }else {
-                                if (!article2.getDescription().equals("Choisir un article") && article2prix.isEmpty()){
-                                    Toast.makeText(this, "renseignez le prix du deuxieme article", Toast.LENGTH_SHORT).show();
+                                if (Integer.parseInt(article1qte) > article1.getQuantite()){
+                                    Toast.makeText(this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                                     binding.btnajoutaccount.setEnabled(true);
                                 }else {
-                                    if (!article2.getDescription().equals("Choisir un article")  && article2qte.isEmpty()){
-                                        Toast.makeText(this, "renseignez la quantité du deuxieme article", Toast.LENGTH_SHORT).show();
+                                    if (!article2.getDescription().equals("Choisir un article") && article2prix.isEmpty()){
+                                        Toast.makeText(this, "renseignez le prix du deuxième article", Toast.LENGTH_SHORT).show();
                                         binding.btnajoutaccount.setEnabled(true);
                                     }else {
-                                        if (article2.getDesignation().equals("Choisir un article") && !article2qte.isEmpty() || article2.getDesignation().equals("Choisir un article") && !article2prix.isEmpty() ){
-                                            Toast.makeText(this, "vous devez choisir un article", Toast.LENGTH_SHORT).show();
+                                        if (!article2.getDescription().equals("Choisir un article")  && article2qte.isEmpty()){
+                                            Toast.makeText(this, "renseignez la quantité du deuxième article", Toast.LENGTH_SHORT).show();
                                             binding.btnajoutaccount.setEnabled(true);
                                         }else {
-                                            int prixarticle2 = article2prix.isEmpty() ? 0 : Integer.parseInt(article2prix);
-                                            int nbrarticle2 = article2qte.isEmpty() ? 0 : Integer.parseInt(article2qte) ;
-                                            if (nbrarticle2 > article2.getQuantite()){
-                                                Toast.makeText(this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
+                                            if (article2.getDesignation().equals("Choisir un article") && !article2qte.isEmpty() || article2.getDesignation().equals("Choisir un article") && !article2prix.isEmpty() ){
+                                                Toast.makeText(this, "vous devez choisir un article", Toast.LENGTH_SHORT).show();
                                                 binding.btnajoutaccount.setEnabled(true);
                                             }else {
-                                                if (Objects.equals(article2.getId(), article1.getId())){
-                                                    Toast.makeText(this, "articles identiques choisissez un autre", Toast.LENGTH_SHORT).show();
+                                                int prixarticle2 = article2prix.isEmpty() ? 0 : Integer.parseInt(article2prix);
+                                                int nbrarticle2 = article2qte.isEmpty() ? 0 : Integer.parseInt(article2qte) ;
+                                                if (nbrarticle2 > article2.getQuantite()){
+                                                    Toast.makeText(this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                                                     binding.btnajoutaccount.setEnabled(true);
                                                 }else {
-                                                    if (MesOutils.convertStringToDate(date) == null) {
-                                                        Toast.makeText(this, "format de date incorrect", Toast.LENGTH_SHORT).show();
+                                                    if (Objects.equals(article2.getId(), article1.getId())){
+                                                        Toast.makeText(this, "articles identiques choisissez un autre", Toast.LENGTH_SHORT).show();
                                                         binding.btnajoutaccount.setEnabled(true);
                                                     }else {
-                                                        long date_credit = MesOutils.convertStringToDate(date).getTime();
-                                                        Article article2_vendu ;
-                                                        Article article1_vendu = new Article(article1.getId(),Integer.parseInt(article1prix),Integer.parseInt(article1qte));
-
-                                                        article2_vendu = (article2.getDesignation() != null && !article2.getDescription().equals("Choisir un article")) ?
-                                                                new Article(article2.getId(),prixarticle2,nbrarticle2) :
-                                                                new Article(article2.getId(),0,0);
-
-                                                        int sommecredit  = article1_vendu.getSomme() + article2_vendu.getSomme();
-                                                        if (Integer.parseInt(versement) < sommecredit){
-                                                            if (ActivityCompat.checkSelfPermission(this,
-                                                                    Manifest.permission.SEND_SMS) !=
-                                                                    PackageManager.PERMISSION_GRANTED) {
-                                                                ActivityCompat.requestPermissions(this,
-                                                                        new String[]{Manifest.permission.SEND_SMS},
-                                                                        MY_PERMISSIONS_REQUEST_SEND_SMS);
-                                                                binding.btnajoutaccount.setEnabled(true);
-                                                            } else {
-                                                                boolean success = accountcontroller.ajouterAccount(client,article1_vendu,article2_vendu,versement,date_credit,article1,article2);
-                                                                if (success) {
-                                                                    ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
-                                                                    AccountModel account_ajoute = accountViewModel.getAccount().getValue();
-                                                                    AccountModel accountModel = new AccountModel(account_ajoute.getId(),clientModel,account_ajoute.getArticle1(),account_ajoute.getArticle2(),account_ajoute.getVersement(),account_ajoute.getDateaccount(),account_ajoute.getNumeroaccount());
-                                                                    accountViewModel.getAccount().setValue(accountModel);
-                                                                    clientViewModel.getClient().setValue(clientModel);
-                                                                    accountcontroller.setRecapTresteClient(clientModel);
-                                                                    accountcontroller.setRecapTaccountClient(clientModel);
-
-                                                                    int total_account_client = accountcontroller.getRecapTaccountClient().getValue() != null ? accountcontroller.getRecapTaccountClient().getValue() : 0;
-                                                                    int total_reste_client = accountcontroller.getRecapTresteClient().getValue() != null ? accountcontroller.getRecapTresteClient().getValue() : 0;
-//
-                                                                    messageSender(clientModel, accountModel, date,total_account_client, total_reste_client);
-                                                                }else {
-                                                                    Toast.makeText(this, "un probleme est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
-                                                                    binding.btnajoutaccount.setEnabled(true);
-                                                                }
-                                                            }
-                                                        }else {
-                                                            Toast.makeText(this, "versement superieur ou egal au credit", Toast.LENGTH_SHORT).show();
+                                                        if (MesOutils.convertStringToDate(date) == null) {
+                                                            Toast.makeText(this, "format de date incorrect", Toast.LENGTH_SHORT).show();
                                                             binding.btnajoutaccount.setEnabled(true);
-                                                        }
-                                                    }
+                                                        }else {
+                                                            long date_credit = MesOutils.convertStringToDate(date).getTime();
+                                                            Article article2_vendu ;
+                                                            Article article1_vendu = new Article(article1.getId(),Integer.parseInt(article1prix),Integer.parseInt(article1qte));
 
+                                                            article2_vendu = (article2.getDesignation() != null && !article2.getDescription().equals("Choisir un article")) ?
+                                                                    new Article(article2.getId(),prixarticle2,nbrarticle2) :
+                                                                    new Article(article2.getId(),0,0);
+
+                                                            int sommecredit  = article1_vendu.getSomme() + article2_vendu.getSomme();
+                                                            if (Integer.parseInt(versement) < sommecredit){
+                                                                if (ActivityCompat.checkSelfPermission(this,
+                                                                        Manifest.permission.SEND_SMS) !=
+                                                                        PackageManager.PERMISSION_GRANTED) {
+                                                                    ActivityCompat.requestPermissions(this,
+                                                                            new String[]{Manifest.permission.SEND_SMS},
+                                                                            MY_PERMISSIONS_REQUEST_SEND_SMS);
+                                                                    binding.btnajoutaccount.setEnabled(true);
+                                                                } else {
+                                                                    boolean success = accountcontroller.ajouterAccount(client,article1_vendu,article2_vendu,versement,date_credit,article1,article2);
+                                                                    if (success) {
+                                                                        ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
+                                                                        AccountModel account_ajoute = accountViewModel.getAccount().getValue();
+                                                                        assert account_ajoute != null;
+                                                                        AccountModel accountModel = new AccountModel(account_ajoute.getId(),clientModel,account_ajoute.getArticle1(),account_ajoute.getArticle2(),account_ajoute.getVersement(),account_ajoute.getDateaccount(),account_ajoute.getNumeroaccount());
+                                                                        accountViewModel.getAccount().setValue(accountModel);
+                                                                        clientViewModel.getClient().setValue(clientModel);
+                                                                        accountcontroller.setRecapTresteClient(clientModel);
+                                                                        accountcontroller.setRecapTaccountClient(clientModel);
+
+                                                                        int total_account_client = accountcontroller.getRecapTaccountClient().getValue() != null ? accountcontroller.getRecapTaccountClient().getValue() : 0;
+                                                                        int total_reste_client = accountcontroller.getRecapTresteClient().getValue() != null ? accountcontroller.getRecapTresteClient().getValue() : 0;
+//
+                                                                        messageSender(clientModel, accountModel, date,total_account_client, total_reste_client);
+                                                                    }else {
+                                                                        Toast.makeText(this, "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
+                                                                        binding.btnajoutaccount.setEnabled(true);
+                                                                    }
+                                                                }
+                                                            }else {
+                                                                Toast.makeText(this, "versement supérieur ou égal au credit", Toast.LENGTH_SHORT).show();
+                                                                binding.btnajoutaccount.setEnabled(true);
+                                                            }
+                                                        }
+
+                                                    }
                                                 }
                                             }
                                         }
+
                                     }
-
                                 }
-                            }
 
+                            }
                         }
                     }
-                }
 
+                }
+            } catch (NullPointerException e) {
+                Toast.makeText(this, "erreur structurelle", Toast.LENGTH_SHORT).show();
             }
+
         });
     }
 
@@ -283,10 +286,6 @@ public class AjouterAccountActivity extends AppCompatActivity {
                 +"reste à payer : "+ total_reste_client;
 
         MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"account");
-//        SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//        smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//        Intent intent_to = new Intent(this, AfficherclientActivity.class);
-//        smsSender.sentReiceiver(smsnoSentModel);
     }
 
 

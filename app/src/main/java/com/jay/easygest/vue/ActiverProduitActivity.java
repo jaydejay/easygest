@@ -29,7 +29,7 @@ public class ActiverProduitActivity extends AppCompatActivity implements AuthInt
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        credentials = (String[]) Objects.requireNonNull(getIntent().getExtras()).get("credentials");
+        credentials = Objects.requireNonNull(getIntent().getExtras()).getStringArray("credentials");
         binding = ActivityActiverProduitBinding.inflate(getLayoutInflater());
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
         setContentView(binding.getRoot());
