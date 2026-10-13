@@ -40,13 +40,15 @@
                 android:textStyle="bold" />
         </androidx.cardview.widget.CardView>
 
-        <Button
+        <TextView
             android:id="@+id/buttonRedirectToCredits"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minWidth="50dp"
+            android:gravity="center_horizontal"
             android:layout_marginHorizontal="10dp"
-            android:text="@string/liste_credit"
-            android:textSize="10sp" />
+            android:text="@string/retour_articles"
+            android:textSize="12sp"/>
 
     </LinearLayout>
 

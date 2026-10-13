@@ -40,7 +40,7 @@ class SmsSenderActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private val clientViewModel: ClientViewModel by viewModels()
     private lateinit var buttonSend: Button
-    private lateinit var buttonRedirectToListeCredits: Button
+    private lateinit var buttonRedirectToListeCredits: TextView
     private lateinit var textStatus: TextView
 
     // Actions utilisées pour les PendingIntent renvoyés par le système SMS

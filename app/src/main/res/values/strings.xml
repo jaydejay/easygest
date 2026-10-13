@@ -257,4 +257,6 @@
     <string name="envoyer_le_sms">Envoyer le SMS</string>
     <string name="envoyer">envoyer</string>
     <string name="action_gerer_sms">gerer les sms</string>
+    <string name="credits">crédits</string>
+    <string name="retour_articles">retour\n aux\n articles</string>
 </resources>
