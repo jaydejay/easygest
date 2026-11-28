@@ -11,6 +11,8 @@ import android.widget.SearchView;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.databinding.FragmentListecreditBinding;
@@ -28,8 +30,9 @@ public class ListecreditFragment extends Fragment {
     private SessionManagement sessionManagement;
     private FragmentListecreditBinding binding;
     private  CreditViewModel creditViewModel;
-    private ListecreditAdapter adapter;
+    private RecycleViewCreditAdapter adapter;
     private  ArrayList<CreditModel> listecredits;
+    private RecyclerView recyclerView;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -40,20 +43,26 @@ public class ListecreditFragment extends Fragment {
         Creditcontrolleur creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(getContext());
        listecredits = creditcontrolleur.listecredits();
         creditViewModel = new  ViewModelProvider(this).get(CreditViewModel.class);
+
+        // paramatres pour initialiser le recyclerView
+        recyclerView = binding.lstviewcredits;
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        recyclerView.setLayoutManager(layoutManager);
+        recyclerView.setHasFixedSize(true);
         creerListe();
         recherchercredit();
         return root;
     }
-public void creerListe() {
+
+    public void creerListe() {
         try {
-             creditViewModel.getCredits().observe(getViewLifecycleOwner(), listeCredits  ->{
-                 adapter = new ListecreditAdapter(getContext(), listeCredits);
-                 adapter.notifyDataSetChanged();
-                 binding.lstviewcredits.setAdapter(adapter);
-             });
+            creditViewModel.getCredits().observe(getViewLifecycleOwner(), listeCredits  ->{
+                adapter = new RecycleViewCreditAdapter(getContext(),listeCredits);
+                recyclerView.setAdapter(adapter);
+            });
         }catch (Exception e){
             //
-           Log.d("TAG", "erreur de la liste des credits ");
+            Log.d("TAG", "erreur de la liste des credits ");
         }
     }
 
@@ -90,8 +99,8 @@ public void creerListe() {
 
                 ArrayList<CreditModel> credits = ListecreditFragment.this.getFilter(newText);
                 try {
-                    adapter = new ListecreditAdapter(getContext(),credits );
-                    adapter.notifyDataSetChanged();
+                    adapter = new RecycleViewCreditAdapter(getContext(),credits );
+//                    adapter.notifyDataSetChanged();
                     binding.lstviewcredits.setAdapter(adapter);
                 }catch (Exception e){
                     return true;

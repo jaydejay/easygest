@@ -21,6 +21,7 @@ import com.jay.easygest.model.UserModel;
 import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
+import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.GestionActivity;
@@ -83,6 +84,8 @@ public class ChangePaswordFragment extends Fragment implements CheckProductKey {
                                     UserModel userModel = new UserModel(user.getId(),user.getUsername(),_nouveaupassword,user.getDateInscription(),user.getStatus(),user.isActif(),0);
                                     usercontrolleur.modifierUser(userModel);
                                     usercontrolleur.setUser(userModel);
+                                    PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(getContext());
+                                    preferedServiceHelper.saveDriveFileSyncedState(false);
                                     Intent intent = new Intent(getActivity(), GestionActivity.class);
                                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                                     startActivity(intent);

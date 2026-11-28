@@ -52,7 +52,7 @@ public class ListeversementAdapter extends BaseAdapter {
             convertView = inflater.inflate(R.layout.layout_liste_versement,null);
             holder.txtlisteversementdate = convertView.findViewById(R.id.txtlisteversementdate);
             holder.txtlisteversementsomme = convertView.findViewById(R.id.txtlisteversementsomme);
-            holder.txtlisteversementnum = convertView.findViewById(R.id.txtlisteversementnum);
+
             holder.llayouteversement = convertView.findViewById(R.id.llayouteversement);
             convertView.setTag(holder);
         }else {
@@ -63,7 +63,6 @@ public class ListeversementAdapter extends BaseAdapter {
 
             holder.txtlisteversementdate.setText(MesOutils.convertDateToString(new Date(versements.get(position).getDateversement()))  );
             holder.txtlisteversementsomme.setText(String.valueOf(versements.get(position).getSommeverse()));
-            holder.txtlisteversementnum.setText(String.valueOf(versements.get(position).getCredit().getNumerocredit()));
             holder.llayouteversement.setTag(position);
 
         }catch (Exception e){
@@ -91,7 +90,7 @@ public class ListeversementAdapter extends BaseAdapter {
     private static class ViewHolder{
 
         TextView txtlisteversementdate;
-        TextView txtlisteversementnum;
+
         TextView txtlisteversementsomme;
         LinearLayout llayouteversement;
 

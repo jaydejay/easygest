@@ -1,6 +1,5 @@
 package com.jay.easygest.vue;
 
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.RadioButton;
@@ -13,10 +12,8 @@ import androidx.core.app.ActivityCompat;
 
 import com.jay.easygest.databinding.ActivityDemandeCleBinding;
 import com.jay.easygest.model.AppKessModel;
-import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.outils.VariablesStatique;
 
 public class DemandeCleActivity extends AppCompatActivity {
@@ -57,12 +54,8 @@ public class DemandeCleActivity extends AppCompatActivity {
 
             MesOutils.grantSmsPermission(this);
             if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                SmsnoSentModel smsnoSentModel = new SmsnoSentModel(1,messageBody);
-                SmsSender smsSender = new SmsSender(this,this);
-                Intent intent = new Intent(DemandeCleActivity.this,GestionActivity.class);
-
-                smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-                smsSender.sentReiceiverGeneric(smsnoSentModel,intent);
+//                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody_2,"credit");
+//                MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
             } else {
                 binding.btnDemandeKey.setEnabled(true);
             }

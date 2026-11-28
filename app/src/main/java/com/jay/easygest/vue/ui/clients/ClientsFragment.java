@@ -11,6 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.databinding.FragmentClientBinding;
@@ -26,8 +28,9 @@ public class ClientsFragment extends Fragment {
     private Clientcontrolleur clientcontrolleur;
     private ClientViewModel clientViewModel;
     private FragmentClientBinding binding;
-    private ListeClientAdapter adapter;
+    private RecycleViewClientAdapter adapter;
     private SessionManagement sessionManagement;
+    private RecyclerView recyclerView;
 
 
     @Override
@@ -38,6 +41,11 @@ public class ClientsFragment extends Fragment {
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         clientcontrolleur.listeClients();
         binding = FragmentClientBinding.inflate(inflater,container,false);
+        // paramatres pour initialiser le recyclerView
+        recyclerView = binding.lstviewclients;
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        recyclerView.setLayoutManager(layoutManager);
+        recyclerView.setHasFixedSize(true);
        View root = binding.getRoot();
 
        creerListe();
@@ -47,8 +55,8 @@ public class ClientsFragment extends Fragment {
 public void creerListe() {
         try {
             clientViewModel.getListeClients().observe(getViewLifecycleOwner(),clientModels -> {
-                adapter = new ListeClientAdapter(getContext(),clientModels);
-                binding.lstviewclients.setAdapter(adapter);
+                adapter = new RecycleViewClientAdapter(getContext(),clientModels);
+                recyclerView.setAdapter(adapter);
             });
 
         }catch (Exception e){
@@ -87,9 +95,8 @@ public void creerListe() {
 
                 ArrayList<ClientModel> clients = ClientsFragment.this.getFilter(newText);
 
-                adapter = new ListeClientAdapter(getContext(),clients );
+                adapter = new RecycleViewClientAdapter(getContext(),clients );
                 binding.lstviewclients.setAdapter(adapter);
-                adapter.notifyDataSetChanged();
                 return false;
             }
         });

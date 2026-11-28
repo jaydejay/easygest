@@ -40,16 +40,14 @@ public class SessionManagement {
         return sharedPreferences.getBoolean(VariablesStatique.AUTH_SHARED_PREF_AGENCE_CREATED, false);
     }
 
-//    public boolean getFreekeyActivated(){
-//        return sharedPreferences.getBoolean(VariablesStatique.AUTH_SHARED_PREF_FREE_KEY_ACTIVATED, false);
-//    }
+    public void saveUtilisateurCreated(boolean status){
+        editor.putBoolean(VariablesStatique.AUTH_SHARED_PREF_COMPTE_CREATED,status).commit();
+    }
 
-//    public void saveFreekeyActivated(boolean status){
-//        editor.putBoolean(VariablesStatique.AUTH_SHARED_PREF_FREE_KEY_ACTIVATED,status).commit();
-//    }
-
-
-//
+    public boolean getUtilisateurCreated(){
+        return sharedPreferences.getBoolean(VariablesStatique.AUTH_SHARED_PREF_COMPTE_CREATED, false);
+    }
+    //
     public void saveLicenceExpiredStatus(boolean status){
         editor.putBoolean(VariablesStatique.AUTH_SHARED_PREF_LICENCE_STATUS,status).commit();
     }
@@ -62,11 +60,5 @@ public class SessionManagement {
         editor.remove(VariablesStatique.AUTH_SHARED_PREF_LICENCE_STATUS).commit();
     }
 
-    public void saveUtilisateurCreated(boolean status){
-        editor.putBoolean(VariablesStatique.AUTH_SHARED_PREF_COMPTE_CREATED,status).commit();
-    }
 
-    public boolean getUtilisateurCreated(){
-        return sharedPreferences.getBoolean(VariablesStatique.AUTH_SHARED_PREF_COMPTE_CREATED, false);
-    }
 }

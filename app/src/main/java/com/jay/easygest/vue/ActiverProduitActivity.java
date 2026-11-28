@@ -77,6 +77,7 @@ public class ActiverProduitActivity extends AppCompatActivity implements AuthInt
                            if (MesOutils.isKeyvalide(cleproduit,appnumber) ){
                                boolean success = isupdatekeySuccessfull(cleproduit);
                                if (success){
+                                   MesOutils.saveDriveFileSyncedState(this,false);
                                    SessionManagement sessionManagement = new SessionManagement(this);
                                    sessionManagement.savekeyActivated(true);
                                    UserModel user = usercontrolleur.recupProprietaire();

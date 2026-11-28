@@ -1,6 +1,5 @@
 package com.jay.easygest.vue.ui.clients;
 
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
@@ -15,8 +14,9 @@ public class ClientViewModel extends ViewModel {
     private final MutableLiveData<ClientModel> mclient ;
     private final MutableLiveData<ArrayList<ClientModel>> mlisteClients ;
 
-    private MutableLiveData<ArrayList<SmsnoSentModel>> smsnoSentModels = new MutableLiveData<>();
+    private final MutableLiveData<ArrayList<SmsnoSentModel>> smsnoSentModels = new MutableLiveData<>();
     private final MutableLiveData<SmsnoSentModel> smsnoSentModel = new MutableLiveData<>();
+    private final MutableLiveData<SmsnoSentModel> smstoResentModel = new MutableLiveData<>();
 
 
     public ClientViewModel() {
@@ -39,6 +39,12 @@ public class ClientViewModel extends ViewModel {
 
     public MutableLiveData<SmsnoSentModel> getSmsnoSentModel() {
         return smsnoSentModel;
+    }
+    public MutableLiveData<SmsnoSentModel> getSmstoResentModel() {
+        return smstoResentModel;
+    }
+    public void setSmstoResentModel(SmsnoSentModel smsnoSentModel) {
+        this.smstoResentModel.setValue(smsnoSentModel);
     }
 
 //    public MutableLiveData<String> getMessage() {

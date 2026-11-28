@@ -49,13 +49,13 @@ import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.DriveServiceHelper;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PreferedServiceHelper;
-import com.jay.easygest.outils.SmsSender;
 import com.jay.easygest.outils.VariablesStatique;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -88,6 +88,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
     private ActivityResultLauncher<IntentSenderRequest> activityResultLaunchersave;
     private ActivityResultLauncher<IntentSenderRequest> activityResultLauncherrestore;
     private ActivityResultLauncher<IntentSenderRequest> activityResultLauncherreinstall;
+    private AppKessModel appKessModel;
 
     public ImportExportFragment() {
         // Required empty public constructor
@@ -99,7 +100,8 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
                              Bundle savedInstanceState) {
 
         binding = FragmentImportExportBinding.inflate(inflater,container,false);
-
+        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
+         appKessModel = accessLocalAppKes.getAppkes();
         preferedServiceHelper = new PreferedServiceHelper(requireContext());
         transport = new NetHttpTransport();
         binding.exportConsigne.setText(EXPORT_CONSIGNE);
@@ -439,38 +441,41 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
         String mon_fichier = new java.io.File(getDatabasePath()).getPath();
         driveServiceHelper.createFile(mon_fichier)
                 .addOnSuccessListener(s -> {
-                    try {
+//                    try {
+
+                        preferedServiceHelper.saveDriveFileSyncedState(true);
                         preferedServiceHelper.saveDriveSession(s.getId());
-                        SmsSender smsSender = new SmsSender(getContext(),getActivity());
-                        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
-                        AppKessModel appKessModel = accessLocalAppKes.getAppkes();
+
                         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
                         builder.setTitle("sauvegarde de donnees");
                         builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
                                 +s.getId() );
 
-                        builder.setPositiveButton("ok", (dialog, which) -> {
-                            if (ActivityCompat.checkSelfPermission(requireContext(),
-                                    Manifest.permission.SEND_SMS) !=
-                                    PackageManager.PERMISSION_GRANTED) {
-                                ActivityCompat.requestPermissions(requireActivity(),
-                                        new String[]{Manifest.permission.SEND_SMS},
-                                        MY_PERMISSIONS_REQUEST_SEND_SMS);
-                                binding.btnimport.setEnabled(true);
-                            }else {
-                                preferedServiceHelper.saveDriveSession(s.getId());
-                                String messageBody = getSmsMessage(s, appKessModel);
-                                String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
-                                smsSender.smsSendwithInnerClass(messageBody,destinationAddress, MesOutils.smsidnumbergenerator());
-                            }
-                        });
+
+                        builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show());
+//
+//                        builder.setPositiveButton("ok", (dialog, which) -> {
+//                            if (ActivityCompat.checkSelfPermission(requireContext(),
+//                                    Manifest.permission.SEND_SMS) !=
+//                                    PackageManager.PERMISSION_GRANTED) {
+//                                ActivityCompat.requestPermissions(requireActivity(),
+//                                        new String[]{Manifest.permission.SEND_SMS},
+//                                        MY_PERMISSIONS_REQUEST_SEND_SMS);
+//                                binding.btnimport.setEnabled(true);
+//                            }else {
+//
+//                                String messageBody = getSmsMessage(s, appKessModel);
+//                                String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
+//                                MesOutils.redirectToSmsSender(getContext(),destinationAddress,messageBody,0,"notification du developper", 0, true);
+//                            }
+//                        });
                         builder.create().show();
                         binding.btnexport.setEnabled(true);
-                    }catch (Exception e){
-                        Toast.makeText(requireContext(), "echec save Drive Session "  +e.getMessage(), Toast.LENGTH_SHORT).show();
-                        binding.btnexport.setEnabled(true);
-                    }
-                    Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show();
+//                    }catch (Exception e){
+//                        Toast.makeText(requireContext(), "gestionnaire non notifié"  +e.getMessage(), Toast.LENGTH_SHORT).show();
+//                        binding.btnexport.setEnabled(true);
+//                    }
+//                    Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show();
 
                 })
                 .addOnFailureListener(e -> {
@@ -483,29 +488,40 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
     private String getSmsMessage(File s, AppKessModel appKessModel) {
         return "\n"
                 +"proprietaire "+ appKessModel.getOwner() +"\n"
-                +"application id "+ appKessModel.getAppnumber() +"\n"
-                +"telephone proprietaire  "+ appKessModel.getTelephone() +"\n"
-                +"document id "+ s.getId()+"\n";
+                +"email "+ appKessModel.getAdresseelectro() +"\n"
+                +"app id "+ appKessModel.getAppnumber() +"\n"
+                +"tel "+ appKessModel.getTelephone() +"\n"
+                +"drive "+ s.getId()+"\n";
 
     }
 
 
-    private void updateDriveFile()  {
+    private void updateDriveFile() {
 
         String mon_fichier = new java.io.File(getDatabasePath()).getPath();
         driveServiceHelper.updateFile(mon_fichier)
                 .addOnSuccessListener(s -> {
                     try {
+                        MesOutils.saveDriveFileSyncedState(getContext(),true);
                         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
                         builder.setTitle("sauvegarde de donnees");
                         builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
                                 +s.getId() );
 
-                        builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la mise  a jour ", Toast.LENGTH_SHORT).show());
+                        builder.setPositiveButton("ok", (dialog, which) ->{
+                            Toast.makeText(requireContext(), "succes de la mise  a jour ", Toast.LENGTH_SHORT).show();
+//                           PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(getContext());
+//                           if (!preferedServiceHelper.isDevNotified()){
+//                               String messageBody = getSmsMessage(s, appKessModel);
+////                               String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
+//                               String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
+//                               MesOutils.redirectToSmsSender(getContext(),destinationAddress,messageBody,0,"notification du developper", 0, true);
+//                           }
+                        });
                         builder.create().show();
                         binding.btnexport.setEnabled(true);
                     }catch (Exception e){
-                        Toast.makeText(requireContext(), "echec de la mise  jour : "+e.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), "echec de la synchronisation : "+e.getMessage(), Toast.LENGTH_SHORT).show();
                         binding.btnexport.setEnabled(true);
                     }
 
@@ -545,15 +561,21 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
 
     public void mainRestoreReinstallMethod(){
         binding.btnImportReinsta.setOnClickListener(v ->{
-            binding.btnImportReinsta.setEnabled(false);
-            main_restore_btn_clicked = 2;
-            drive_db_key  = binding.editKeyReinsta.getText().toString().trim();
-            if (drive_db_key.isEmpty()){
-                Toast.makeText(getContext(), "champ obligatoire", Toast.LENGTH_SHORT).show();
+            try {
+                binding.btnImportReinsta.setEnabled(false);
+                main_restore_btn_clicked = 2;
+                drive_db_key  = Objects.requireNonNull(binding.editKeyReinsta.getText()).toString().trim();
+                if (drive_db_key.isEmpty()){
+                    Toast.makeText(getContext(), "champ obligatoire", Toast.LENGTH_SHORT).show();
+                    binding.btnimport.setEnabled(true);
+                }else {
+                    launchRestoreReinstasignInIntent();
+                }
+            }catch (NullPointerException e){
                 binding.btnimport.setEnabled(true);
-            }else {
-                launchRestoreReinstasignInIntent();
+                Toast.makeText(getContext(), "un probleme est survenu", Toast.LENGTH_SHORT).show();
             }
+
 
         }); }
 

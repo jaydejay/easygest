@@ -6,6 +6,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,6 +30,7 @@ import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -172,7 +174,8 @@ public class CreditFragment extends Fragment {
                 String telephone =  Objects.requireNonNull(binding.edittxtcreertelephone.getText()).toString().trim();
                 String versement = Objects.requireNonNull(binding.edittxtcreerversement.getText()).toString().trim();
                 String date = Objects.requireNonNull(binding.editTextDate.getText()).toString().trim();
-
+                String indicatif_pays = "+225";
+//
                 if (nomclient.isEmpty()  || prenomsclient.isEmpty() || date.isEmpty() || telephone.isEmpty() || versement.isEmpty()) {
                     Toast.makeText(getContext(), "nom prenoms date telephone et versement  obligatoires", Toast.LENGTH_SHORT).show();
                     binding.btncreercredit.setEnabled(true);
@@ -227,27 +230,28 @@ public class CreditFragment extends Fragment {
                                                                 String codeclient = binding.txtcreercodeclt.getText().toString();
                                                                 Article article1_vendu = new Article(article1.getId(),Integer.parseInt(article1prix),Integer.parseInt(article1qte));
 
-                                                                Article article2_vendu = (article2 != null && !article2.getDescription().equals(CHOISIR_UN_ARTICLE)) ?
-                                                                        new Article(article2.getId(),prixarticle2,nbrarticle2) :
-                                                                        new Article(article2.getId(),0,0);
+                                                                Article article2_vendu = getArticle2Vendu(prixarticle2, nbrarticle2);
 
                                                                 int sommecredit = article1_vendu.getSomme() + article2_vendu.getSomme();
                                                                 if (Integer.parseInt(versement) < sommecredit){
 
-                                                                    if (ActivityCompat.checkSelfPermission(requireContext(),
-                                                                            Manifest.permission.SEND_SMS) !=
-                                                                            PackageManager.PERMISSION_GRANTED) {
+                                                                    boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                                                                    boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                                                                    if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                                                                         ActivityCompat.requestPermissions(requireActivity(),
-                                                                                new String[]{Manifest.permission.SEND_SMS},
+                                                                                new String[]{
+                                                                                        android.Manifest.permission.SEND_SMS,
+                                                                                        android.Manifest.permission.READ_PHONE_STATE
+                                                                                },
                                                                                 MY_PERMISSIONS_REQUEST_SEND_SMS);
                                                                         binding.btncreercredit.setEnabled(true);
                                                                     } else {
-
+                                                                        String tele = indicatif_pays + telephone;
                                                                         Map< String, Object> data = new HashMap<>();
                                                                         data.put("codeclient",codeclient);
                                                                         data.put("nomclient",nomclient);
                                                                         data.put("prenomclient",prenomsclient);
-                                                                        data.put("telephone",telephone);
+                                                                        data.put("telephone",tele);
                                                                         data.put("article1vendu",article1_vendu);
                                                                         data.put("article2vendu",article2_vendu);
                                                                         data.put("versement",versement);
@@ -257,6 +261,7 @@ public class CreditFragment extends Fragment {
 
                                                                         CreditModel creditModel =  this.creditcontrolleur.creerCredit(data);
                                                                         if (creditModel != null) {
+                                                                            MesOutils.saveDriveFileSyncedState(getContext(),false);
                                                                             ClientModel client = clientcontrolleur.recupererClient(creditModel.getClient().getId());
                                                                             creditcontrolleur.setRecapTresteClient(client);
                                                                             creditcontrolleur.setRecapTcreditClient(client);
@@ -299,8 +304,20 @@ public class CreditFragment extends Fragment {
         });
     }
 
+    @NonNull
+    private Article getArticle2Vendu(int prixarticle2, int nbrarticle2) {
+        Article article2_vendu;
+        if ((article2 != null && !article2.getDescription().equals(CHOISIR_UN_ARTICLE))) {
+            article2_vendu = new Article(article2.getId(), prixarticle2, nbrarticle2);
+        } else {
+            assert article2 != null;
+            article2_vendu = new Article(article2.getId(),0,0);
+        }
+        return article2_vendu;
+    }
+
     private void messageSender(ClientModel client, CreditModel creditModel, String date, int total_reste_client) {
-        String destinationAdress = "+225"+client.getTelephone();
+//        String destinationAdress = "+225"+client.getTelephone();
 //      String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
 
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
@@ -312,15 +329,14 @@ public class CreditFragment extends Fragment {
 
         String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
                 +"cher(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
-                +"suite a un réaménagement structurel nous vous rappelons l'état de votre compte"+"\n"
+                +"rappel :"+"\n"
                 +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
                 +"reste à payer : "+ total_reste_client +"\n"
-                +"votre nouveau code est : "+ client.getCodeclient()+"\n"
-                +"merci de votre compréhension";
-        MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,client.getId(),"credit");
-//
+                +"votre nouveau code est : "+ client.getCodeclient();
+        Log.d("TAG", "credit: messageBody length " + messageBody_2.length());
+        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody_2,"credit");
+        MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
     }
-
 
 
     @Override

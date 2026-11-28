@@ -168,6 +168,7 @@ public class MySqliteOpenHelper extends SQLiteOpenHelper {
                     + "clientid Integer ,"
                     + "message Text not null,"
                     + "smsid Integer not null,"
+                    + "objet Text,"
                     + "foreign key(clientid) references client(id) on delete cascade)";
             sqLiteDatabase.execSQL(createTable_smsfailled);
             String createTable_image = "create table " + TABLE_IMAGE + "("

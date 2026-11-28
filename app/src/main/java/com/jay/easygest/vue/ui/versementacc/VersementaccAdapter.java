@@ -54,7 +54,6 @@ public class VersementaccAdapter extends BaseAdapter{
             view = inflater.inflate(R.layout.layout_liste_versement,null);
             holder.listevsmtaccdate = view.findViewById(R.id.txtlisteversementdate);
             holder.listevsmtaccsomme = view.findViewById(R.id.txtlisteversementsomme);
-            holder.listevsmtaccnacc = view.findViewById(R.id.txtlisteversementnum);
             holder.llayoutlistevsmtacc = view.findViewById(R.id.llayouteversement);
             view.setTag(holder);
         }else {
@@ -66,7 +65,6 @@ public class VersementaccAdapter extends BaseAdapter{
 
             holder.listevsmtaccdate.setText(MesOutils.convertDateToString(new Date(versements.get(position).getDateversement())));
             holder.listevsmtaccsomme.setText(String.valueOf(versements.get(position).getSommeverse()));
-            holder.listevsmtaccnacc.setText(String.valueOf(versements.get(position).getAccount().getNumeroaccount()));
             holder.llayoutlistevsmtacc.setTag(position);
 
         }catch (Exception e){
@@ -89,7 +87,6 @@ public class VersementaccAdapter extends BaseAdapter{
     private static class VersementaccHolder{
         TextView listevsmtaccdate;
         TextView listevsmtaccsomme;
-        TextView listevsmtaccnacc;
         LinearLayout llayoutlistevsmtacc;
     }
 }

@@ -2,7 +2,6 @@ package com.jay.easygest.controleur;
 
 
 import android.content.Context;
-import android.util.Log;
 
 import androidx.lifecycle.MutableLiveData;
 

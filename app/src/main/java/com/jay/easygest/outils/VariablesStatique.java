@@ -2,6 +2,12 @@ package com.jay.easygest.outils;
 
 public abstract class VariablesStatique {
 
+
+    public static final String DRIVE_FILE_ID = "drive_file_id";
+    public static final String DRIVE_FILE_STATE = "drive_file_state";
+    public static final String DEV_NOTIFY_STATE = "dev_notify_state";
+    public static final String DRIVE_SHARED_PREF_NAME = "drive_uploaded_data";
+
     public static final String AUTH_SHARED_PREF_COMPTE_CREATED = "is_compte_utilisateur_created";
     public static final String AUTH_SHARED_PREF_KEY_ACTIVATED = "is_key_activated";
 
@@ -53,6 +59,7 @@ public abstract class VariablesStatique {
     public static final String DATABASE_NAME = "gestioncredit.db";
     public static final String BACKUP_DATABASE_NAME = "easygestdata.db";
     public static final String DEVELOPER_PHONE = "+2250556287703";
+//    public static final String DEVELOPER_PHONE = "+2250707156601";
     public static final String AUTH_SHARED_PREF_AGENCE_CREATED = "is_agence_created";
 
     public static String  STR = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789";

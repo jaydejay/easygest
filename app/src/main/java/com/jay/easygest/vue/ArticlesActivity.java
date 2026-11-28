@@ -26,6 +26,7 @@ import com.jay.easygest.databinding.ActivityArticlesBinding;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.Image;
 import com.jay.easygest.outils.MesOutils;
+import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.vue.viewmodels.ImageViewModel;
 
 import java.io.FileDescriptor;
@@ -322,6 +323,7 @@ public class ArticlesActivity extends AppCompatActivity {
                 Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
                 ArticlesModel articlesModel1 = articlescontrolleur.insertArticle(articlesModel);
                 if (articlesModel1 != null){
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     Intent intent = new Intent(this,ArticlesActivity.class);
                     startActivity(intent);
                 }else {

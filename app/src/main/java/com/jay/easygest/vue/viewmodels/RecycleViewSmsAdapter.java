@@ -35,9 +35,8 @@ public class RecycleViewSmsAdapter extends RecyclerView.Adapter<RecycleViewSmsAd
     @Override
     public void onBindViewHolder(@NonNull RecycleViewSmsAdapter.ViewHolder holder, int position) {
         SmsnoSentModel smsnoSentModel = smsnoSentModels.get(position);
-        String objet = "création de crédit" ;
         String client_ref = smsnoSentModel.getClient().getNom() +" "+ smsnoSentModel.getClient().getPrenoms() +"\n"
-                +" objet: "+ objet;
+                +" objet: "+ smsnoSentModel.getObjet();
         holder.smsclient.setText(client_ref);
         holder.btnsentsms.setOnClickListener(view -> ((SmsSenderActivity)contexte).resendSms(smsnoSentModel));
     }

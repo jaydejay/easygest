@@ -12,6 +12,7 @@ import com.jay.easygest.databinding.ActivityInitMdpBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.UserModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
+import com.jay.easygest.outils.MesOutils;
 
 import java.util.Objects;
 
@@ -71,6 +72,7 @@ public class InitMdpActivity extends AppCompatActivity {
 
         builder.setPositiveButton("OK", (dialog, which) -> {
             usercontrolleur.initMpdp(utilisateur);
+            MesOutils.saveDriveFileSyncedState(this,false);
             afficherMdpAlerte();
         });
 
@@ -88,6 +90,7 @@ public class InitMdpActivity extends AppCompatActivity {
                 "mot de passe : "+usercontrolleur.getProprietaireMdpInit());
 
         builder.setPositiveButton("ok", (dialog, which) -> {
+            MesOutils.saveDriveFileSyncedState(this,false);
             Intent intent = new Intent(InitMdpActivity.this,MainActivity.class);
             startActivity(intent);
             finish();

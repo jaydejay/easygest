@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.ActivityParametresBinding;
+import com.jay.easygest.outils.MesOutils;
 
 import java.util.Objects;
 
@@ -42,6 +43,7 @@ public class  ParametresActivity extends AppCompatActivity {
 
                 if (!proprietaire.isEmpty() && !cleproduit.isEmpty()){
                     if (usercontrolleur.authApp(proprietaire,cleproduit)){
+                        MesOutils.saveDriveFileSyncedState(this,false);
                         afficherAlerte();
                     }else {
                         Toast.makeText(ParametresActivity.this, "produit non conforme", Toast.LENGTH_SHORT).show();

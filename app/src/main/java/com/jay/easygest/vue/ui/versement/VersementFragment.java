@@ -3,6 +3,7 @@ package com.jay.easygest.vue.ui.versement;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.FragmentVersementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -52,21 +54,12 @@ public class VersementFragment extends Fragment  {
 
         client = clientViewModel.getClient().getValue();
         creditcontrolleur.setRecapTcreditClient(client);
-
-//        NavController navController = NavHostFragment.findNavController(this) ;
-//        checkProductKey(navController);
         ajouterversement();
         desactiverEditextCodeclient();
         return binding.getRoot();
     }
 
-//    @Override
-//    public void checkProductKey(@Nullable NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
-    public void ajouterversement(){
+public void ajouterversement(){
         binding.btnversement.setOnClickListener(v -> {
             binding.btnversement.setEnabled(false);
             String somme_versee = binding.editversementsomme.getText().toString().trim();
@@ -88,13 +81,16 @@ public class VersementFragment extends Fragment  {
                                 int somme_total_credit = creditViewModel.getTotalcreditsclient().getValue();
                                 int total_reste_credit_avant = creditViewModel.getTotalrestesclient().getValue();
 
-                                if (   Integer.parseInt(somme_versee) > 0 &  Integer.parseInt(somme_versee) <= somme_total_credit){
+                                if (   Integer.parseInt(somme_versee) > 0 &&  Integer.parseInt(somme_versee) <= somme_total_credit){
 
-                                    if (ActivityCompat.checkSelfPermission(requireContext(),
-                                            android.Manifest.permission.SEND_SMS) !=
-                                            PackageManager.PERMISSION_GRANTED) {
+                                    boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                                    boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                                    if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                                         ActivityCompat.requestPermissions(requireActivity(),
-                                                new String[]{android.Manifest.permission.SEND_SMS},
+                                                new String[]{
+                                                        android.Manifest.permission.SEND_SMS,
+                                                        android.Manifest.permission.READ_PHONE_STATE
+                                                },
                                                 MY_PERMISSIONS_REQUEST_SEND_SMS);
                                         binding.btnversement.setEnabled(true);
                                     } else {
@@ -106,7 +102,7 @@ public class VersementFragment extends Fragment  {
                                         }
                                         boolean success = versementcontrolleur.ajouterversement(client,sommeverse,date );
                                         if (success) {
-
+                                            MesOutils.saveDriveFileSyncedState(getContext(),false);
                                             AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
                                             AppKessModel appKessModel = accessLocalAppKes.getAppkes();
                                             String expediteurName = appKessModel.getOwner();
@@ -115,20 +111,15 @@ public class VersementFragment extends Fragment  {
 
                                             String destinationAdress = "+225"+client.getTelephone();
 //                                            String destinationAdress = "5556";
-                                            String nomDestinataire = client.getNom();
-                                            String prenomsDestinataire = client.getPrenoms();
 
-                                            String messageBody = expediteurName +"\n"+"\n"
+                                            String messageBody = expediteurName +"\n"
                                                     + client.getNom() + " "+client.getPrenoms() +"\n"
                                                     +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre credit"+"\n"
                                                     +"le "+date+"\n"
                                                     +"reste à payer : "+total_reste_credit ;
-                                            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody,client.getId(),"versement");
-
-//                                            SmsnoSentModel smsnoSentModel = new SmsnoSentModel(client.getId(),messageBody);
-//                                            smsSender.smsSendwithInnerClass(messageBody, destinationAdress,smsnoSentModel.getSmsid() );
-//                                            Intent intent = new Intent(getActivity(), AfficherclientActivity.class);
-//                                            smsSender.sentReiceiver(smsnoSentModel);
+                                            Log.d("TAG", "ajouterversement: messageBody length " + messageBody.length());
+                                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"versement");
+                                            MesOutils.redirectToSmsSender(requireContext(),lesms,0);
 
                                         } else {
                                             Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();

@@ -9,8 +9,6 @@ import android.util.Log;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 
 
@@ -20,8 +18,7 @@ public class AccessLocalSmsSender {
     public static final String CLIENTID = "clientid";
 public static final String MESSAGE = "message";
     public static final String SMSID = "smsid";
-    public static final String STATUS = "status";
-    private static final String OBJET = "objet";
+    public static final String OBJET = "objet";
     private final MySqliteOpenHelper accessBD;
     private SQLiteDatabase db;
 //    private final Context context;
@@ -41,7 +38,7 @@ public static final String MESSAGE = "message";
             cv.put(CLIENTID,smsnoSentModel.getClientid());
             cv.put(MESSAGE,smsnoSentModel.getMessage());
             cv.put(SMSID,smsnoSentModel.getSmsid());
-//            cv.put(OBJET,smsnoSentModel.getObjet);
+            cv.put(OBJET,smsnoSentModel.getObjet());
             long rslt = db.insert(SMSFAILLED, null, cv);
             success = rslt != -1;
         }catch (Exception e){
@@ -50,9 +47,29 @@ public static final String MESSAGE = "message";
         return success;
     }
 
+    public SmsnoSentModel insertSms(SmsnoSentModel smsnoSentModel){
+        SmsnoSentModel sms = null;
+        try{
+            db = accessBD.getWritableDatabase();
+            ContentValues cv = new ContentValues();
+            cv.put(CLIENTID,smsnoSentModel.getClientid());
+            cv.put(MESSAGE,smsnoSentModel.getMessage());
+            cv.put(SMSID,smsnoSentModel.getSmsid());
+            cv.put(OBJET,smsnoSentModel.getObjet());
+            long rslt = db.insert(SMSFAILLED, null, cv);
+           if (rslt > 0 ){
+             sms = this.findSmsnoSentByid(rslt);
+           }
+        }catch (Exception e){
+            return null;
+        }
+        return sms;
+    }
+
 
     public boolean delete(SmsnoSentModel smsnoSentModel){
         boolean success = false;
+
         try {
             db = accessBD.getWritableDatabase();
             int rslt = db.delete(SMSFAILLED, "id = ?", new String[]{String.valueOf(smsnoSentModel.getId())});
@@ -85,14 +102,15 @@ public static final String MESSAGE = "message";
         ArrayList<SmsnoSentModel> smsnoSentModels = new ArrayList<>();
         try {
             Cursor cursor = db.query(SMSFAILLED,null,null,null,null,null,null);
-            if (cursor != null && cursor.moveToFirst()) {
+            if (cursor.moveToFirst()) {
                 do {
                     int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
                     int clientId = cursor.getInt(cursor.getColumnIndexOrThrow(CLIENTID));
                     String message = cursor.getString(cursor.getColumnIndexOrThrow(MESSAGE));
+                    String objet = cursor.getString(cursor.getColumnIndexOrThrow(OBJET));
                     int smsId = cursor.getInt(cursor.getColumnIndexOrThrow(SMSID));
                     ClientModel client = accessLocalClient.recupUnClient(clientId);
-                    SmsnoSentModel sms = new SmsnoSentModel(id, client, message, smsId);
+                    SmsnoSentModel sms = new SmsnoSentModel(id, client, message, smsId,objet);
                     smsnoSentModels.add(sms);
                 } while(cursor.moveToNext());
                 cursor.close();
@@ -102,6 +120,32 @@ public static final String MESSAGE = "message";
         }
 
       return smsnoSentModels;
+    }
+
+    public SmsnoSentModel findSmsnoSentByid(long id){
+
+        db = accessBD.getReadableDatabase();
+        SmsnoSentModel sms = null;
+        try {
+            Cursor cursor = db.query(SMSFAILLED,null, "id = ?" ,new String[]{String.valueOf(id)},null,null,null,null);
+            if (cursor.moveToFirst()) {
+                do {
+
+                    int clientId = cursor.getInt(cursor.getColumnIndexOrThrow(CLIENTID));
+                    String message = cursor.getString(cursor.getColumnIndexOrThrow(MESSAGE));
+                    String objet = cursor.getString(cursor.getColumnIndexOrThrow(OBJET));
+                    int smsId = cursor.getInt(cursor.getColumnIndexOrThrow(SMSID));
+                    ClientModel client = accessLocalClient.recupUnClient(clientId);
+                     sms = new SmsnoSentModel((int) id, client, message, smsId,objet);
+
+                } while(cursor.moveToNext());
+                cursor.close();
+            }
+        }catch (Exception e){
+           return null;
+        }
+
+        return sms;
     }
 
 

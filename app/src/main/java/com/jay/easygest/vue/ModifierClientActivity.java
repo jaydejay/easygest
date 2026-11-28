@@ -12,6 +12,7 @@ import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.databinding.ActivityModifierClientBinding;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 
@@ -100,6 +101,7 @@ public class ModifierClientActivity extends AppCompatActivity {
                 ClientModel clientModel = new ClientModel(id,code,nom,prenoms,telephone,email,residence,cni,permis,passport,societe,nbrcredit,totalcredit,nbraccount,totalaccount);
                 boolean success =  clientcontrolleur.modifierclient(clientModel);
                 if(success ) {
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     creditcontrolleur.listecredits();
                     Intent intent = new Intent(ModifierClientActivity.this, AfficherclientActivity.class);
                     startActivity(intent);

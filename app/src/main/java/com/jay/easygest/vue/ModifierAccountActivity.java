@@ -18,6 +18,7 @@ import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -152,6 +153,7 @@ public class ModifierAccountActivity extends AppCompatActivity {
                     int ancienne_somme_account = account.getSommeaccount();
                     boolean success = accountcontroller.modifierAccount(nouveau_account, client,ancienne_somme_account);
                     if (success) {
+                        MesOutils.saveDriveFileSyncedState(this,false);
                         ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                         AccountModel account_modifier = accountViewModel.getAccount().getValue();
                         AccountModel accountModel = new AccountModel(Objects.requireNonNull(account_modifier).getId(),clientModel,account_modifier.getArticle1(),account_modifier.getArticle2(),account_modifier.getVersement(),account_modifier.getDateaccount(),account_modifier.getNumeroaccount());
@@ -171,7 +173,8 @@ public class ModifierAccountActivity extends AppCompatActivity {
                                     +"nouveau account : "+account_modifier.getSommeaccount()+"\n"
                                     +"reste a payer : "+total_reste_client;
 
-                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"modification d'account");
+                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
+                            MesOutils.redirectToSmsSender(this,lesms, 0 );
 
                         }else {
                             Intent intent = new Intent(ModifierAccountActivity.this, AfficherAccountActivity.class);

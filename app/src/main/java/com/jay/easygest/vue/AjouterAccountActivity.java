@@ -25,6 +25,7 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -231,6 +232,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
                                                                 } else {
                                                                     boolean success = accountcontroller.ajouterAccount(client,article1_vendu,article2_vendu,versement,date_credit,article1,article2);
                                                                     if (success) {
+                                                                        MesOutils.saveDriveFileSyncedState(this,false);
                                                                         ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                                                                         AccountModel account_ajoute = accountViewModel.getAccount().getValue();
                                                                         assert account_ajoute != null;
@@ -285,7 +287,8 @@ public class AjouterAccountActivity extends AppCompatActivity {
                 +"total credit "+ total_account_client +"\n"
                 +"reste à payer : "+ total_reste_client;
 
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"account");
+        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"ajouter account");
+        MesOutils.redirectToSmsSender(this,lesms, 0 );
     }
 
 

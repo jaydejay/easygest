@@ -304,6 +304,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
             boolean success = clientcontrolleur.supprimerclient(client);
             if (success){
+                MesOutils.saveDriveFileSyncedState(this,false);
                 Intent intent = new Intent(AfficherclientActivity.this, GestionActivity.class);
                 startActivity(intent);
             }else {Toast.makeText(this, "echec de la suppression", Toast.LENGTH_LONG).show();
@@ -471,6 +472,7 @@ public class AfficherclientActivity extends AppCompatActivity {
            for (CreditModel credit : listeCreditsSoldes) {
                if (MesOutils.getSppressionDate2(credit.getSoldedat()) <= now){
                    creditcontrolleur.supprimeCreditSoldes(credit);
+                   MesOutils.saveDriveFileSyncedState(this,false);
                }
            }
        }
@@ -487,6 +489,7 @@ public class AfficherclientActivity extends AppCompatActivity {
             for (AccountModel account : listeAccountsSoldes) {
                 if (MesOutils.getSppressionDate2(account.getSoldedat()) <= now ){
                     accountcontrolleur.supprimerAccountsSoldes(account);
+                    MesOutils.saveDriveFileSyncedState(this,false);
                 }
             }
         }

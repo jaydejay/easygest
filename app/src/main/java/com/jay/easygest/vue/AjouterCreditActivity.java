@@ -25,6 +25,7 @@ import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -259,6 +260,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
                                                                     data.put("sommecredit",sommecredit);
                                                                     boolean success = creditcontroller.ajouterCredit(data);
                                                                     if (success) {
+                                                                        MesOutils.saveDriveFileSyncedState(this,false);
                                                                         ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                                                                         CreditModel credit_ajoute = creditViewModel.getCredit().getValue();
                                                                         CreditModel creditModel = new CreditModel(credit_ajoute.getId(),clientModel,credit_ajoute.getArticle1(),credit_ajoute.getArticle2(),credit_ajoute.getVersement(),credit_ajoute.getDatecredit(),credit_ajoute.getNumerocredit());
@@ -308,7 +310,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
     }
 
     private void messageSender(ClientModel clientModel, CreditModel creditModel, String date, int total_credit_client, int total_reste_client) {
-        String destinationAdress = "+225"+ clientModel.getTelephone();
+//        String destinationAdress = "+225"+ clientModel.getTelephone();
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                 + clientModel.getNom() + " "+ clientModel.getPrenoms() +"\n"
                 +"vous avez pris un autre credit de "+ creditModel.getSommecredit()+" FCFA"+"\n"
@@ -316,7 +318,8 @@ public class AjouterCreditActivity extends AppCompatActivity {
                 +"total credit "+ total_credit_client +"\n"
                 +"reste à payer : "+ total_reste_client;
 
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"credit");
+        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
+        MesOutils.redirectToSmsSender(this,lesms, 0 );
     }
 
 

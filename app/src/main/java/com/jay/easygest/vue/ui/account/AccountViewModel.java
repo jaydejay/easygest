@@ -14,13 +14,15 @@ public class AccountViewModel extends ViewModel {
     private final MutableLiveData<AccountModel> account;
     private final MutableLiveData<Integer> totalaccountsclient ;
     private final MutableLiveData<Integer> totalrestesclient ;
+    private final MutableLiveData<Integer> totalversements;
+    private final MutableLiveData<Integer> totalaccounts;
 
     private  MutableLiveData<Integer> totalrestes ;
 
     public AccountViewModel() {
         Accountcontroller accountcontroller = Accountcontroller.getAccountcontrolleurInstance(null);
-        MutableLiveData<Integer> totalaccounts = accountcontroller.getRecapTaccount();
-        MutableLiveData<Integer> totalversements = accountcontroller.getRecapTversement();
+        totalaccounts = accountcontroller.getRecapTaccount();
+         totalversements = accountcontroller.getRecapTversement();
         totalrestes = accountcontroller.getRecapTreste();
         this.accounts = accountcontroller.getMaccounts();
         this.account = accountcontroller.getMaccount();
@@ -47,6 +49,13 @@ public class AccountViewModel extends ViewModel {
         return account;
     }
 
+    public MutableLiveData<Integer> getTotalaccounts() {
+        return totalaccounts;
+    }
+
+    public MutableLiveData<Integer> getTotalversements() {
+        return totalversements;
+    }
     public MutableLiveData<Integer> getTotalaccountsclient() {
         return totalaccountsclient;
     }

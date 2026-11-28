@@ -22,6 +22,7 @@ import com.jay.easygest.databinding.ActivityModifierVersementaccBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsaccModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
@@ -124,6 +125,7 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                             if (  nouvellesommeverse > 0 & nouveau_total_versement <= somme_du_account){
                                 boolean success = versementacccontrolleur.modifierVersement(account,versement,nouveau_total_versement,nouvellesommeverse,dateversement);
                                 if (success) {
+                                    MesOutils.saveDriveFileSyncedState(this,false);
                                     VersementsaccModel versementsaccModel = new VersementsaccModel(versement.getId(),client,account,(long)nouvellesommeverse,date.getTime());
                                     versementaccViewModel.getMversementacc().setValue(versementsaccModel);
                                     if (annciennesommeverse != nouvellesommeverse ){
@@ -142,7 +144,8 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                                 +"total account : "+total_account_client+"\n"
                                                 +"reste a payer : "+total_reste_client;
 
-                                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versement");
+                                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier versement");
+                                        MesOutils.redirectToSmsSender(this,lesms, 0 );
 
                                     }else {
                                         Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);

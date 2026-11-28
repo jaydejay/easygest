@@ -1,6 +1,5 @@
 package com.jay.easygest.outils;
 
-import static com.jay.easygest.outils.VariablesStatique.DESIGNATION;
 import static com.jay.easygest.outils.VariablesStatique.QUANTITE;
 import static com.jay.easygest.outils.VariablesStatique.TABLE_ARTICLE;
 import static com.jay.easygest.outils.VariablesStatique.TABLE_INFO;
@@ -274,7 +273,7 @@ public class AccessLocalAccount {
         bd = accessBD.getReadableDatabase();
         boolean success = false;
         try {
-            bd.delete(TABLE_ACCOUNT,ID+"=?",new String[]{String.valueOf(client.getId())});
+          bd.delete(TABLE_ACCOUNT,ID+"=?",new String[]{String.valueOf(client.getId())});
             success = true;
         }catch (Exception e){
            return success;

@@ -4,22 +4,20 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.SearchView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentListeVersementaccBinding;
-import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.VersementsaccModel;
-import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
 
 import java.util.ArrayList;
+import java.util.Date;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -29,7 +27,7 @@ import java.util.ArrayList;
 public class  ListeVersementaccFragment extends Fragment {
     private FragmentListeVersementaccBinding binding;
 
-    private ArrayList<VersementsaccModel> versements;
+    private VersementaccViewModel versementaccViewModel;
 
     public ListeVersementaccFragment() {
         // Required empty public constructor
@@ -48,32 +46,57 @@ public class  ListeVersementaccFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        VersementaccViewModel versementaccViewModel = new ViewModelProvider(this).get(VersementaccViewModel.class);
-        versements = new ArrayList<>();
-        versements = versementaccViewModel.getMlisteversementacc().getValue();
-//        NavController navController = NavHostFragment.findNavController(this) ;
-//        checkProductKey(navController);
+         versementaccViewModel = new ViewModelProvider(this).get(VersementaccViewModel.class);
     }
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentListeVersementaccBinding.inflate(getLayoutInflater());
+        RecyclerView recyclerView = binding.lstviewversementacc;
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
+        recyclerView.setLayoutManager(layoutManager);
         creerliste();
+        rechercherversement();
         return binding.getRoot();
     }
 
-//    @Override
-//    public void checkProductKey(@Nullable NavController navController) {
-//        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-//        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-//        MesOutils.checkProductKey(navController,appKessModel);
-//    }
     public void creerliste(){
-        VersementaccAdapter adapter = new VersementaccAdapter(versements, getContext());
-//        VersementaccAdapter adapter = new ListeversementAdapter(versements, getContext());
-        binding.lstviewversementacc.setAdapter(adapter);
+        versementaccViewModel.getMlisteversementacc().observe(getViewLifecycleOwner(), versementsaccModels -> {
+            RecycleViewVersementaccAdapter adapter = new RecycleViewVersementaccAdapter(getContext() , versementsaccModels);
+            binding.lstviewversementacc.setAdapter(adapter);
+        });
+    }
 
+    public void rechercherversement(){
+
+        binding.searchversementacc.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                ArrayList<VersementsaccModel> versements = ListeVersementaccFragment.this.getFilter(newText);
+               RecycleViewVersementaccAdapter adapter = new RecycleViewVersementaccAdapter(getContext(),versements );
+                binding.lstviewversementacc.setAdapter(adapter);
+                return false;
+            }
+        });
+    }
+
+    public ArrayList<VersementsaccModel> getFilter(String mtext){
+        ArrayList<VersementsaccModel> filterliste = new ArrayList<>();
+        versementaccViewModel.getMlisteversementacc().observe(getViewLifecycleOwner(), versementsaccModels -> {
+            for (VersementsaccModel versement: versementsaccModels) {
+                if (MesOutils.convertDateToString(new Date(versement.getDateversement())).contains(mtext) || String.valueOf(versement.getSommeverse()).contains(mtext) ){
+                    filterliste.add(versement);
+                }
+            }
+        });
+
+        return filterliste;
     }
 
 

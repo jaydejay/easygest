@@ -18,6 +18,7 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -157,6 +158,7 @@ public class ModifiercreditActivity extends AppCompatActivity {
                         int ancienne_somme_credit = credit.getSommecredit();
                         boolean success = creditcontrolleur.modifierCredit( nouveau_credit, client,ancienne_somme_credit);
                         if (success) {
+                            MesOutils.saveDriveFileSyncedState(this,false);
                             ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                             CreditModel credit_modifier = creditViewModel.getCredit().getValue();
                             CreditModel creditModel = new CreditModel(credit_modifier.getId(),clientModel,credit_modifier.getArticle1(),credit_modifier.getArticle2(),credit_modifier.getVersement(),credit_modifier.getDatecredit(),credit_modifier.getNumerocredit());
@@ -168,8 +170,8 @@ public class ModifiercreditActivity extends AppCompatActivity {
                                 creditcontrolleur.setRecapTcreditClient(clientModel);
 
                                 int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
-                                String destinationAdress = "+225"+clientModel.getTelephone();
-                                String messageBody = appKessModel.getOwner() +"\n"+"\n"
+//                                String destinationAdress = "+225"+clientModel.getTelephone();
+                                String messageBody = appKessModel.getOwner() +"\n"
                                         + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
                                         +"vous avez modifier le credit "+creditModel.getNumerocredit()+"\n"
                                         +"le "+MesOutils.convertDateToString(new Date())+"\n"
@@ -177,7 +179,8 @@ public class ModifiercreditActivity extends AppCompatActivity {
                                         +"nouveau credit : "+credit_modifier.getSommecredit()+"\n"
                                         +"reste à payer : "+total_reste_client;
 
-                                MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"modification de credit");
+                                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier credit");
+                                MesOutils.redirectToSmsSender(this,lesms, 0 );
 
                             }else {
                                 Intent intent = new Intent(ModifiercreditActivity.this, AffichercreditActivity.class);

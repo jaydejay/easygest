@@ -1,18 +1,22 @@
 package com.jay.easygest.vue.ui.account;
 
+import static android.view.View.GONE;
 import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
 
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Adapter;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -20,7 +24,10 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.navigation.NavigationView;
+import com.jay.easygest.R;
 import com.jay.easygest.controleur.Accountcontroller;
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.databinding.FragmentAccountBinding;
@@ -29,8 +36,10 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
+import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
@@ -62,9 +71,9 @@ public class  AccountFragment extends Fragment  {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-
         sessionManagement = new SessionManagement(requireContext());
         binding = FragmentAccountBinding.inflate(inflater,container,false);
+
         accountcontroller = Accountcontroller.getAccountcontrolleurInstance(getContext());
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(getContext());
         accessLocalAppKes = new AccessLocalAppKes(getContext());
@@ -81,7 +90,11 @@ public class  AccountFragment extends Fragment  {
         getSelectedArticle1();
         getSelectedArticle2();
         return binding.getRoot();
+
     }
+
+
+
 
     private void initFragment(){
         AppKessModel appKessModel = accessLocalAppKes.getAppkes();
@@ -166,7 +179,7 @@ public class  AccountFragment extends Fragment  {
             String telephone =  Objects.requireNonNull(binding.edittxtcreeracctelephone.getText()).toString().trim();
             String versement = Objects.requireNonNull(binding.edittxtcreeraccversement.getText()).toString().trim();
             String date = Objects.requireNonNull(binding.editTextaccDate.getText()).toString().trim();
-
+            String indicatif_pays = "+225";
             if (nomclient.isEmpty()  || prenomsclient.isEmpty() || date.isEmpty() || telephone.isEmpty() || versement.isEmpty())
             {
                 Toast.makeText(getContext(), "nom prenoms date telephone et versement  obligatoires", Toast.LENGTH_SHORT).show();
@@ -230,16 +243,31 @@ public class  AccountFragment extends Fragment  {
                                                             int sommeaccount  = article1_vendu.getSomme() + article2_vendu.getSomme();
                                                             if (Integer.parseInt(versement) < sommeaccount){
 
-                                                                if (ActivityCompat.checkSelfPermission(requireContext(),
-                                                                        Manifest.permission.SEND_SMS) !=
-                                                                        PackageManager.PERMISSION_GRANTED) {
+//                                                                if (ActivityCompat.checkSelfPermission(requireContext(),
+//                                                                        Manifest.permission.SEND_SMS) !=
+//                                                                        PackageManager.PERMISSION_GRANTED) {
+//                                                                    ActivityCompat.requestPermissions(requireActivity(),
+//                                                                            new String[]{Manifest.permission.SEND_SMS},
+//                                                                            MY_PERMISSIONS_REQUEST_SEND_SMS);
+//                                                                    binding.btncreeraccount.setEnabled(true);
+//                                                                }
+
+                                                                boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                                                                boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                                                                if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                                                                     ActivityCompat.requestPermissions(requireActivity(),
-                                                                            new String[]{Manifest.permission.SEND_SMS},
+                                                                            new String[]{
+                                                                                    android.Manifest.permission.SEND_SMS,
+                                                                                    android.Manifest.permission.READ_PHONE_STATE
+                                                                            },
                                                                             MY_PERMISSIONS_REQUEST_SEND_SMS);
                                                                     binding.btncreeraccount.setEnabled(true);
-                                                                } else {
-                                                                    AccountModel account =  this.accountcontroller.creerAccount(codeclient, nomclient,prenomsclient,telephone, article1_vendu, article2_vendu, versement, dateouverture,article1,article2);
+                                                                }else {
+                                                                    String tele = indicatif_pays + telephone;
+                                                                    AccountModel account =  this.accountcontroller.creerAccount(codeclient, nomclient,prenomsclient,tele, article1_vendu, article2_vendu, versement, dateouverture,article1,article2);
                                                                     if (account != null) {
+                                                                        PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(requireContext());
+                                                                        preferedServiceHelper.saveDriveFileSyncedState(false);
                                                                         ClientModel clientModel = clientcontrolleur.recupererClient(account.getClient().getId());
                                                                         clientViewModel.getClient().setValue(clientModel);
                                                                         AccountModel account_ajoute = accountViewModel.getAccount().getValue();
@@ -288,13 +316,13 @@ public class  AccountFragment extends Fragment  {
 
         String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
                 +"cher(e) "+ clientModel.getNom() + " "+ clientModel.getPrenoms()+"\n"
-                +"suite a un réaménagement structurel nous vous rappelons l'état de votre compte"+"\n"
+                +"rappel :"+"\n"
                 +"votre account est de "+ accountModel.getSommeaccount()+" FCFA"+"\n"
-                +"pris le "+ date +"\n"
                 +"reste à payer : "+ total_reste_client +"\n"
-                +"votre nouveau code est : "+ clientModel.getCodeclient()
-                +"merci de votre compréhension";
-            MesOutils.redirectToSmsSender(getContext(),destinationAdress,messageBody_2,clientModel.getId(),"account");
+                +"votre nouveau code est : "+ clientModel.getCodeclient();
+        Log.d("TAG", "account premier: messageBody length " + messageBody_2.length());
+         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),clientModel, messageBody_2,"account");
+        MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
     }
 
 
@@ -305,8 +333,8 @@ public class  AccountFragment extends Fragment  {
             Intent intent = new Intent(getActivity(), MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
-
         }
+
 
     }
 

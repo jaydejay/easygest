@@ -77,20 +77,24 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private AccountViewModel accountViewModel;
     private ArticlesViewModel articlesViewModel;
 
+    private NavController navController;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+
+        if (getIntent().getExtras() != null && getIntent().getExtras().getString("msg") != null){
+            Toast.makeText(this, getIntent().getExtras().getString("msg"), Toast.LENGTH_LONG).show();
+        }
         binding = ActivityGestionBinding.inflate(getLayoutInflater());
-
         sessionManagement = new SessionManagement(this);
-
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
         Versementcontrolleur versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
         Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-
 
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
@@ -123,7 +127,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 .build();
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
         assert navHostFragment != null;
-        NavController navController = navHostFragment.getNavController();
+         navController = navHostFragment.getNavController();
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
         checkProductKey(navController);
@@ -238,6 +242,12 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
 
     public void afficheRecap(){
         try {
+            NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
+           MesOutils.checkFragment(navHostFragment);
+
+//             if ( navController.getCurrentDestination().getId() == R.id.nav_account  || navController.getCurrentDestination().getId() == R.id.nav_listeaccount ){
+//                 Log.d("TAG", "afficheRecap: navController.getCurrentDestination().getId() ");
+//             }
             accountViewModel.getAccounts().observe(this, accounts -> {
                 NavigationView navigationView = binding.navView;
                 MenuItem nbr_account_menuItem = navigationView.getMenu().findItem(R.id.nav_listeaccount);
@@ -247,7 +257,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 }else {
                     nbr_accountTextView.setVisibility(GONE);
                 }
-
 
             });
             accountViewModel.getTotalrestes().observe(this, integer -> {
@@ -323,7 +332,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                     nbr_creditTextView.setVisibility(GONE );
                 }
 
-
             });
 
             //pour afficher la somme totale de versements pour les credits actifs
@@ -339,7 +347,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 TextView nbr_creditTextView = Objects.requireNonNull(nbr_article_menuItem.getActionView()).findViewById(R.id.nbr_articles);
 
                 if (!articles.isEmpty()){
-                    nbr_creditTextView.setText(String.valueOf(articles.size()));
+                    nbr_creditTextView.setText(String.valueOf(articles.size()-1));
                 }else {
                     nbr_creditTextView.setVisibility(GONE );
                 }
@@ -447,6 +455,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onResume() {
         super.onResume();
+        Log.d("TAG", "onResume: invoked");
         if (!sessionManagement.getSession()){
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
@@ -456,6 +465,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onRestart() {
         super.onRestart();
+        Log.d("TAG", "onRestart: invoked");
 //        sessionManagement.removeSession();
         creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
         if (getIntent().getExtras() != null && getIntent().getExtras().getString("smssentmessge") != null){
@@ -466,6 +476,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onStart() {
         super.onStart();
+        Log.d("TAG", "onStart: invoked");
         supprimerCreditsSoldes();
         supprimerAccounttsSoldes();
 //        smsresender();
@@ -474,6 +485,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        Log.d("TAG", "onDestroy: invoked");
         binding = null;
     }
 

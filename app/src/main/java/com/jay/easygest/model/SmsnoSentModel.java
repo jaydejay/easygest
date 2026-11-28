@@ -5,25 +5,23 @@ import androidx.annotation.NonNull;
 import com.jay.easygest.outils.MesOutils;
 
 public class SmsnoSentModel {
-
-
-
     private Integer id;
     private Integer clientid;
     private ClientModel client;
     private final String message;
     private int smsid;
-//    private String status;
+    private final String objet;
 
 
-    public SmsnoSentModel(Integer clientid, String message) {
+    public SmsnoSentModel(Integer clientid, String message,String objet) {
 
         this.clientid = clientid;
         this.message = message;
+        this.objet = objet;
         calculUuid();
     }
 
-    public SmsnoSentModel(Integer id, ClientModel client, String message, int smsid) {
+    public SmsnoSentModel(Integer id, ClientModel client, String message, int smsid,String objet) {
         this.id = id;
         this.client = client;
         if (client != null) {
@@ -31,6 +29,7 @@ public class SmsnoSentModel {
         }
         this.message = message;
         this.smsid = smsid;
+        this.objet = objet;
 
     }
 
@@ -57,9 +56,9 @@ public class SmsnoSentModel {
         return smsid;
     }
 
-//    public String getStatus() {
-//        return status;
-//    }
+    public String getObjet() {
+        return objet;
+    }
 
     public void calculUuid(){
 

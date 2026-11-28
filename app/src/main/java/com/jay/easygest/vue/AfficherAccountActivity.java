@@ -30,6 +30,7 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
@@ -75,6 +76,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         appKessModel = accessLocalAppKes.getAppkes();
+        account = accountViewModel.getAccount().getValue();
+
         afficheraccount();
         modifierdateaccont();
         affichermodifarticle1Form();
@@ -92,7 +95,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     public void afficheraccount(){
         try {
-            account = accountViewModel.getAccount().getValue();
             assert account != null;
             c_article1 = account.getArticle1();
              c_article2 = account.getArticle2();
@@ -198,7 +200,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                 getSelectedArticle();
                 String articleprix = Objects.requireNonNull(editModifCreditArticle.getText()).toString().trim() ;
                 String articleqte = Objects.requireNonNull(editModifCreditqte.getText()).toString().trim() ;
-                if (article.getDesignation().equals("Choisir un article") || article.getPrix() == 0 ){
+                if (article.getDesignation().equals("Choisir un article") || c_article1.getPrix() == 0 ){
                     Toast.makeText(AfficherAccountActivity.this, "article obligatoire", Toast.LENGTH_SHORT).show();
 
                 }else {
@@ -212,8 +214,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
                             if (nbrarticle > quantite_articles_dispo){
                                 Toast.makeText(AfficherAccountActivity.this, "la quantité est supérieur à la quantité en stock", Toast.LENGTH_SHORT).show();
                             }else {
-                                int nouvellesommecredit = article_a_modifier.equals("article1") ? account.getSommeaccount() - account.getArticle1().getSomme() + nbrarticle*Integer.parseInt(articleprix) : account.getSommeaccount() - account.getArticle2().getSomme() + nbrarticle*Integer.parseInt(articleprix) ;
-                                if (account.getVersement() > nouvellesommecredit) {
+                                int nouvellesommeaccount = article_a_modifier.equals("article1") ? account.getSommeaccount() - account.getArticle1().getSomme() + nbrarticle*Integer.parseInt(articleprix) : account.getSommeaccount() - account.getArticle2().getSomme() + nbrarticle*Integer.parseInt(articleprix) ;
+                                if (account.getVersement() > nouvellesommeaccount) {
                                     Toast.makeText(this, "versement superireur a l'accompte", Toast.LENGTH_SHORT).show();
                                 }else {
                                     AccountModel accountModel = accountcontroller.modifierArticledunAccount(account,articleprix,articleqte,article_a_modifier,article);
@@ -238,7 +240,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
         return builder;
     }
     private void messageSender(ClientModel client, AccountModel accountModel,String date) {
-        String destinationAdress = "+225"+client.getTelephone();
+//        String destinationAdress = "+225"+client.getTelephone();
         // String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                 + client.getNom() + " "+client.getPrenoms() +"\n"
@@ -247,8 +249,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
                 +"ancien account : "+accountModel.getSommeaccount()+"\n"
                 +"nouveau account : "+account.getSommeaccount()+"\n"
                 +"reste à payer : "+accountModel.getReste();
-        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification d'account");
-
+        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
+        MesOutils.redirectToSmsSender(this,lesms, 0 );
     }
 
     private void chargerArticlesDeBqd(ArticlesModel articleModel) {
@@ -333,15 +335,18 @@ public class AfficherAccountActivity extends AppCompatActivity {
                 builder.setTitle("modifier la date de l'account");
                 builder.setMessage("vous êtes sur le point de modifier la date de l'account");
                 builder.setView(view);
+                TextInputEditText  editModifCreditdate = view.findViewById(R.id.update_credit_date);
+                editModifCreditdate.setText(MesOutils.convertDateToString(new Date(account.getDateaccount())));
 
                 builder.setPositiveButton("oui", (dialog, which) -> {
-                    TextInputEditText editModifCreditdate = view.findViewById(R.id.update_credit_date);
+//                     editModifCreditdate = view.findViewById(R.id.update_credit_date);
                     String date = Objects.requireNonNull(editModifCreditdate.getText()).toString().trim();
                     if (date.isEmpty()){
                         Toast.makeText(this, "renseignez la date", Toast.LENGTH_SHORT).show();
                     }else {
                         AccountModel accountModel = accountcontroller.modifierDateAccount(account,date);
                         if (accountModel != null){
+                            MesOutils.saveDriveFileSyncedState(this,false);
                             accountViewModel.getAccount().setValue(accountModel);
                             MesOutils.refreshPage(this,this);
                         }
@@ -380,6 +385,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                     } else {
                         boolean success = accountcontroller.annullerAccount(account);
                         if (success){
+                            MesOutils.saveDriveFileSyncedState(this,false);
                             ClientModel clientModel = clientcontrolleur.recupererClient(account.getClient().getId());
                             clientViewModel.getClient().setValue(clientModel);
                             accountcontroller.setRecapTresteClient(clientModel);
@@ -387,7 +393,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                             int total_account_client = accountViewModel.getTotalaccountsclient().getValue() != null ? accountViewModel.getTotalaccountsclient().getValue() : 0;
                             int total_reste_client = accountViewModel.getTotalrestesclient().getValue() != null ? accountViewModel.getTotalrestesclient().getValue() : 0;
 
-                            String destinationAdress = "+225"+clientModel.getTelephone();
+//                            String destinationAdress = "+225"+clientModel.getTelephone();
                             String messageBody = appKessModel.getOwner() +"\n"+"\n"
                                     + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
                                     +"vous avez annullé l'account  "+account.getNumeroaccount()+"\n"
@@ -395,7 +401,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                     +"total account "+total_account_client+"\n"
                                     +"reste à payer : "+total_reste_client;
 
-                            MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annullation d'account");
+                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller account");
+                            MesOutils.redirectToSmsSender(this,lesms, 0 );
                         }
                     }
                 });

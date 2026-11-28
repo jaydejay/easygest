@@ -60,6 +60,7 @@ public class AgenceActivity extends AppCompatActivity implements AuthInterface {
                                 if (MesOutils.isValidEmail(email)){
                                     boolean success = iscreateAgenceSuccessfull(owner,basecode,telephone,email);
                                     if (success){
+                                        MesOutils.saveDriveFileSyncedState(this,false);
                                         SessionManagement sessionManagement = new SessionManagement(this);
                                         sessionManagement.saveAgenceCreated(true);
                                         UserModel user = usercontrolleur.recupProprietaire();

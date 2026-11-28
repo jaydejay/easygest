@@ -32,7 +32,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
-//        user = usercontrolleur.getUser();
         sessionManagement = new SessionManagement(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         builder = new AlertDialog.Builder(this);

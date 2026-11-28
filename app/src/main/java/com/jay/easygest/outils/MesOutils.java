@@ -13,10 +13,13 @@ import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.R;
 import com.jay.easygest.controleur.SmsSendercontrolleur;
@@ -24,8 +27,9 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
-import com.jay.easygest.vue.GestionActivity;
 import com.jay.easygest.vue.SmsSenderActivity;
+import com.jay.easygest.vue.ui.account.AccountFragment;
+import com.jay.easygest.vue.ui.account.ListeaccountFragment;
 
 import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
@@ -685,6 +689,19 @@ public abstract  class MesOutils {
     }
 
 
+    public static void checkFragment(NavHostFragment navHostFragment ) {
+        if (navHostFragment != null){
+            Fragment curentFragment = navHostFragment.getChildFragmentManager().getFragments().get(0);
+            if (curentFragment instanceof AccountFragment){
+                Log.d("TAG", "je suis dans account fragment " );
+            } else if (curentFragment instanceof ListeaccountFragment) {
+                Log.d("TAG", "je suis dans liste accounts fragment " );
+            }else {
+                Log.d("TAG", "je suis ailleur " );
+            }
+        }
+    }
+
 
     public static boolean isDataPresent(ArrayList<ClientModel> clients, ArrayList<ArticlesModel> articles){
         boolean is_data_present = false;
@@ -755,27 +772,24 @@ public abstract  class MesOutils {
         context.startActivity(intent);
     }
 
-    public static void redirectToSmsSender(Context context,String destinationAdress, String messageBody, Integer clientId,String objet) {
+
+    public static void redirectToSmsSender(Context context, SmsnoSentModel sms , int requestCodeResentSms ) {
+
         Intent intent = new Intent(context, SmsSenderActivity.class);
-        intent.putExtra("phonenumber",destinationAdress);
-        intent.putExtra("message",messageBody);
-        intent.putExtra("clientId",clientId);
-        intent.putExtra("objet",objet);
+        intent.putExtra("requestCodeResentSms",requestCodeResentSms);
+        intent.putExtra("smsid",sms.getId());
 //        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }
 
-//    private void smsresender() {
-//        new Thread(() -> {
-//            SmsSendercontrolleur smsSendercontrolleur = SmsSendercontrolleur.getSmsSendercotrolleurInstance(GestionActivity.this);
-//            SmsreSender smsreSender = new SmsreSender(GestionActivity.this, GestionActivity.this);
-//            ArrayList<SmsnoSentModel> sms_no_Sents = smsSendercontrolleur.getSmsnoSentList();
-//            if (!sms_no_Sents.isEmpty()){
-//                smsreSender.sendingUnSentMsg(sms_no_Sents);
-//            }
-//
-//        }).start();
-//    }
+    public static SmsnoSentModel getSmsnoSentModel(Context context,ClientModel client, String messageBody,String objet) {
+        SmsSendercontrolleur smsSendercontrolleur =  SmsSendercontrolleur.getSmsSendercotrolleurInstance(context);
+        SmsnoSentModel sms = new SmsnoSentModel(client.getId(), messageBody,objet);
+        return smsSendercontrolleur.insertSms(sms);
+    }
 
-
+    public static void saveDriveFileSyncedState(Context context, boolean state){
+        PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(context);
+        preferedServiceHelper.saveDriveFileSyncedState(state);
+    }
 }

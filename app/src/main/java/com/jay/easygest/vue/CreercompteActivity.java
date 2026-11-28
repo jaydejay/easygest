@@ -72,6 +72,7 @@ public class CreercompteActivity extends AppCompatActivity implements AuthInterf
                                     String _password = passwordHascher.getHashingPass(password, BuildConfig.MY_SALT);
                                     boolean success = usercontrolleur.creerUser(username, _password);
                                     if (success){
+                                        MesOutils.saveDriveFileSyncedState(this,false);
                                         editor.putString(VariablesStatique.SETTING_SHARED_PREF_VARIABLE,_password).commit();
                                         SessionManagement sessionManagement = new SessionManagement(this);
                                         sessionManagement.saveUtilisateurCreated(true);

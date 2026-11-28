@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:fitsSystemWindows="true">
         <LinearLayout
             android:id="@+id/llayouteversement"
@@ -20,36 +20,46 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-
             <TextView
                 android:id="@+id/txtlisteversementdate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minWidth="120dp"
                 android:gravity="center_horizontal"
+                android:layout_gravity="center_vertical"
                 android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                android:textColor="@color/bleue_brillant"
-                android:textStyle="bold|italic" />
+                android:textColor="@color/black"
+                android:textStyle="bold|italic"
+                android:textSize="12sp"/>
 
-            <TextView
-                android:id="@+id/txtlisteversementsomme"
-                android:layout_width="wrap_content"
+            <LinearLayout
                 android:layout_height="wrap_content"
-                android:minWidth="120dp"
-                android:gravity="center_horizontal"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                android:textColor="@color/design_default_color_primary_dark"
-                android:textStyle="bold|italic" />
+                android:layout_width="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintTop_toTopOf="parent" >
+                <TextView
 
-            <TextView
-                android:id="@+id/txtlisteversementnum"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="70dp"
-                android:gravity="center_horizontal"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                android:textColor="@color/bleu_clair"
-                android:textStyle="bold|italic" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="120dp"
+                    android:fontFamily="sans-serif-condensed-medium"
+                    android:gravity="center_horizontal"
+                    android:textSize="14sp"
+                    android:textStyle="bold|italic"
+                    android:text="@string/somme"/>
+                <TextView
+                    android:id="@+id/txtlisteversementsomme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="120dp"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textColor="@color/dark_green"
+                    android:textStyle="bold|italic"
+                    android:textSize="12sp"/>
+
+            </LinearLayout>
+
 
         </LinearLayout>
 

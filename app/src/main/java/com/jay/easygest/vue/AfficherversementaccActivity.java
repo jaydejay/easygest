@@ -21,6 +21,7 @@ import com.jay.easygest.databinding.ActivityAfficherversementaccBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsaccModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
@@ -135,7 +136,7 @@ public class AfficherversementaccActivity extends AppCompatActivity {
 
                             boolean success =  versementacccontrolleur.annullerversement(versement,account);
                             if (success){
-
+                                MesOutils.saveDriveFileSyncedState(this,false);
                                 ClientModel clientModel = clientcontrolleur.recupererClient(versement.getClient().getId());
                                 appKessModel = accessLocalAppKes.getAppkes();
                                 clientViewModel.getClient().setValue(clientModel);
@@ -154,7 +155,8 @@ public class AfficherversementaccActivity extends AppCompatActivity {
                                         +"total account : "+total_account_client+"\n"
                                         +"reste a payer : "+total_reste_client;
 
-                                MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annullation de versement");
+                                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
+                                MesOutils.redirectToSmsSender(this,lesms, 0 );
 
 
                             }

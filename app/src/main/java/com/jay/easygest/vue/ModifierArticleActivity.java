@@ -9,6 +9,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.jay.easygest.controleur.Articlescontrolleur;
 import com.jay.easygest.databinding.ActivityModofierArticleBinding;
 import com.jay.easygest.model.ArticlesModel;
+import com.jay.easygest.outils.MesOutils;
+
 import java.util.Objects;
 
 public class ModifierArticleActivity extends AppCompatActivity {
@@ -87,6 +89,7 @@ public class ModifierArticleActivity extends AppCompatActivity {
                     Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
                     ArticlesModel articlesModel1 = articlescontrolleur.updateArticle(article);
                     if (articlesModel1 != null){
+                        MesOutils.saveDriveFileSyncedState(this,false);
                         Intent intent = new Intent(this,GestionActivity.class);
                         startActivity(intent);
                         finish();

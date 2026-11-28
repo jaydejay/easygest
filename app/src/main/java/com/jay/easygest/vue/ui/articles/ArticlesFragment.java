@@ -1,5 +1,7 @@
 package com.jay.easygest.vue.ui.articles;
 
+import static android.view.View.VISIBLE;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -25,6 +27,7 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.MesOutils;
+import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.vue.ArticlesActivity;
 
 import java.util.ArrayList;
@@ -52,18 +55,41 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         articlesViewModel.getArticleslivedatas();
 
+        // paramatres pour initialiser le recyclerView
         recyclerView = binding.articleListView;
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setHasFixedSize(true);
+
         NavController navController = NavHostFragment.findNavController(this) ;
         checkProductKey(navController);
+        initNotification();
         creerliste();
         getArticles();
         setupStockToggle();
         rechercherArticle();
         redirectToArticleActivity();
         return binding.getRoot() ;
+    }
+
+    private void initNotification() {
+        PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(getContext());
+        if (!preferedServiceHelper.isDevNotified()){
+            String dev_notif = "gestionnaire non notifié";
+
+            binding.notificationDevTextview.setVisibility(VISIBLE);
+            binding.notificationDevTextview.setText(dev_notif);
+        }
+
+        if (!preferedServiceHelper.isDriveFileSynced()){
+            String drive_file_synced = "opérations non synchronisées";
+            binding.notificationDriveidTextview.setVisibility(VISIBLE);
+            binding.notificationDriveidTextview.setText(drive_file_synced);
+
+
+        }
+
+
     }
 
     @Override

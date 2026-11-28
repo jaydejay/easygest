@@ -22,6 +22,7 @@ import com.jay.easygest.databinding.ActivityModifierVersementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
@@ -129,6 +130,7 @@ public class ModifierVersementActivity extends AppCompatActivity {
 
                             boolean success = versementcontrolleur.modifierVersement(credit,versement,nouveau_total_versement,nouvellesommeverse,dateversement);
                             if (success) {
+                                MesOutils.saveDriveFileSyncedState(this,false);
                                 VersementsModel versementsModel = new VersementsModel(versement.getId(),client,credit,(long)nouvellesommeverse,credit.getId(), date.getTime());
                                 versementViewModel.getMversement().setValue(versementsModel);
                                 if (annciennesommeverse != nouvellesommeverse ){
@@ -148,7 +150,8 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                             +"total credit : "+total_credit_client+"\n"
                                             +"reste a payer : "+total_reste_client;
 
-                                    MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,client.getId(),"modification de versemet");
+                                    SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
+                                    MesOutils.redirectToSmsSender(this,lesms, 0 );
 
                                 }else {
                                     Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);

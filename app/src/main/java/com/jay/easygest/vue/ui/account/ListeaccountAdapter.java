@@ -55,7 +55,7 @@ public class ListeaccountAdapter extends BaseAdapter {
             holder = new AccountViewHolder();
             view = inflater.inflate(R.layout.layout_liste_accounts,null);
             holder.layoutaccountadapter = view.findViewById(R.id.layoutaccountadapter);
-            holder.textViewaccountdate = view.findViewById(R.id.textViewaccountdate);
+            holder.textViewaccountdate = view.findViewById(R.id.textViewaccountcodeclient);
             holder.textViewaccountsomme = view.findViewById(R.id.textViewaccountsomme);
             holder.textViewaccountreste = view.findViewById(R.id.textViewaccountreste);
 
@@ -63,11 +63,6 @@ public class ListeaccountAdapter extends BaseAdapter {
         }else {
             holder = (AccountViewHolder) view.getTag();
         }
-
-//        String content = "account"+"\n"
-//                + "du"+"\n"
-///                + MesOutils.convertDateToString(new Date(accounts.get(position).getDateaccount())) ;
-
 
         SpannableString content = new SpannableString(
         accounts.get(position).getClient().getCodeclient()+"\n"

@@ -5,62 +5,30 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_marginVertical="3dp"
+    android:layout_marginHorizontal="3dp"
     tools:context=".vue.ui.versementacc.ListeVersementaccFragment">
+    <SearchView
+        android:id="@+id/searchversementacc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="250dp"
+        android:background="#5CFFFFFF"
+        android:queryHint="reccherche"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/lstviewversementacc"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        app:layout_constrainedHeight="true"
+        android:clipToPadding="false"
+        android:paddingBottom="15dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-
-    <LinearLayout
-        android:id="@+id/llistvsmtacctextv"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/llistvsmtaccdate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="120dp"
-            android:gravity="center_horizontal"
-            android:textSize="16sp"
-            android:textStyle="bold|italic"
-            android:text="@string/date"
-        />
-
-        <TextView
-            android:id="@+id/llistvsmtaccsomme"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="120dp"
-            android:gravity="center_horizontal"
-            android:textSize="16sp"
-            android:textStyle="bold|italic"
-            android:text="@string/somme"/>
-
-        <TextView
-            android:id="@+id/llistvsmtaccnacc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:minWidth="70dp"
-            android:text="@string/num_account"
-            android:textSize="14sp"
-            android:textStyle="bold|italic"
-        />
-    </LinearLayout>
-
-    <ListView
-        android:id="@+id/lstviewversementacc"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintTop_toBottomOf="@+id/llistvsmtacctextv"/>
-    </LinearLayout>
+        app:layout_constraintTop_toBottomOf="@+id/searchversementacc" />
 </androidx.constraintlayout.widget.ConstraintLayout>

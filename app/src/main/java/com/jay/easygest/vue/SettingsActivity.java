@@ -15,6 +15,7 @@ import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PasswordHascher;
+import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.VariablesStatique;
 import com.jay.easygest.vue.viewmodels.SettingsViewModel;
@@ -81,12 +82,15 @@ public class SettingsActivity extends AppCompatActivity {
         try {
 
            String level = MesOutils.getLicenceLevel(appkess.getApppkey()).toString();
-
+            PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(this);
+           String drive_id = preferedServiceHelper.getDriveSession();
             String appnumber_text = "application id : "+ appkess.getAppnumber() +"\n" + "licence :" ;
             String appkey_text = "cle du produit : "+ appkess.getApppkey();
+            binding.textSettingDriveId.setText(drive_id);
             binding.textSettingAppnumber.setText(appnumber_text);
             binding.textSettingLicencelevel.setText(level);
             binding.textSettingAppkey.setText(appkey_text);
+
             settingsViewModel.getOwner().observe(this,owner->{
                 String proprietaire = "Propriétaire "+"\n"+owner;
                 binding.txtsettingOwner.setText(proprietaire);
@@ -158,6 +162,7 @@ public class SettingsActivity extends AppCompatActivity {
                 AppKessModel _appkes = new AppKessModel(appkess.getAppnumber(),appkess.getApppkey(),setting_owner.toUpperCase(),appkess.getBasecode(),appkess.getTelephone(),appkess.getAdresseelectro());
                 boolean success = accessLocalAppKes.updateAppkes(_appkes);
                 if (success){
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     settingsViewModel.getOwner().postValue(setting_owner);
                     binding.llsettingOwnerEdit.setVisibility(View.GONE);
                     binding.txtsettingToggleOwnerEdit.setText(R.string.modifier);
@@ -202,6 +207,7 @@ public class SettingsActivity extends AppCompatActivity {
                 AppKessModel _appkes = new AppKessModel(appkess.getAppnumber(),appkess.getApppkey(),appkess.getOwner(),setting_base_code,appkess.getTelephone(),appkess.getAdresseelectro());
                 boolean success = accessLocalAppKes.updateAppkes(_appkes);
                 if (success){
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     binding.llsettingBaseCodeEdit.setVisibility(View.GONE);
                     settingsViewModel.getBase_code().postValue(setting_base_code);
                     binding.txtsettingToggleBaseCodeEdit.setText(R.string.modifier);
@@ -245,6 +251,7 @@ public class SettingsActivity extends AppCompatActivity {
                 AppKessModel _appkes = new AppKessModel(appkess.getAppnumber(),appkess.getApppkey(),appkess.getOwner(),appkess.getBasecode(),setting_telephone,appkess.getAdresseelectro());
                 boolean success = accessLocalAppKes.updateAppkes(_appkes);
                 if (success){
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     settingsViewModel.getTelephone().postValue(setting_telephone);
                     binding.llsettingTelephoneEdit.setVisibility(View.GONE);
                     binding.txtsettingToggleTelephoneEdit.setText(R.string.modifier);
@@ -281,6 +288,7 @@ public class SettingsActivity extends AppCompatActivity {
                 AppKessModel _appkes = new AppKessModel(appkess.getAppnumber(),appkess.getApppkey(),appkess.getOwner(),appkess.getBasecode(),appkess.getTelephone(),setting_mail);
                 boolean success = accessLocalAppKes.updateAppkes(_appkes);
                 if (success){
+                    MesOutils.saveDriveFileSyncedState(this,false);
                     settingsViewModel.getEmail().postValue(setting_mail);
                     binding.llsettingMailEdit.setVisibility(View.GONE);
                     binding.txtsettingToggleMailEdit.setText(R.string.modifier);
@@ -320,6 +328,7 @@ public class SettingsActivity extends AppCompatActivity {
                 settingsViewModel.getSetting_password().postValue(setting_password);
                 binding.llsettingPasswordEdit.setVisibility(View.GONE);
                 binding.txtsettingTogglePasswordEdit.setText(R.string.modifier);
+                MesOutils.saveDriveFileSyncedState(this,false);
             }
         });
     }

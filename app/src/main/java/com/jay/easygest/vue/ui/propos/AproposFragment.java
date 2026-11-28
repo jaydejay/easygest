@@ -1,7 +1,5 @@
 package com.jay.easygest.vue.ui.propos;
 
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -49,7 +47,6 @@ public class AproposFragment extends Fragment {
     private void init(){
 
         String version ="EasyGest version : " + BuildConfig.VERSION_NAME
-                +"\n"+"database version : " + BuildConfig.VERSION_CODE
                 +"\n"+ " app version : " + BuildConfig.APP_VERSION_NAME ;
         binding.txteasygestversion.setText(version);
     }

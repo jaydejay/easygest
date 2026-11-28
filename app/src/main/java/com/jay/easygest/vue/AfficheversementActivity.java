@@ -20,6 +20,7 @@ import com.jay.easygest.databinding.ActivityAfficheversementBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
+import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.MesOutils;
@@ -132,7 +133,7 @@ public class AfficheversementActivity extends AppCompatActivity {
                 } else {
                     boolean success =  versementcontrolleur.annullerversement(versement,credit);
                     if (success){
-
+                        MesOutils.saveDriveFileSyncedState(this,false);
                         ClientModel clientModel = clientcontrolleur.recupererClient(versement.getClient().getId());
                         clientViewModel.getClient().setValue(clientModel);
                         creditcontrolleur.setRecapTresteClient(clientModel);
@@ -141,7 +142,7 @@ public class AfficheversementActivity extends AppCompatActivity {
                         int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue();
                         int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
 
-                        String destinationAdress = "+225"+clientModel.getTelephone();
+//                        String destinationAdress = "+225"+clientModel.getTelephone();
 //                       String destinationAdress = "5556";
                         String messageBody = appKessModel.getOwner() +"\n"+"\n"
                                 + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
@@ -150,16 +151,15 @@ public class AfficheversementActivity extends AppCompatActivity {
                                 +"total credit : "+total_credit_client+"\n"
                                 +"reste a payer : "+total_reste_client;
 
-                        MesOutils.redirectToSmsSender(this,destinationAdress,messageBody,clientModel.getId(),"annulation de versement");
+                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
+                        MesOutils.redirectToSmsSender(this,lesms, 0 );
                     }
                 }
 
             });
 
             builder.setNegativeButton("non", (dialog, which) -> binding.afficheVersCancelButton.setEnabled(true));
-
             builder.create().show();
-
         });
 
     }

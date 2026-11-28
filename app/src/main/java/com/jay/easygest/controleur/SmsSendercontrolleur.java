@@ -31,15 +31,18 @@ public class SmsSendercontrolleur {
     public boolean insert(SmsnoSentModel sms){
        return  accessLocalSmsSender.insert(sms);
     }
+    public SmsnoSentModel insertSms(SmsnoSentModel sms){
+        return  accessLocalSmsSender.insertSms(sms);
+    }
     public boolean delete(SmsnoSentModel sms){return accessLocalSmsSender.delete(sms);}
-    public boolean deleteAll(){return accessLocalSmsSender.deleteAll();}
+
     public ArrayList<SmsnoSentModel> getSmsnoSentList(){
         mSmsnoSentModels.postValue(accessLocalSmsSender.listSmsnoSent());
         return accessLocalSmsSender.listSmsnoSent();
     }
 
-
-    public MutableLiveData<ArrayList<SmsnoSentModel>> getmSmsnoSentModels() {
-        return mSmsnoSentModels;
+    public SmsnoSentModel findSmsnoSentByid(int id){
+        return accessLocalSmsSender.findSmsnoSentByid(id);
     }
+
 }

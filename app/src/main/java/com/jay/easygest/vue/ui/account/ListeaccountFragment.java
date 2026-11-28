@@ -76,8 +76,9 @@ public class ListeaccountFragment extends Fragment implements CheckProductKey {
 
     private void desactiveSearch() {
         accountViewModel.getAccounts().observe(getViewLifecycleOwner(), accountModels -> {
-            binding.searchAccount.setVisibility(GONE);
-            binding.laccountadapter.setVisibility(GONE);
+            if (accountModels.isEmpty()){
+                binding.searchAccount.setVisibility(GONE);
+            }
         });
 
     }

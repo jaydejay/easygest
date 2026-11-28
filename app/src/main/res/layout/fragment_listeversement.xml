@@ -5,77 +5,32 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_marginHorizontal="3dp"
+    android:layout_marginVertical="3dp"
     tools:context=".vue.ui.listeversement.ListeversementFragment">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
+    <SearchView
+        android:id="@+id/searchversement"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="250dp"
+        android:background="#5CFFFFFF"
+        android:queryHint="reccherche"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/lstviewversement"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        app:layout_constrainedHeight="true"
+        android:clipToPadding="false"
+        android:paddingBottom="15dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@+id/searchversement" />
 
-        <LinearLayout
-            android:id="@+id/layout_list_versement_search"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_gravity="center_horizontal">
-
-            <SearchView
-                android:id="@+id/searchversement"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:minWidth="250dp"
-                android:background="#5CFFFFFF"
-                android:queryHint="reccherche" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/layout_list_versement_textv"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="horizontal"
-            app:layout_constraintTop_toBottomOf="@+id/layout_list_versement_search">
-
-            <TextView
-                android:id="@+id/txtv_versment_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="120dp"
-                android:gravity="center_horizontal"
-                android:text="@string/date"
-                android:textSize="16sp"
-                android:textStyle="bold|italic" />
-
-            <TextView
-                android:id="@+id/txtv_versment_somme"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="120dp"
-                android:gravity="center_horizontal"
-                android:textSize="16sp"
-                android:textStyle="bold|italic"
-                android:text="@string/somme"/>
-
-            <TextView
-                android:id="@+id/txtv_versment_num_credit"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:minWidth="70dp"
-                android:text="@string/num_cresdit"
-                android:textSize="14sp"
-                android:textStyle="bold|italic" />
-        </LinearLayout>
-
-        <ListView
-            android:id="@+id/lstviewversement"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingBottom="10dp"
-            app:layout_constraintTop_toBottomOf="@+id/layout_list_versement_textv"/>
-    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

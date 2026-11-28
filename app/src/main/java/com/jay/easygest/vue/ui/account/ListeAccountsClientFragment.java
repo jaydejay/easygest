@@ -7,18 +7,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentListeAccountsClientBinding;
 import com.jay.easygest.model.AccountModel;
-import com.jay.easygest.model.AppKessModel;
-import com.jay.easygest.outils.CheckProductKey;
-import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
@@ -30,7 +23,7 @@ import java.util.ArrayList;
  * A simple {@link Fragment} subclass.
  * create an instance of this fragment.
  */
-public class ListeAccountsClientFragment extends Fragment implements CheckProductKey {
+public class ListeAccountsClientFragment extends Fragment {
 
 
     private SessionManagement sessionManagement;
@@ -55,19 +48,11 @@ public class ListeAccountsClientFragment extends Fragment implements CheckProduc
         this.clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         AccountViewModel accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
         this.listeaccounts = accountViewModel.getAccounts().getValue();
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
         creerListe();
         return binding.getRoot();
     }
 
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
-    }
-    public void creerListe() {
+public void creerListe() {
 
         clientViewModel.getClient().observe(getViewLifecycleOwner(),clientModel -> {
 
