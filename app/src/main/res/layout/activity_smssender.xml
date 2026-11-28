@@ -20,13 +20,26 @@
         android:layout_gravity="center_horizontal"
         android:text="@string/retour_articles"
         android:textColor="@color/black"
-        android:textSize="12sp"
+        android:textSize="15sp"
+        android:layout_marginTop="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
+    <Button
+        android:id="@+id/buttonRappelTousClients"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/buttonRedirectToCredits"
+        android:text="@string/envoyer_un_rappel_tous_les_clients"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+    />
 
 
-        <androidx.cardview.widget.CardView
+
+    <androidx.cardview.widget.CardView
             android:id="@+id/sms_sender_card_alert"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -37,7 +50,7 @@
             app:cardElevation="30dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/buttonRedirectToCredits" >
+            app:layout_constraintTop_toBottomOf="@id/buttonRappelTousClients" >
 
             <TextView
                 android:id="@+id/textStatus"
@@ -45,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:gravity="center_horizontal"
-                android:minWidth="150dp"
+                android:minWidth="250dp"
                 android:textStyle="bold" />
         </androidx.cardview.widget.CardView>
 
@@ -55,7 +68,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="130dp"
         android:layout_marginBottom="20dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

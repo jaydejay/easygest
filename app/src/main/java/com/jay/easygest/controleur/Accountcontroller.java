@@ -215,6 +215,10 @@ public class Accountcontroller {
         mtotalresteaccountclient.setValue(totalresteaccountclient);
     }
 
+    public  int getTresteAccountClient(ClientModel client){
+        return  accessLocalAccount.getRecapTresteClient(client);
+    }
+
     public MutableLiveData<Integer> getRecapTresteClient(){
         return mtotalresteaccountclient;
     }

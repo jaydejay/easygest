@@ -34,6 +34,12 @@ import com.jay.easygest.outils.VariablesStatique.PENDING
 import com.jay.easygest.vue.ui.clients.ClientViewModel
 import com.jay.easygest.vue.viewmodels.RecycleViewSmsAdapter
 import com.jay.easygest.vue.viewmodels.SettingsViewModel
+import androidx.appcompat.app.AlertDialog
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.jay.easygest.outils.SmsRappelWorker
+
 
 private const val SMS_NON_ENVOYE = "non envoyé"
 private const val SMS_ENVOYE = "envoyé"
@@ -62,6 +68,9 @@ class SmsSenderActivity : AppCompatActivity() {
     private  var smsid: Int = 0
     private var sms: SmsnoSentModel? = null
     private var isinialSendTriggered = false
+    private lateinit var buttonRappelTousClients: Button
+    private val REQUEST_CODE_RAPPEL_MASSE = 200
+
 
 
     // --- Listener : statut d'ENVOI (le SMS a-t-il quitté le téléphone ?) ---
@@ -190,6 +199,11 @@ class SmsSenderActivity : AppCompatActivity() {
             }
 
         }
+        buttonRappelTousClients = findViewById(R.id.buttonRappelTousClients)
+        buttonRappelTousClients.setOnClickListener {
+            confirmerEtLancerRappelMasse()
+        }
+
 
         creerliste()
         redirectToArticle()
@@ -316,6 +330,24 @@ class SmsSenderActivity : AppCompatActivity() {
             pendingPhoneNumber = null
             pendingMessage = null
         }
+
+        if (requestCode == REQUEST_CODE_RAPPEL_MASSE) {
+            val isSendSmsGranted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.SEND_SMS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (isSendSmsGranted) {
+                demarrerRappelWorkManager()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Permission SEND_SMS refusée : impossible de lancer les rappels.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
     }
 
     /**
@@ -421,7 +453,6 @@ class SmsSenderActivity : AppCompatActivity() {
 
         val rawphone = smsnoSentModel.client?.telephone?.replace("\\s+".toRegex(), "") ?:""
         val destinationAdress = if (rawphone.startsWith("+")) rawphone else "+225$rawphone"
-//            Log.d("TAG", "resendSms: $destinationAdress")
         textStatus.text = destinationAdress
         // Enregistrement dynamique des BroadcastReceiver
         sendSmsWithPermissionCheck(destinationAdress, sms)
@@ -429,7 +460,80 @@ class SmsSenderActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * Affiche une confirmation avant de lancer l'envoi massif en arrière-plan.
+     */
+    private fun confirmerEtLancerRappelMasse() {
+        AlertDialog.Builder(this)
+            .setTitle("Rappel de paiement")
+            .setMessage("Voulez-vous envoyer un SMS de rappel à tous les clients ayant un reste à payer ?")
+            .setPositiveButton("Envoyer") { _, _ ->
+                verifierPermissionsEtLancerWorker()
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
 
+
+    /**
+     * Vérifie SEND_SMS, READ_PHONE_STATE (Android 11 double SIM) et POST_NOTIFICATIONS (Android 13+).
+     */
+    private fun verifierPermissionsEtLancerWorker() {
+        val permissionsRequises = mutableListOf<String>()
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionsRequises.add(Manifest.permission.SEND_SMS)
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionsRequises.add(Manifest.permission.READ_PHONE_STATE)
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionsRequises.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
+        if (permissionsRequises.isNotEmpty()) {
+            ActivityCompat.requestPermissions(
+                this,
+                permissionsRequises.toTypedArray(),
+                REQUEST_CODE_RAPPEL_MASSE
+            )
+        } else {
+            demarrerRappelWorkManager()
+        }
+    }
+
+
+    /**
+     * Lance SmsRappelWorker en arrière-plan sans bloquer l'interface.
+     */
+    private fun demarrerRappelWorkManager() {
+        val rappelWorkRequest = OneTimeWorkRequestBuilder<SmsRappelWorker>().build()
+
+        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
+            "campagne_rappel_sms",
+            ExistingWorkPolicy.KEEP, // Ignore si une campagne est déjà en cours
+            rappelWorkRequest
+        )
+
+        textStatus.text = "$PENDING Campagne de rappel lancée en arrière-plan..."
+        Toast.makeText(
+            this,
+            "Envoi des rappels en cours. Suivez la progression dans vos notifications.",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    
 
 }
 

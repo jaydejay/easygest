@@ -57,6 +57,9 @@ public class Clientcontrolleur {
         setMlisteClients(clients);
         return clients;
     }
+    public ArrayList<ClientModel> listeClientsEnArrierePlan() {
+        return  accessLocalClient.listeClients();
+    }
 
     public ClientModel recupererClient(Integer clientid){ return accessLocalClient.recupUnClient(clientid); }
 

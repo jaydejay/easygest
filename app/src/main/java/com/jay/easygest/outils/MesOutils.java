@@ -778,7 +778,10 @@ public abstract  class MesOutils {
         Intent intent = new Intent(context, SmsSenderActivity.class);
         intent.putExtra("requestCodeResentSms",requestCodeResentSms);
         intent.putExtra("smsid",sms.getId());
-//        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+//        if (!(context instanceof Activity)){
+//
+//            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//        }
         context.startActivity(intent);
     }
 

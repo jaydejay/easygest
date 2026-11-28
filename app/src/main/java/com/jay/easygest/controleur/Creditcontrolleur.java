@@ -237,6 +237,10 @@ public final class Creditcontrolleur {
         mtotalresteclient.postValue(totalresteclient);
     }
 
+    public  int getTresteCreditClient(ClientModel client){
+        return accessLocalcredit.getRecapTresteClient(client);
+    }
+
     public MutableLiveData<Integer> getRecapTcreditClient(){
         return mtotalcreditClient;
     }
