@@ -106,7 +106,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
             articlescontrolleur.listeArticles();
             clientViewModel.getListeClients().setValue(clientcontrolleur.listeClients());
             creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
-//            versementViewModel.getMversements().setValue(versementcontrolleur.listeversements());
 
         }catch (Exception e){
             //
@@ -197,6 +196,8 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 int compteur = incrementCompteur(userModel);
                 if (compteur >= 3){
                     sessionManagement.removeSession();
+                    Intent intent = new Intent(this, MainActivity.class);
+                    startActivity(intent);
                     finish();
                 }
             }

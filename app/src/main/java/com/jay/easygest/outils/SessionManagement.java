@@ -20,6 +20,7 @@ public class SessionManagement {
         return sharedPreferences.getBoolean(VariablesStatique.AUTH_SHARED_PREF_IS_AUTHENTICATED, false);
     }
 
+    //pour supprimer la session de l'utilisateur
     public void removeSession(){
         editor.remove(VariablesStatique.AUTH_SHARED_PREF_IS_AUTHENTICATED).commit();
     }

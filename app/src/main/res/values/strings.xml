@@ -262,4 +262,5 @@
     <string name="envoyer_un_rappel_tous_les_clients">Envoyer un rappel à tous les clients</string>
     <string name="switch_envoyer_msg">envoyer msg</string>
     <string name="switch_ne_pas_envoyer_msg">ne pas envoyer msg</string>
+    <string name="mot_de_passe">mot de passe</string>
 </resources>

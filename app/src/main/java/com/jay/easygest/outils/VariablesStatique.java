@@ -1,6 +1,15 @@
 package com.jay.easygest.outils;
 
 public abstract class VariablesStatique {
+    public static final String MESSAGE_DE_SECURITE = "votre compte à été reactivé" + "\n"
+            + "cela est dû peut être à une tentative frauduleuse de connection" + "\n"
+            + "continué de toujours bien garder vos identifiants secrets" + "\n"
+            + "ne les communiqués en aucun cas à personne" + "\n"
+            + "de préference il est conseillé de changer" + "\n"
+            + "votre mot de passe toutes les semaines" + "\n"
+            + "et surtout faite attention à qui vous remettez votre telephone" + "\n"
+            + "il est recommandé de toujours configurer le verrouillage" + "\n"
+            + "de votre téléphone avec un mot de passe ou un schema";
 
 
     public static final String DRIVE_FILE_ID = "drive_file_id";

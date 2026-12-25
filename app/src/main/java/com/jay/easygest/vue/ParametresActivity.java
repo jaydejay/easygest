@@ -1,5 +1,7 @@
 package com.jay.easygest.vue;
 
+import static com.jay.easygest.outils.VariablesStatique.MESSAGE_DE_SECURITE;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
@@ -9,13 +11,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.ActivityParametresBinding;
+import com.jay.easygest.model.UserModel;
 import com.jay.easygest.outils.MesOutils;
+import com.jay.easygest.outils.PasswordHascher;
 
 import java.util.Objects;
 
 public class  ParametresActivity extends AppCompatActivity {
 
-   private ActivityParametresBinding binding;
+
+    private ActivityParametresBinding binding;
    private Usercontrolleur usercontrolleur;
 
 
@@ -38,13 +43,23 @@ public class  ParametresActivity extends AppCompatActivity {
         binding.btnApikey.setOnClickListener(v -> {
             binding.btnApikey.setEnabled(false);
             try {
+                UserModel user = usercontrolleur.recupProprietaire();
                 String proprietaire = Objects.requireNonNull(binding.editAppowner.getText()).toString().trim();
                 String cleproduit = Objects.requireNonNull(binding.editAppKey.getText()).toString().trim();
+                String mdp = Objects.requireNonNull(binding.editAppmdpasse.getText()).toString().trim();
+
 
                 if (!proprietaire.isEmpty() && !cleproduit.isEmpty()){
                     if (usercontrolleur.authApp(proprietaire,cleproduit)){
-                        MesOutils.saveDriveFileSyncedState(this,false);
-                        afficherAlerte();
+                        PasswordHascher passwordHascher = new PasswordHascher();
+                        if (passwordHascher.verifyHashingPass(mdp,user.getPassword())){
+                            MesOutils.saveDriveFileSyncedState(this,false);
+                            afficherAlerte();
+                        }else {
+                            Toast.makeText(ParametresActivity.this, "echec de la verification", Toast.LENGTH_SHORT).show();
+                            binding.btnApikey.setEnabled(true);
+                        }
+
                     }else {
                         Toast.makeText(ParametresActivity.this, "produit non conforme", Toast.LENGTH_SHORT).show();
                         binding.btnApikey.setEnabled(true);
@@ -76,16 +91,7 @@ public class  ParametresActivity extends AppCompatActivity {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("compte reactivé");
-        builder.setMessage("votre compte à été reactivé"+"\n"
-                +"cela est dû peut être à une tentative frauduleuse de connection" +"\n"
-                + "continué de toujours bien garder vos identifiants secret" +"\n"
-                + "ne les communiqués en aucun cas à personne"+"\n"
-                + "de préference il est conseiller de changer"+"\n"
-                + "votre mot de passe toutes les semaines"+"\n"
-                + "et surtout faite attention à qui vous remettez votre telephone"+"\n"
-                + "il est recommandé de toujours configurer le verrouillage"+"\n"
-                +"de votre téléphone avec un mot de passe ou un schema"+"\n");
-
+        builder.setMessage(MESSAGE_DE_SECURITE);
         builder.setPositiveButton("ok", (dialog, which) -> {
             Intent intent = new Intent(ParametresActivity.this,MainActivity.class);
             startActivity(intent);

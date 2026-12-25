@@ -49,6 +49,29 @@
             android:maxLength="17" />
     </com.google.android.material.textfield.TextInputLayout>
 
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tl_editAppmdpasse"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        app:passwordToggleEnabled="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tl_editAppKey">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editAppmdpasse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="250dp"
+            android:autofillHints="@string/mot_de_passe"
+            android:ems="10"
+            android:gravity="center"
+            android:hint="@string/mot_de_passe"
+            android:inputType="textPassword" />
+    </com.google.android.material.textfield.TextInputLayout>
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApikey"
         android:layout_width="wrap_content"
@@ -58,6 +81,6 @@
         app:cornerRadius="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tl_editAppKey" />
+        app:layout_constraintTop_toBottomOf="@+id/tl_editAppmdpasse" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
