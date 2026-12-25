@@ -15,7 +15,6 @@ import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.vue.AfficherCreditsClientActivity;
 import com.jay.easygest.vue.GestionActivity;
-import com.jay.easygest.vue.ui.listecredit.RecycleViewCreditAdapter;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -40,14 +39,13 @@ public class RecycleViewVersementAdapter extends RecyclerView.Adapter<RecycleVie
 
     @Override
     public void onBindViewHolder(@NonNull RecycleViewVersementAdapter.ViewHolder holder, int position) {
-
-        holder.txtlisteversementdate.setText(MesOutils.convertDateToString(new Date(versements.get(position).getDateversement()))  );
+        String date_string = MesOutils.convertDateToString(new Date(versements.get(position).getDateversement()));
+        holder.txtlisteversementdate.setText(MesOutils.formaterDatePourSms(date_string));
         holder.txtlisteversementsomme.setText(String.valueOf(versements.get(position).getSommeverse()));
         holder.llayouteversement.setTag(position);
 
         holder.llayouteversement.setOnClickListener(v -> {
             try{
-                int position1 = (int) v.getTag();
                 String activity = v.getContext().getClass().getName();
                 if (activity.contains("GestionActivity")){
                     ((GestionActivity)context).redirectToAfficheversementActivity(versements.get(position),position,this.getItemCount());

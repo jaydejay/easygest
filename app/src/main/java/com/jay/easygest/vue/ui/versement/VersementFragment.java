@@ -3,7 +3,6 @@ package com.jay.easygest.vue.ui.versement;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -62,8 +61,9 @@ public class VersementFragment extends Fragment  {
 public void ajouterversement(){
         binding.btnversement.setOnClickListener(v -> {
             binding.btnversement.setEnabled(false);
-            String somme_versee = binding.editversementsomme.getText().toString().trim();
-            String  date = binding.editversementdate.getText().toString().trim();
+            try {
+                String somme_versee = Objects.requireNonNull(binding.editversementsomme.getText()).toString().trim();
+                String  date = Objects.requireNonNull(binding.editversementdate.getText()).toString().trim();
 
                 if ( somme_versee.isEmpty() || date.isEmpty()){
                     Toast.makeText(getContext(), "champs obligatoires", Toast.LENGTH_SHORT).show();
@@ -75,75 +75,75 @@ public void ajouterversement(){
 
                 } else {
 
-                        try {
+                    try {
 
-                            if (Objects.equals(client.getCodeclient(),binding.editversementcodeclt.getText().toString().trim())){
-                                int somme_total_credit = creditViewModel.getTotalcreditsclient().getValue();
-                                int total_reste_credit_avant = creditViewModel.getTotalrestesclient().getValue();
+                        if (Objects.equals(client.getCodeclient(),binding.editversementcodeclt.getText().toString().trim())){
+                            int somme_total_credit = creditViewModel.getTotalcreditsclient().getValue();
+                            int total_reste_credit_avant = creditViewModel.getTotalrestesclient().getValue();
 
-                                if (   Integer.parseInt(somme_versee) > 0 &&  Integer.parseInt(somme_versee) <= somme_total_credit){
+                            if (   Integer.parseInt(somme_versee) > 0 &&  Integer.parseInt(somme_versee) <= somme_total_credit){
 
-                                    boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
-                                    boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
-                                    if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
-                                        ActivityCompat.requestPermissions(requireActivity(),
-                                                new String[]{
-                                                        android.Manifest.permission.SEND_SMS,
-                                                        android.Manifest.permission.READ_PHONE_STATE
-                                                },
-                                                MY_PERMISSIONS_REQUEST_SEND_SMS);
-                                        binding.btnversement.setEnabled(true);
+                                boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                                boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(requireContext(), android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                                if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
+                                    ActivityCompat.requestPermissions(requireActivity(),
+                                            new String[]{
+                                                    android.Manifest.permission.SEND_SMS,
+                                                    android.Manifest.permission.READ_PHONE_STATE
+                                            },
+                                            MY_PERMISSIONS_REQUEST_SEND_SMS);
+                                    binding.btnversement.setEnabled(true);
+                                } else {
+                                    int sommeverse;
+                                    if ( Integer.parseInt(somme_versee) >= total_reste_credit_avant){
+                                        sommeverse = total_reste_credit_avant;
+                                    }else {
+                                        sommeverse =  Integer.parseInt(somme_versee) ;
+                                    }
+                                    boolean success = versementcontrolleur.ajouterversement(client,sommeverse,date );
+                                    if (success) {
+                                        MesOutils.saveDriveFileSyncedState(getContext(),false);
+                                        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
+                                        AppKessModel appKessModel = accessLocalAppKes.getAppkes();
+                                        String expediteurName = appKessModel.getOwner();
+
+                                        int resteAPayer = creditViewModel.getTotalrestesclient().getValue();
+
+                                        String messageBody = expediteurName + "\n"
+                                                + client.getNom() + " "+client.getPrenoms() + ", votre paiement de " + sommeverse
+                                                + " pour credit effectue. Solde restant " + resteAPayer + " Merci.";
+//
+                                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"versement");
+                                        MesOutils.redirectToSmsSender(getContext(),lesms,0);
+
                                     } else {
-                                        int sommeverse;
-                                        if ( Integer.parseInt(somme_versee) >= total_reste_credit_avant){
-                                            sommeverse = total_reste_credit_avant;
-                                        }else {
-                                            sommeverse =  Integer.parseInt(somme_versee) ;
-                                        }
-                                        boolean success = versementcontrolleur.ajouterversement(client,sommeverse,date );
-                                        if (success) {
-                                            MesOutils.saveDriveFileSyncedState(getContext(),false);
-                                            AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(getContext());
-                                            AppKessModel appKessModel = accessLocalAppKes.getAppkes();
-                                            String expediteurName = appKessModel.getOwner();
-
-                                            int total_reste_credit = creditViewModel.getTotalrestesclient().getValue();
-
-                                            String destinationAdress = "+225"+client.getTelephone();
-//                                            String destinationAdress = "5556";
-
-                                            String messageBody = expediteurName +"\n"
-                                                    + client.getNom() + " "+client.getPrenoms() +"\n"
-                                                    +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre credit"+"\n"
-                                                    +"le "+date+"\n"
-                                                    +"reste à payer : "+total_reste_credit ;
-                                            Log.d("TAG", "ajouterversement: messageBody length " + messageBody.length());
-                                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"versement");
-                                            MesOutils.redirectToSmsSender(requireContext(),lesms,0);
-
-                                        } else {
-                                            Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();
-                                            binding.btnversement.setEnabled(true);
-                                        }
-
+                                        Toast.makeText(getContext(), "revoyez le versement ", Toast.LENGTH_SHORT).show();
+                                        binding.btnversement.setEnabled(true);
                                     }
 
-                                }else {
-                                    Toast.makeText(getContext(), "la somme versée superieur au crédit ou est égale à 0", Toast.LENGTH_SHORT).show();
-                                    binding.btnversement.setEnabled(true);
                                 }
 
                             }else {
-                                Toast.makeText(getContext(), "le client ne correspond pas", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), "la somme versée superieur au crédit ou est égale à 0", Toast.LENGTH_SHORT).show();
                                 binding.btnversement.setEnabled(true);
                             }
 
-                        } catch (Exception e) {
-                            Toast.makeText(getContext(), "erreur versement avorté", Toast.LENGTH_SHORT).show();
+                        }else {
+                            Toast.makeText(getContext(), "le client ne correspond pas", Toast.LENGTH_SHORT).show();
                             binding.btnversement.setEnabled(true);
                         }
 
+                    } catch (Exception e) {
+                        Toast.makeText(getContext(), "erreur versement avorté", Toast.LENGTH_SHORT).show();
+                        binding.btnversement.setEnabled(true);
+                    }
+
                 }
+            } catch (NullPointerException e) {
+                Toast.makeText(getContext(), "un probleme es survenu", Toast.LENGTH_SHORT).show();
+                binding.btnversement.setEnabled(true);
+            }
+
         });
     }
 
@@ -154,7 +154,6 @@ public void ajouterversement(){
                 binding.editversementcodeclt.setText(clientModel.getCodeclient());
             }
         });
-
     }
 
 

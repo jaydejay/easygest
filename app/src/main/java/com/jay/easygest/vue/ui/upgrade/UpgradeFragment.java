@@ -22,7 +22,6 @@ import java.util.Objects;
 public class UpgradeFragment extends Fragment {
 
     private FragmentUpgradeBinding binding;
-    private String[] appcredentials;
     private AppKessModel appKessModel;
     private AccessLocalAppKes accessLocalAppKes;
 

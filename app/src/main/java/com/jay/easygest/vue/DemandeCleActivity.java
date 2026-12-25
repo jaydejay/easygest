@@ -1,6 +1,5 @@
 package com.jay.easygest.vue;
 
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.RadioButton;
 import android.widget.Toast;
@@ -8,7 +7,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 
 import com.jay.easygest.databinding.ActivityDemandeCleBinding;
 import com.jay.easygest.model.AppKessModel;
@@ -49,18 +47,16 @@ public class DemandeCleActivity extends AppCompatActivity {
             String key_level = generic_radio.getText().toString();
 
             String messageBody = getMessageBody(key_level);
-//            String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
+
             String destinationAdress = VariablesStatique.DEVELOPER_PHONE;
 
             MesOutils.grantSmsPermission(this);
-            if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+//            if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
 //                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody_2,"credit");
 //                MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
-            } else {
-                binding.btnDemandeKey.setEnabled(true);
-            }
-
-
+//            } else {
+//                binding.btnDemandeKey.setEnabled(true);
+//            }
 
         });
     }
@@ -70,11 +66,11 @@ public class DemandeCleActivity extends AppCompatActivity {
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
         AppKessModel appKessModel = accessLocalAppKes.getAppkes();
 
-        return "DEMANDE DE CLE D'ACTIVATION"+"\n"+"\n"
-                + "proprietaire : " + appKessModel.getOwner() +"\n"
-                + "appli number : "+appKessModel.getAppnumber() +"\n"
-                + "type d'activation : " + key_level +"\n"
-                + "telephone du requerent : " + appKessModel.getTelephone() +"\n";
+        return "DEMANDE DE CLE D'ACTIVATION"+"\n"
+                + " proprietaire : " + appKessModel.getOwner()
+                + " appli number : "+appKessModel.getAppnumber()
+                + " mode : " + key_level
+                + " telephone : " + appKessModel.getTelephone() ;
 
 
     }
@@ -83,7 +79,7 @@ public class DemandeCleActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         executeIntent();
-        sendDemande();
+//        sendDemande();
     }
 
     @Override

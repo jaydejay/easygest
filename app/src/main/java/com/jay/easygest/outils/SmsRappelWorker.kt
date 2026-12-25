@@ -51,25 +51,25 @@ class SmsRappelWorker (private val context: Context, workerParams: WorkerParamet
 
         for (client in listeClients) {
             // Vérifier le reste à payer du client
-            val resteCreditAPayer =  creditControlleur.getTresteCreditClient(client) ?: 0
+            val resteCreditAPayer = creditControlleur.getTresteCreditClient(client)
             val resteAccountAPayer =  accountControlleur.getTresteAccountClient(client)
 
             val message = if (resteCreditAPayer > 0 && resteAccountAPayer > 0 ){
                 "$expediteur\n" +
-                "Bonjour ${client.nom} ${client.prenoms},\n" +
-                "Rappel : il vous reste $resteCreditAPayer FCFA a regler sur votre credit.\n"
-                "et $resteAccountAPayer FCFA a regler sur votre account.\n" +
+                "Bonjour ${client.nom} ${client.prenoms} "+
+                "Rappel : il vous reste $resteCreditAPayer FCFA a regler sur votre credit. "
+                "et $resteAccountAPayer FCFA pour votre account. " +
                 "Merci de votre confiance."
             }else if (resteCreditAPayer > 0 && resteAccountAPayer == 0 ){
                 "$expediteur\n" +
-                "Bonjour ${client.nom} ${client.prenoms},\n" +
-                "Rappel : il vous reste $resteCreditAPayer FCFA a regler sur votre credit.\n" +
+                "Bonjour ${client.nom} ${client.prenoms} " +
+                "Rappel : il vous reste $resteCreditAPayer FCFA a regler sur votre credit. " +
                 "Merci de votre confiance."
 
             }else if (resteCreditAPayer == 0 && resteAccountAPayer > 0 ){
                 "$expediteur\n" +
-                "Bonjour ${client.nom} ${client.prenoms},\n" +
-                "Rappel : il vous reste $resteAccountAPayer FCFA a régler sur votre account.\n" +
+                "Bonjour ${client.nom} ${client.prenoms} " +
+                "Rappel : il vous reste $resteAccountAPayer FCFA a régler sur votre account. " +
                 "Merci de votre confiance."
             }else {
                 ""
@@ -77,9 +77,7 @@ class SmsRappelWorker (private val context: Context, workerParams: WorkerParamet
 
             // On n'envoie le rappel que si le client doit encore de l'argent
             if (resteCreditAPayer > 0 && !client.telephone.isNullOrBlank() || resteAccountAPayer > 0 && !client.telephone.isNullOrBlank() ) {
-                val rawPhone = client.telephone.replace("\\s+".toRegex(), "")
-                val numero = if (rawPhone.startsWith("+")) rawPhone else "+225$rawPhone"
-
+                val numero = formaterNumeroTelephone(client.telephone)
                 try {
                     val parts = smsManager.divideMessage(message)
                     if (parts.size > 1) {
@@ -105,9 +103,10 @@ class SmsRappelWorker (private val context: Context, workerParams: WorkerParamet
         return Result.success()
     }
 
-    private fun getActiveSmsManager(): SmsManager {
-        val defaultSubId = SmsManager.getDefaultSmsSubscriptionId()
-        if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+    private fun getActiveSmsManager(): SmsManager{
+        //1 definir l'id par de defaut defini par le systeme
+        val  defaultSubId = SmsManager.getDefaultSmsSubscriptionId()
+        if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID){
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 context.getSystemService(SmsManager::class.java).createForSubscriptionId(defaultSubId)
             } else {
@@ -115,18 +114,17 @@ class SmsRappelWorker (private val context: Context, workerParams: WorkerParamet
                 SmsManager.getSmsManagerForSubscriptionId(defaultSubId)
             }
         }
-
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
-            == PackageManager.PERMISSION_GRANTED) {
-            val subManager = context.getSystemService(SubscriptionManager::class.java)
-            val activeSubs = subManager?.activeSubscriptionInfoList
-            if (!activeSubs.isNullOrEmpty()) {
-//                val activeSubId = activeSubs.get
+        // 2 sinon chercher manuellement la seule carte sim active indispensable sur android 11 double sim
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED){
+            val subscriptionManager = context.getSystemService(SubscriptionManager::class.java)
+            val activeSubs = subscriptionManager.activeSubscriptionInfoList
+            if (!activeSubs.isNullOrEmpty()){
+                val activeSubId = activeSubs[0].subscriptionId
                 return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    context.getSystemService(SmsManager::class.java).createForSubscriptionId(defaultSubId)
+                    context.getSystemService(SmsManager::class.java).createForSubscriptionId(activeSubId)
                 } else {
                     @Suppress("DEPRECATION")
-                    SmsManager.getSmsManagerForSubscriptionId(defaultSubId)
+                    SmsManager.getSmsManagerForSubscriptionId(activeSubId)
                 }
             }
         }
@@ -169,6 +167,27 @@ class SmsRappelWorker (private val context: Context, workerParams: WorkerParamet
             .setAutoCancel(true)
             .build()
         manager.notify(notificationId + 1, notification)
+    }
+
+    private fun formaterNumeroTelephone(telephone: String?): String {
+        if (telephone.isNullOrBlank()) return ""
+        // Garde uniquement les chiffres (supprime espaces, tirets, parenthèses, +)
+        var chiffres = telephone.replace("[^0-9]".toRegex(), "")
+
+        // Si le numéro commence par 00225, on retire 00
+        if (chiffres.startsWith("00225")) {
+            chiffres = chiffres.substring(2)
+
+        }
+
+        // Si le numéro fait 10 chiffres (ex: 0708091011), on ajoute +225
+        return if (chiffres.length == 10) {
+            "+225$chiffres"
+        } else if (chiffres.startsWith("225") && chiffres.length == 13) {
+            "+$chiffres"
+        } else {
+            "+225$chiffres"
+        }
     }
 
 

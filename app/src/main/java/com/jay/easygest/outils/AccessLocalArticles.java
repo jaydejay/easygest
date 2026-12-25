@@ -127,17 +127,15 @@ public class AccessLocalArticles {
             bd = accessBD.getReadableDatabase();
             String req = "select * from articles";
             Cursor cursor = bd.rawQuery(req, null);
-            if (cursor != null) {
-                if (cursor.moveToFirst()) {
-                    do {
-                        AccessLocalImage accessLocalImage = new AccessLocalImage(contexte);
-                        ArrayList<Image> images = accessLocalImage.imagesDunArticles(cursor.getInt(0));
-                        ArticlesModel articlesModel = new ArticlesModel(cursor.getInt(0), cursor.getString(1), cursor.getInt(2), cursor.getInt(3), cursor.getString(4), images);
-                        articlesModels.add(articlesModel);
-                    } while (cursor.moveToNext());
-                }
-                cursor.close();
+            if (cursor.moveToFirst()) {
+                do {
+                    AccessLocalImage accessLocalImage = new AccessLocalImage(contexte);
+                    ArrayList<Image> images = accessLocalImage.imagesDunArticles(cursor.getInt(0));
+                    ArticlesModel articlesModel = new ArticlesModel(cursor.getInt(0), cursor.getString(1), cursor.getInt(2), cursor.getInt(3), cursor.getString(4), images);
+                    articlesModels.add(articlesModel);
+                } while (cursor.moveToNext());
             }
+            cursor.close();
         } catch (Exception e) {
             return articlesModels;
         }

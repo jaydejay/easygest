@@ -38,17 +38,15 @@ public class RecycleViewVersementaccAdapter extends RecyclerView.Adapter<Recycle
 
     @Override
     public void onBindViewHolder(@NonNull RecycleViewVersementaccAdapter.ViewHolder holder, int position) {
-
-        holder.listevsmtaccdate.setText(MesOutils.convertDateToString(new Date(versements.get(position).getDateversement()))  );
+        String date_string = MesOutils.convertDateToString(new Date(versements.get(position).getDateversement()));
+        holder.listevsmtaccdate.setText(MesOutils.formaterDatePourSms(date_string));
         holder.listevsmtaccsomme.setText(String.valueOf(versements.get(position).getSommeverse()));
-        holder.listevsmtaccnacc.setText(String.valueOf(versements.get(position).getAccount().getNumeroaccount()));
         holder.llayoutlistevsmtacc.setTag(position);
 
 
         holder.llayoutlistevsmtacc.setOnClickListener(v -> {
 
             try{
-                int position1 = (int) v.getTag();
                 ((AfficherCreditsClientActivity)context).redirectToAfficheversementaccActivity(versements.get(position),position,this.getItemCount());
             } catch (Exception e){
                 //do nothing
@@ -65,13 +63,11 @@ public class RecycleViewVersementaccAdapter extends RecyclerView.Adapter<Recycle
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView listevsmtaccdate;
         TextView listevsmtaccsomme;
-        TextView listevsmtaccnacc;
         LinearLayout llayoutlistevsmtacc;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             listevsmtaccdate = itemView.findViewById(R.id.listevsmtaccdate);
             listevsmtaccsomme = itemView.findViewById(R.id.listevsmtaccsomme);
-            listevsmtaccnacc = itemView.findViewById(R.id.listevsmtaccnacc);
             llayoutlistevsmtacc = itemView.findViewById(R.id.llayoutlistevsmtacc);
         }
     }

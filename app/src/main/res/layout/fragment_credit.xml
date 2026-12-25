@@ -16,8 +16,10 @@
             android:layout_marginTop="10dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="1.0">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -39,69 +41,69 @@
                             android:id="@+id/txtcreercodeclt"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:minWidth="70dp"
-                            android:gravity="center"
                             android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="10dp"/>
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
+                            android:minWidth="70dp" />
 
-                                <com.google.android.material.textfield.TextInputLayout
-                                    android:id="@+id/tl_edittxtcreernom"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tl_edittxtcreernom"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="20dp">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/edittxtcreernom"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="20dp"
-                                    android:layout_gravity="center_horizontal">
-
-                                        <com.google.android.material.textfield.TextInputEditText
-                                            android:id="@+id/edittxtcreernom"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:minWidth="250dp"
-                                            android:autofillHints="@string/nom_client"
-                                            android:ems="10"
-                                            android:gravity="center_horizontal|center_vertical"
-                                            android:hint="@string/nom_client"
-                                            android:inputType="textPersonName"
-                                            android:maxLength="20" />
-                                </com.google.android.material.textfield.TextInputLayout>
+                                    android:autofillHints="@string/nom_client"
+                                    android:ems="10"
+                                    android:gravity="center_horizontal|center_vertical"
+                                    android:hint="@string/nom_client"
+                                    android:inputType="textPersonName"
+                                    android:maxLength="20"
+                                    android:minWidth="250dp" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tl_edittxtcreerprenoms"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:layout_gravity="center_horizontal">
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="5dp">
 
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/edittxtcreerprenoms"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:autofillHints="@string/prenoms"
-                                    android:minWidth="250dp"
                                     android:ems="10"
                                     android:gravity="center_horizontal|center_vertical"
                                     android:hint="@string/prenoms_client"
                                     android:inputType="textPersonName"
                                     android:maxWidth="488dp"
-                                    android:maxLength="20" />
+                                    android:maxLength="20"
+                                    android:minWidth="250dp" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <Spinner
                             android:id="@+id/spinnerArticle1"
                             android:layout_width="wrap_content"
-                            android:minWidth="250dp"
                             android:layout_height="50dp"
                             android:layout_gravity="center_horizontal"
                             android:layout_marginTop="25dp"
                             android:background="@android:drawable/btn_dropdown"
+                            android:minWidth="250dp"
                             android:spinnerMode="dropdown" />
 
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_gravity="center_horizontal">
+                            android:layout_gravity="center_horizontal"
+                            android:orientation="horizontal">
 
                                 <com.google.android.material.textfield.TextInputLayout
                                     android:id="@+id/tl_edittxtcreerarticle1prix"
@@ -112,12 +114,12 @@
                                             android:id="@+id/edittxtcreerarticle1prix"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:minWidth="200dp"
                                             android:autofillHints="@string/prix_article1"
                                             android:ems="10"
                                             android:gravity="center_horizontal|center_vertical"
                                             android:hint="@string/prix_article1"
-                                            android:inputType="number" />
+                                            android:inputType="number"
+                                            android:minWidth="200dp" />
                                 </com.google.android.material.textfield.TextInputLayout>
 
                                 <com.google.android.material.textfield.TextInputLayout
@@ -129,12 +131,12 @@
                                             android:id="@+id/edittxtcreerNbrarticle1"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:minWidth="50dp"
-                                            android:textColor="@color/black"
                                             android:autofillHints="@string/quantite1"
                                             android:ems="10"
                                             android:hint="@string/quantite1"
-                                            android:inputType="number" />
+                                            android:inputType="number"
+                                            android:minWidth="50dp"
+                                            android:textColor="@color/black" />
                                 </com.google.android.material.textfield.TextInputLayout>
 
                         </LinearLayout>
@@ -143,17 +145,17 @@
                             android:id="@+id/spinnerArticle2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:minWidth="250dp"
                             android:layout_gravity="center_horizontal"
                             android:layout_marginTop="25dp"
                             android:background="@android:drawable/btn_dropdown"
+                            android:minWidth="250dp"
                             android:spinnerMode="dropdown" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_gravity="center_horizontal">
+                            android:layout_gravity="center_horizontal"
+                            android:orientation="horizontal">
 
                                 <com.google.android.material.textfield.TextInputLayout
                                     android:id="@+id/tl_edittxtcreerarticle2prix"
@@ -164,12 +166,12 @@
                                             android:id="@+id/edittxtcreerarticle2prix"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:minWidth="200dp"
                                             android:autofillHints="@string/prix_article2"
                                             android:ems="10"
                                             android:gravity="center_horizontal|center_vertical"
                                             android:hint="@string/prix_article2"
-                                            android:inputType="number" />
+                                            android:inputType="number"
+                                            android:minWidth="200dp" />
                                 </com.google.android.material.textfield.TextInputLayout>
 
                                 <com.google.android.material.textfield.TextInputLayout
@@ -181,11 +183,11 @@
                                             android:id="@+id/edittxtcreerNbrarticle2"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:minWidth="50dp"
                                             android:autofillHints="@string/quantite2"
                                             android:ems="10"
                                             android:hint="@string/quantite2"
-                                            android:inputType="number" />
+                                            android:inputType="number"
+                                            android:minWidth="50dp" />
                                 </com.google.android.material.textfield.TextInputLayout>
 
                         </LinearLayout>
@@ -200,31 +202,31 @@
                                     android:id="@+id/editTextDate"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:minWidth="250dp"
                                     android:autofillHints="@string/date_credit"
                                     android:ems="10"
                                     android:gravity="center_horizontal|center_vertical"
                                     android:hint="@string/date_credit"
-                                    android:inputType="textPersonName" />
+                                    android:inputType="textPersonName"
+                                    android:minWidth="250dp" />
                         </com.google.android.material.textfield.TextInputLayout>
 
-                                <com.google.android.material.textfield.TextInputLayout
-                                    android:id="@+id/tl_edittxtcreerversement"
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tl_edittxtcreerversement"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/edittxtcreerversement"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_gravity="center">
-
-                                        <com.google.android.material.textfield.TextInputEditText
-                                            android:id="@+id/edittxtcreerversement"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:minWidth="250dp"
-                                            android:autofillHints="@string/versement"
-                                            android:ems="10"
-                                            android:gravity="center_horizontal|center_vertical"
-                                            android:hint="@string/versement"
-                                            android:inputType="number" />
-                                </com.google.android.material.textfield.TextInputLayout>
+                                    android:autofillHints="@string/versement"
+                                    android:ems="10"
+                                    android:gravity="center_horizontal|center_vertical"
+                                    android:hint="@string/versement"
+                                    android:inputType="number"
+                                    android:minWidth="250dp" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
 
                         <com.google.android.material.textfield.TextInputLayout
@@ -237,22 +239,32 @@
                                     android:id="@+id/edittxtcreertelephone"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:minWidth="250dp"
-                                    android:gravity="center"
                                     android:autofillHints="@string/telephone"
                                     android:ems="10"
+                                    android:gravity="center"
                                     android:hint="@string/telephone"
                                     android:inputType="phone"
-                                    android:maxLength="10" />
+                                    android:maxLength="10"
+                                    android:minWidth="250dp" />
                         </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switch_creer_credit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/switch_envoyer_msg"
+                            android:layout_gravity="center_horizontal"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
 
 
                         <Button
                             android:id="@+id/btncreercredit"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
                             android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="10dp"
                             android:text="@string/enregistrer" />
 
                 </LinearLayout>

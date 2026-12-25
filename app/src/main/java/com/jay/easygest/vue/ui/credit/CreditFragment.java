@@ -2,11 +2,9 @@ package com.jay.easygest.vue.ui.credit;
 
 import static com.jay.easygest.outils.VariablesStatique.CHOISIR_UN_ARTICLE;
 
-import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,13 +13,12 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Toast;
-
-//import androidx.annotation.NonNull;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.jay.easygest.R;
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.databinding.FragmentCreditBinding;
@@ -60,6 +57,7 @@ public class CreditFragment extends Fragment {
     private ArticlesViewModel articlesViewModel;
     private ArticlesModel article1;
     private ArticlesModel article2;
+    private boolean envoyer_message;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -81,10 +79,24 @@ public class CreditFragment extends Fragment {
         this.initFragment();
         getSelectedArticle1();
         getSelectedArticle2();
+        checkEnvoyerMsg();
         this.creerPremierCredit();
 
         return  binding.getRoot();
     }
+
+    private void checkEnvoyerMsg(){
+        binding.switchCreerCredit.setOnCheckedChangeListener((buttonView, isChecked) ->{
+            if (isChecked){
+                binding.switchCreerCredit.setText(this.getResources().getString(R.string.switch_ne_pas_envoyer_msg));
+                envoyer_message = true;
+            }else {
+                binding.switchCreerCredit.setText(this.getResources().getString(R.string.switch_envoyer_msg));
+                envoyer_message = false;
+            }
+        } );
+    }
+
 
     private void initFragment(){
 
@@ -174,7 +186,7 @@ public class CreditFragment extends Fragment {
                 String telephone =  Objects.requireNonNull(binding.edittxtcreertelephone.getText()).toString().trim();
                 String versement = Objects.requireNonNull(binding.edittxtcreerversement.getText()).toString().trim();
                 String date = Objects.requireNonNull(binding.editTextDate.getText()).toString().trim();
-                String indicatif_pays = "+225";
+//                String indicatif_pays = "+225";
 //
                 if (nomclient.isEmpty()  || prenomsclient.isEmpty() || date.isEmpty() || telephone.isEmpty() || versement.isEmpty()) {
                     Toast.makeText(getContext(), "nom prenoms date telephone et versement  obligatoires", Toast.LENGTH_SHORT).show();
@@ -246,12 +258,11 @@ public class CreditFragment extends Fragment {
                                                                                 MY_PERMISSIONS_REQUEST_SEND_SMS);
                                                                         binding.btncreercredit.setEnabled(true);
                                                                     } else {
-                                                                        String tele = indicatif_pays + telephone;
                                                                         Map< String, Object> data = new HashMap<>();
                                                                         data.put("codeclient",codeclient);
                                                                         data.put("nomclient",nomclient);
                                                                         data.put("prenomclient",prenomsclient);
-                                                                        data.put("telephone",tele);
+                                                                        data.put("telephone",telephone);
                                                                         data.put("article1vendu",article1_vendu);
                                                                         data.put("article2vendu",article2_vendu);
                                                                         data.put("versement",versement);
@@ -267,8 +278,14 @@ public class CreditFragment extends Fragment {
                                                                             creditcontrolleur.setRecapTcreditClient(client);
                                                                             clientViewModel.getClient().setValue(client);
                                                                             int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue() != null ? creditcontrolleur.getRecapTresteClient().getValue() : 0;
+                                                                            if (envoyer_message){
+                                                                                messageSender(client, creditModel, total_reste_client);
+                                                                            }else {
+                                                                                if (getActivity() != null) {
+                                                                                    MesOutils.refreshPage(getContext(), getActivity());
+                                                                                }
+                                                                            }
 
-                                                                            messageSender(client, creditModel, date, total_reste_client);
                                                                         }else {
                                                                             Toast.makeText(getContext(), "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                             binding.btncreercredit.setEnabled(true);
@@ -316,25 +333,15 @@ public class CreditFragment extends Fragment {
         return article2_vendu;
     }
 
-    private void messageSender(ClientModel client, CreditModel creditModel, String date, int total_reste_client) {
-//        String destinationAdress = "+225"+client.getTelephone();
-//      String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
+    private void messageSender(ClientModel client, CreditModel creditModel, int resteAPayer) {
+//        String dateFormatee = MesOutils.formaterDatePourSms(date); // "13 dec 2026"
+        String messageBody = appKessModel.getOwner() +"\n"
+                +"bienvenu(e) "+ client.getNom() + " "+ client.getPrenoms()
+                +" votre credit est de "+ creditModel.getSommecredit()
+                +" reste a payer : "+ resteAPayer
+                +" votre code "+ client.getCodeclient();
 
-        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                +"bienvenu(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
-                +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
-                +"pris le "+ date +"\n"
-                +"reste à payer : "+ total_reste_client +"\n"
-                +"votre code "+ client.getCodeclient();
-
-        String messageBody_2 = appKessModel.getOwner() +"\n"+"\n"
-                +"cher(e) "+ client.getNom() + " "+ client.getPrenoms()+"\n"
-                +"rappel :"+"\n"
-                +"votre credit est de "+ creditModel.getSommecredit()+" FCFA"+"\n"
-                +"reste à payer : "+ total_reste_client +"\n"
-                +"votre nouveau code est : "+ client.getCodeclient();
-        Log.d("TAG", "credit: messageBody length " + messageBody_2.length());
-        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody_2,"credit");
+        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"credit");
         MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
     }
 

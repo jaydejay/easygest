@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
 
 import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.model.ClientModel;
@@ -133,8 +134,7 @@ public class AccessLocalVersement {
                     if (sommeverse > 0){
                         int somme_a_verse = sommeverse >= credit.getReste() ? credit.getReste() : (int)sommeverse ;
                         int total_versements = credit.getVersement() + somme_a_verse;
-                        credit.setSoldedat(date);
-                        ContentValues credit_cv = getCreditContentValues(credit, total_versements);
+                        ContentValues credit_cv = getCreditContentValues(credit, total_versements,date);
                         bd.insertWithOnConflict(TABLE_VERSEMENT,null,creerVersement( somme_a_verse,credit.getId(),client.getId(),date),1);
                         bd.updateWithOnConflict(TABLE_CREDIT,credit_cv, ID + "=?", new String[] {String.valueOf(credit.getId())},1);
                         sommeverse = sommeverse - somme_a_verse;
@@ -156,12 +156,15 @@ public class AccessLocalVersement {
         return succes;
     }
 
-    private ContentValues getCreditContentValues(CreditModel credit, int totalVersements) {
+    private ContentValues getCreditContentValues(CreditModel credit, int totalVersements, long date) {
 
+        int reste = credit.getSommecredit() - totalVersements;
+        long date_de_solde = reste == 0 ? date : 0L;
+        credit.setSoldedat(date_de_solde);
         ContentValues credit_cv = new ContentValues();
                         credit_cv.put(VERSEMENTS,totalVersements);
-                        credit_cv.put(RESTE,credit.getSommecredit() - totalVersements);
-                        credit_cv.put(SOLDEDAT,credit.getSoldedat());
+                        credit_cv.put(RESTE,reste);
+                        credit_cv.put(SOLDEDAT,date_de_solde);
         return credit_cv;
     }
 

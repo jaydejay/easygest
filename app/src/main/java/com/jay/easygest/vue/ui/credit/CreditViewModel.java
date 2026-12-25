@@ -7,8 +7,6 @@ import java.util.ArrayList;
 
 
 public class  CreditViewModel extends ViewModel {
-
-
     private  MutableLiveData<Integer> totalcredits ;
     private  MutableLiveData<Integer> totalversements ;
     private  MutableLiveData<Integer> totalrestes ;

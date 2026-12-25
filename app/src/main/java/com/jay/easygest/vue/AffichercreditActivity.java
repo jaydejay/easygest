@@ -113,32 +113,39 @@ public class AffichercreditActivity extends AppCompatActivity {
     public void affichercredit(){
         try {
 
-            assert credit != null;
-            c_article1 = credit.getArticle1();
-            c_article2 = credit.getArticle2();
+            if (credit != null){
+                c_article1 = credit.getArticle1();
+                c_article2 = credit.getArticle2();
 
-            Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-            ArticlesModel articlesModel1 = articlescontrolleur.getArticleById(c_article1.getId());
-            ArticlesModel articlesModel2 = articlescontrolleur.getArticleById(c_article2.getId());
+                Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+                ArticlesModel articlesModel1 = articlescontrolleur.getArticleById(c_article1.getId());
+                ArticlesModel articlesModel2 = articlescontrolleur.getArticleById(c_article2.getId());
 
-            String article1 = "ARTICLE 1  "+articlesModel1.getDesignation() +"\n "+" quantite : "+c_article1.getNbrarticle()+"\n "+"somme : "+c_article1.getSomme();
-            String article2 = "ARTICLE 2  "+articlesModel2.getDesignation() +"\n "+" quantite : "+c_article2.getNbrarticle()+"\n "+"somme : "+c_article2.getSomme();
-            String credt = "CREDIT : "+credit.getSommecredit();
-            String versement ="VERSEMENT : "+credit.getVersement();
-            String reste ="RESTE : "+credit.getReste();
+                String article1 = "ARTICLE 1  "+articlesModel1.getDesignation() +"\n "+" quantite : "+c_article1.getNbrarticle()+"\n "+"somme : "+c_article1.getSomme();
+                String article2 = "ARTICLE 2  "+articlesModel2.getDesignation() +"\n "+" quantite : "+c_article2.getNbrarticle()+"\n "+"somme : "+c_article2.getSomme();
+                String credt = "CREDIT : "+credit.getSommecredit();
+                String versement ="VERSEMENT : "+credit.getVersement();
+                String reste ="RESTE : "+credit.getReste();
 
-            cardaffichercredittitle.setText(credit.toString3());
-            cardaffichercreditarticle1.setText(article1);
-            cardaffichercreditarticle2.setText(article2);
+                cardaffichercredittitle.setText(credit.toString3());
+                cardaffichercreditarticle1.setText(article1);
+                cardaffichercreditarticle2.setText(article2);
 
-            cardaffichercreditcredit.setText(credt);
-            cardaffichercreditreste.setText(reste);
-            cardaffichercreditversement.setText(versement);
+                cardaffichercreditcredit.setText(credt);
+                cardaffichercreditreste.setText(reste);
+                cardaffichercreditversement.setText(versement);
 
-            if (c_article2.getNbrarticle() == 0 ){
-                binding.layoutarticle2.setVisibility(View.GONE);
-                binding.articleDivider.setVisibility(View.GONE);
+                if (credit.getReste() == 0){
+                    binding.btnmodifarticle1.setEnabled(false);
+                    binding.btnmodifarticle2.setEnabled(false);
+                }
+
+                if (c_article2.getNbrarticle() == 0 ){
+                    binding.layoutarticle2.setVisibility(View.GONE);
+                    binding.articleDivider.setVisibility(View.GONE);
+                }
             }
+
     } catch (Exception e) {
             Toast.makeText(this, "une erreur c'est produite", Toast.LENGTH_SHORT).show();
         }
@@ -200,7 +207,6 @@ public class AffichercreditActivity extends AppCompatActivity {
             int quantite_articles_dispo = articlesModel.getQuantite() + c_article1.getNbrarticle();
             AlertDialog.Builder builder = getBuilderModifierArticleCredit(view,title,message,positiveButtonText,negativeButtonText,nom_article_a_modifier,quantite_articles_dispo);
             builder.create().show();
-
         });
 
     }
@@ -239,7 +245,7 @@ public class AffichercreditActivity extends AppCompatActivity {
                                         creditViewModel.getCredit().setValue(creditModel);
                                         MesOutils.grantSmsPermission(this);
                                         ClientModel client = credit.getClient();
-                                        messageSender(client,creditModel,MesOutils.convertDateToString(new Date()));
+                                        messageSender(client,creditModel);
 //                                        affichercredit();
                                     }
                                 }
@@ -403,14 +409,13 @@ public class AffichercreditActivity extends AppCompatActivity {
                             int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue() != null ? creditcontrolleur.getRecapTcreditClient().getValue() : 0;
                             int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue() != null ? creditcontrolleur.getRecapTresteClient().getValue() : 0;
 
-                            String destinationAdress = "+225"+client.getTelephone();
-//                       String destinationAdress = "5556";
-                            String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                    + client.getNom() + " "+client.getPrenoms() +"\n"
-                                    +"vous avez annuller le credit "+credit.getNumerocredit()+"\n"
-                                    +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                    +"total credit : "+total_credit_client+"\n"
-                                    +"reste a payer : "+total_reste_client;
+                            String dateFormatee = MesOutils.formaterDatePourSms(MesOutils.convertDateToString(new Date())); // "13 dec 2026"
+                            String messageBody = appKessModel.getOwner() +"\n"
+                                    + client.getNom() + " "+client.getPrenoms()
+                                    +" vous avez annuller le credit "+credit.getNumerocredit()
+                                    +" le "+ dateFormatee
+                                    +" total credit : "+total_credit_client
+                                    +" reste a payer : "+total_reste_client;
 
                             SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
                             MesOutils.redirectToSmsSender(this,lesms, 0 );
@@ -429,16 +434,14 @@ public class AffichercreditActivity extends AppCompatActivity {
 
     }
 
-    private void messageSender(ClientModel client, CreditModel creditModel,String date) {
-//        String destinationAdress = "+225"+client.getTelephone();
-//      String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                + client.getNom() + " "+client.getPrenoms() +"\n"
-                +"vous avez modifier le credit "+creditModel.getNumerocredit()+"\n"
-                +"le "+date+"\n"
-                +"ancien credit : "+credit.getSommecredit()+"\n"
-                +"nouveau credit : "+creditModel.getSommecredit()+"\n"
-                +"reste à payer : "+creditModel.getReste();
+    private void messageSender(ClientModel client, CreditModel creditModel) {
+
+        String messageBody = appKessModel.getOwner() +"\n"
+                + client.getNom() + " "+client.getPrenoms()
+                +" vous avez modifie le credit "+creditModel.getNumerocredit()
+                +" ancien : "+credit.getSommecredit()
+                +" nouveau : "+creditModel.getSommecredit()
+                +" reste a payer : "+creditModel.getReste();
 
         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier credit");
         MesOutils.redirectToSmsSender(this,lesms, 0 );

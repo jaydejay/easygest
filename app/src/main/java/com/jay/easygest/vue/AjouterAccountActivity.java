@@ -2,7 +2,6 @@ package com.jay.easygest.vue;
 
 import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
 
-import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -222,11 +221,14 @@ public class AjouterAccountActivity extends AppCompatActivity {
 
                                                             int sommecredit  = article1_vendu.getSomme() + article2_vendu.getSomme();
                                                             if (Integer.parseInt(versement) < sommecredit){
-                                                                if (ActivityCompat.checkSelfPermission(this,
-                                                                        Manifest.permission.SEND_SMS) !=
-                                                                        PackageManager.PERMISSION_GRANTED) {
+                                                                boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                                                                boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                                                                if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                                                                     ActivityCompat.requestPermissions(this,
-                                                                            new String[]{Manifest.permission.SEND_SMS},
+                                                                            new String[]{
+                                                                                    android.Manifest.permission.SEND_SMS,
+                                                                                    android.Manifest.permission.READ_PHONE_STATE
+                                                                            },
                                                                             MY_PERMISSIONS_REQUEST_SEND_SMS);
                                                                     binding.btnajoutaccount.setEnabled(true);
                                                                 } else {
@@ -245,7 +247,7 @@ public class AjouterAccountActivity extends AppCompatActivity {
                                                                         int total_account_client = accountcontroller.getRecapTaccountClient().getValue() != null ? accountcontroller.getRecapTaccountClient().getValue() : 0;
                                                                         int total_reste_client = accountcontroller.getRecapTresteClient().getValue() != null ? accountcontroller.getRecapTresteClient().getValue() : 0;
 //
-                                                                        messageSender(clientModel, accountModel, date,total_account_client, total_reste_client);
+                                                                        messageSender(clientModel, accountModel,total_account_client, total_reste_client);
                                                                     }else {
                                                                         Toast.makeText(this, "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                         binding.btnajoutaccount.setEnabled(true);
@@ -277,15 +279,13 @@ public class AjouterAccountActivity extends AppCompatActivity {
         });
     }
 
-    private void messageSender(ClientModel clientModel, AccountModel accountModel, String date, int total_account_client, int total_reste_client) {
-        String destinationAdress = "+225"+ clientModel.getTelephone();
-//        String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                + clientModel.getNom() + " "+ clientModel.getPrenoms() +"\n"
-                +"vous avez pris un autre account de "+ accountModel.getSommeaccount()+" FCFA"+"\n"
-                +"le "+ date +"\n"
-                +"total credit "+ total_account_client +"\n"
-                +"reste à payer : "+ total_reste_client;
+    private void messageSender(ClientModel clientModel, AccountModel accountModel, int total_account_client, int total_reste_client) {
+
+        String messageBody = appKessModel.getOwner() +"\n"
+                + clientModel.getNom() + " "+ clientModel.getPrenoms()
+                +" vous avez pris un autre account de "+ accountModel.getSommeaccount()
+                +" total account "+ total_account_client
+                +" reste a payer : "+ total_reste_client;
 
         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"ajouter account");
         MesOutils.redirectToSmsSender(this,lesms, 0 );

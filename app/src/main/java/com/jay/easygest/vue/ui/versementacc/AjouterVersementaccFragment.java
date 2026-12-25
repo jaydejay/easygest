@@ -125,17 +125,15 @@ public void ajouterversement(){
                                     AppKessModel appKessModel = accessLocalAppKes.getAppkes();
                                     String expediteurName = appKessModel.getOwner();
 
-                                    int total_reste_account = accountViewModel.getTotalrestesclient().getValue();
+                                    int resteAPayer = accountViewModel.getTotalrestesclient().getValue();
                                     String destinationAdress = "+225"+client.getTelephone();
 //                                String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-                                    String nomDestinataire = client.getNom();
-                                    String prenomsDestinataire = client.getPrenoms();
 
-                                    String messageBody = expediteurName +"\n"
-                                            + nomDestinataire + " "+prenomsDestinataire +"\n"
-                                            +"vous avez fait un versement de "+sommeverse+" FCFA"+" pour votre account"+"\n"
-                                            +"le "+date+"\n"
-                                            +"reste à payer : "+total_reste_account ;
+
+                                    String messageBody = expediteurName + "\n"
+                                            + client.getNom() + " "+client.getPrenoms() + ", votre paiement de " + sommeverse
+                                            + " pour account effectue. Solde restant " + resteAPayer + " Merci.";
+
                                     SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"versement");
                                     MesOutils.redirectToSmsSender(getContext(),lesms, 0 );
 

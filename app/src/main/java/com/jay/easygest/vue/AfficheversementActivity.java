@@ -142,13 +142,10 @@ public class AfficheversementActivity extends AppCompatActivity {
                         int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue();
                         int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
 
-//                        String destinationAdress = "+225"+clientModel.getTelephone();
-//                       String destinationAdress = "5556";
-                        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                +"vous avez annuller le versement de "+versement.getSommeverse()+" de votre credit"+"\n"
-                                +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                +"total credit : "+total_credit_client+"\n"
+                        String messageBody = appKessModel.getOwner() +"\n"
+                                + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                +" versement credit annuller de "+versement.getSommeverse()
+                                +"total : "+total_credit_client
                                 +"reste a payer : "+total_reste_client;
 
                         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
@@ -190,7 +187,6 @@ public class AfficheversementActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
         }
-//        smsSender.sentReceiver();
     }
 
     @Override

@@ -13,13 +13,11 @@ import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.util.Log;
 
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.jay.easygest.R;
 import com.jay.easygest.controleur.SmsSendercontrolleur;
@@ -28,8 +26,6 @@ import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.SmsnoSentModel;
 import com.jay.easygest.vue.SmsSenderActivity;
-import com.jay.easygest.vue.ui.account.AccountFragment;
-import com.jay.easygest.vue.ui.account.ListeaccountFragment;
 
 import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
@@ -54,6 +50,11 @@ public abstract  class MesOutils {
         INCONNU
     }
 
+    private static final String[] MOIS_SANS_ACCENT = {
+            "janv", "fev", "mars", "avr", "mai", "juin",
+            "juil", "aout", "sept", "oct", "nov", "dec"
+    };
+
     public static Date convertStringToDate(String ladate){
         String separator1 = "-";
         String separator2 = "/";
@@ -73,16 +74,67 @@ public abstract  class MesOutils {
         SimpleDateFormat dateFormater = new SimpleDateFormat(dateFormat, Locale.FRANCE);
         Date date ;
         try {
-            date = dateFormater.parse(la_date);
-        } catch (ParseException e) {
+            date = dateFormater.parse(la_date.trim());
+        } catch (ParseException | NumberFormatException | ArrayIndexOutOfBoundsException e) {
             date = null ;
         }
         return date;
     }
 
+
     public static String convertDateToString(Date ladate){
         SimpleDateFormat date = new SimpleDateFormat("dd-MM-yyyy",Locale.FRANCE);
         return date.format(ladate);
+    }
+
+    /**
+     * Convertit une date "13-12-2026" en "13 dec 2026" (sans accent pour l'encodage GSM-7)
+     */
+    public static String formaterDatePourSms(String dateStr) {
+        if (dateStr == null || dateStr.trim().isEmpty()) {
+            return "";
+        }
+        try {
+
+            Date date = convertStringToDate(dateStr);
+            if (date != null) {
+                SimpleDateFormat formatJour = new SimpleDateFormat("dd", Locale.FRANCE);
+                SimpleDateFormat formatMois = new SimpleDateFormat("MM", Locale.FRANCE);
+                SimpleDateFormat formatAnnee = new SimpleDateFormat("yyyy", Locale.FRANCE);
+
+                String jour = formatJour.format(date);
+                int indexMois = Integer.parseInt(formatMois.format(date)) - 1;
+                String annee = formatAnnee.format(date);
+
+                return jour + " " + MOIS_SANS_ACCENT[indexMois] + " " + annee;
+            }
+        } catch ( NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            e.printStackTrace();
+
+        }
+        // En cas d'erreur de format, on remplace au moins les tirets par des points
+        return dateStr.replace("-", ".");
+    }
+
+    @Nullable
+    private static Date getDate(String dateStr) throws ParseException {
+        String separator1 = "-";
+        String separator2 = "/";
+        String separator3 = ".";
+        String la_date = "";
+        if (dateStr.contains(separator2)){
+            la_date = dateStr.replace(separator2,separator1);
+        }
+        if (dateStr.contains(separator3)){
+            la_date = dateStr.replace(separator3,separator1);
+
+        }
+        if (dateStr.contains(separator1)){
+            la_date = dateStr;
+        }
+        SimpleDateFormat formatEntree = new SimpleDateFormat("dd-MM-yyyy", Locale.FRANCE);
+        return formatEntree.parse(la_date.trim());
+
     }
 
     public static synchronized byte[] convertBitmapToByterry(Bitmap bitmap){
@@ -259,7 +311,6 @@ public abstract  class MesOutils {
             java.time.Instant instant = java.time.Instant.ofEpochMilli(value);
             java.time.LocalDate ladate = instant.atZone(java.time.ZoneId.systemDefault()).toLocalDate();
             java.time.LocalDate date = ladate.plusMonths(12);
-//            java.time.LocalDate date = ladate.plusDays(1);
             return date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
         }else {
          return getSuppressionDate(value);
@@ -689,27 +740,12 @@ public abstract  class MesOutils {
     }
 
 
-    public static void checkFragment(NavHostFragment navHostFragment ) {
-        if (navHostFragment != null){
-            Fragment curentFragment = navHostFragment.getChildFragmentManager().getFragments().get(0);
-            if (curentFragment instanceof AccountFragment){
-                Log.d("TAG", "je suis dans account fragment " );
-            } else if (curentFragment instanceof ListeaccountFragment) {
-                Log.d("TAG", "je suis dans liste accounts fragment " );
-            }else {
-                Log.d("TAG", "je suis ailleur " );
-            }
-        }
-    }
-
 
     public static boolean isDataPresent(ArrayList<ClientModel> clients, ArrayList<ArticlesModel> articles){
         boolean is_data_present = false;
         try{
-            if (clients != null && !clients.isEmpty() || articles != null && !articles.isEmpty()){
-
+            if (!clients.isEmpty() || (articles.size()-1) > 0 ){
                 is_data_present = true;
-
             }
 
         } catch (Exception e) {
@@ -778,10 +814,6 @@ public abstract  class MesOutils {
         Intent intent = new Intent(context, SmsSenderActivity.class);
         intent.putExtra("requestCodeResentSms",requestCodeResentSms);
         intent.putExtra("smsid",sms.getId());
-//        if (!(context instanceof Activity)){
-//
-//            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//        }
         context.startActivity(intent);
     }
 
@@ -795,4 +827,29 @@ public abstract  class MesOutils {
         PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(context);
         preferedServiceHelper.saveDriveFileSyncedState(state);
     }
+
+    public static String formaterNumeroTelephone(String telephone) {
+        if (telephone.isEmpty()) return "";
+        // Garde uniquement les chiffres (supprime espaces, tirets, parenthèses, +)
+        var chiffres = telephone.replace("[^0-9]", "");
+
+        // Si le numéro commence par 00225, on retire 00
+        if (chiffres.startsWith("00225")) {
+            chiffres = chiffres.substring(2);
+        }
+
+        // Si le numéro fait 10 chiffres (ex: 0708091011), on ajoute +225
+       if (chiffres.length() == 10) {
+            return   "+225$chiffres";
+        } else if (chiffres.startsWith("225") && chiffres.length() == 13) {
+           return "+$chiffres";
+        } else {
+           return "+225$chiffres";
+        }
+    }
+
+
+
+
+
 }

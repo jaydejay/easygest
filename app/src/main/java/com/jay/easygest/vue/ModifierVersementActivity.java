@@ -141,14 +141,11 @@ public class ModifierVersementActivity extends AppCompatActivity {
                                     int total_credit_client = creditViewModel.getTotalcreditsclient().getValue();
                                     int total_reste_client = creditViewModel.getTotalrestesclient().getValue();
 
-                                    String destinationAdress = "+225"+client.getTelephone();
-//                                    String destinationAdress = "5556";
-                                    String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                            + client.getNom() + " "+client.getPrenoms() +"\n"
-                                            +"vous avez modifier un versement pour votre credit"+"\n"
-                                            +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                            +"total credit : "+total_credit_client+"\n"
-                                            +"reste a payer : "+total_reste_client;
+                                    String messageBody = appKessModel.getOwner() +"\n"
+                                            + client.getNom() + " "+client.getPrenoms()
+                                            +" versement credit modifier"
+                                            +" total : "+total_credit_client
+                                            +" reste a payer : "+total_reste_client;
 
                                     SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
                                     MesOutils.redirectToSmsSender(this,lesms, 0 );

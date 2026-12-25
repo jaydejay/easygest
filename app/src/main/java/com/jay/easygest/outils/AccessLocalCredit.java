@@ -4,7 +4,6 @@ import static com.jay.easygest.outils.VariablesStatique.APPNUMBER;
 import static com.jay.easygest.outils.VariablesStatique.ARTICLE_1;
 import static com.jay.easygest.outils.VariablesStatique.ARTICLE_2;
 import static com.jay.easygest.outils.VariablesStatique.DATECREDIT;
-import static com.jay.easygest.outils.VariablesStatique.DESIGNATION;
 import static com.jay.easygest.outils.VariablesStatique.ID;
 import static com.jay.easygest.outils.VariablesStatique.NBRCREDIT;
 import static com.jay.easygest.outils.VariablesStatique.QUANTITE;
@@ -35,7 +34,6 @@ import com.jay.easygest.model.Article;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.InfosModel;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -180,11 +178,6 @@ public class AccessLocalCredit {
                 bd.updateWithOnConflict(TABLE_INFO,infos_cv,"appnumber = ?", new String[] {String.valueOf(info_cursor.getInt(info_cursor.getColumnIndexOrThrow(APPNUMBER)))},1);
             }
             info_cursor.close();
-//            InfosModel info = this.getInfo(bd);
-//            ContentValues infos_cv = new ContentValues();
-//            infos_cv.put(NBRCREDIT,info.getNbrcredit()+1);
-//            infos_cv.put(TOTALCREDIT,info.getTotalcredit()+creditModel.getSommecredit());
-//            bd.updateWithOnConflict(TABLE_INFO,infos_cv,"appnumber = ?", new String[] {String.valueOf(info.getAppnumber())},1);
 
             bd.setTransactionSuccessful();
 
@@ -378,6 +371,7 @@ public class AccessLocalCredit {
         }catch(Exception e){
             return credits;
         }
+        Log.d("TAG", "listeCreditsclient: "+credits);
         return credits;
 
     }
@@ -391,7 +385,7 @@ public class AccessLocalCredit {
         bd = accessBD.getReadableDatabase();
         ArrayList<CreditModel> credits = new ArrayList<>();
         try {
-            String req = "select * from credit where  reste = 0 and clientid ='" + client.getId()+"'";
+            String req = "select * from credit where reste = 0 and clientid =" + client.getId();
             Cursor cursor = bd.rawQuery(req, null);
             cursor.moveToFirst();
             do {
@@ -405,6 +399,7 @@ public class AccessLocalCredit {
         }catch(Exception e){
             return credits;
         }
+        Log.d("TAG", "listeDEScreditsSoldesClient: "+credits);
         return credits;
     }
 
@@ -536,20 +531,6 @@ public class AccessLocalCredit {
         return totalversement;
     }
 
-//    /**
-//     *
-//     * @return retourne le total du reste des credits en cour
-//     */
-//    public int getRecapTreste(){
-//            bd = accessBD.getReadableDatabase();
-//            String req  = "select SUM(reste) AS t_reste from credit where reste != 0";
-//            Cursor cursor = bd.rawQuery(req,null);
-//            cursor.moveToFirst();
-//            int totalreste = cursor.getInt(cursor.getColumnIndexOrThrow("t_reste"));
-//            cursor.close();
-//            return totalreste;
-//    }
-
 
     /**
      *
@@ -590,21 +571,6 @@ public class AccessLocalCredit {
 //        bd.close();
         return totalversement;
     }
-
-//    /**
-//     *
-//     * @param client le client
-//     * @return total du reste des credits a payer d'un client
-//     */
-//    public int getRecapTresteClient(ClientModel client){
-//        bd = accessBD.getReadableDatabase();
-//        String req = "select SUM(reste) AS t_reste from credit where  reste != 0 and clientid ='" + client.getId()+"'";
-//        Cursor cursor = bd.rawQuery(req,null);
-//        cursor.moveToFirst();
-//        int totalreste = cursor.getInt(cursor.getColumnIndexOrThrow("t_reste"));
-//        cursor.close();
-//        return totalreste;
-//    }
 
 
     /**
@@ -689,29 +655,6 @@ public class AccessLocalCredit {
         return credit;
     }
 
-//    public InfosModel getInfo(SQLiteDatabase bd){
-//
-//        ArrayList<InfosModel> _infos = new ArrayList<>();
-//        InfosModel info;
-//
-//        try {
-//            String req = "select * from infos";
-//            Cursor cursor = bd.rawQuery(req, null);
-//            cursor.moveToFirst();
-//            do {
-//                InfosModel infosModel = new InfosModel(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getInt(3) , cursor.getInt(4));
-//                _infos.add(infosModel);
-//            }
-//            while (cursor.moveToNext());
-//            cursor.close();
-//
-//            info = _infos.get(0);
-//
-//        }catch(Exception e){
-//            info = null;
-//        }
-//        return info;
-//    }
 
     public ArticlesModel getArticleidAndDesignation(SQLiteDatabase bd,int id){
         ArticlesModel articlesModel = null;

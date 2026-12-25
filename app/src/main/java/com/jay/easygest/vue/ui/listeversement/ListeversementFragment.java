@@ -17,10 +17,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.FragmentListeversementBinding;
+import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.MainActivity;
+import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.versement.VersementViewModel;
 
 import java.util.ArrayList;
@@ -40,12 +42,16 @@ public class ListeversementFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-
-        sessionManagement = new SessionManagement(requireContext());
         binding = FragmentListeversementBinding.inflate(inflater,container,false);
-         versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(getContext());
+        sessionManagement = new SessionManagement(requireContext());
+        versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(getContext());
+        ClientViewModel clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
-        listeVersements = versementcontrolleur.listeversements();
+
+        ClientModel client = clientViewModel.getClient().getValue();
+        versementcontrolleur.listeversements();
+        versementViewModel.getVersementsClient(client);
+        listeVersements = versementViewModel.getVersements();
         RecyclerView recyclerView = binding.lstviewversement;
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getContext());
         recyclerView.setLayoutManager(layoutManager);
@@ -59,7 +65,7 @@ public class ListeversementFragment extends Fragment {
 
 public void creerListe() {
 
-    versementViewModel.getMversements().observe(getViewLifecycleOwner(),listeversements ->{
+    versementViewModel.getListeversementsclient().observe(getViewLifecycleOwner(),listeversements ->{
             adapter = new RecycleViewVersementAdapter(getContext(),listeversements);
             binding.lstviewversement.setAdapter(adapter);
         });

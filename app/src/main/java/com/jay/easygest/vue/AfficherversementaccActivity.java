@@ -54,7 +54,6 @@ public class AfficherversementaccActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         sessionManagement = new SessionManagement(this);
-//        smsSender = new SmsSender(this, this);
         accessLocalAppKes = new AccessLocalAppKes(this);
         binding = ActivityAfficherversementaccBinding.inflate(getLayoutInflater());
         versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(this);
@@ -82,15 +81,18 @@ public class AfficherversementaccActivity extends AppCompatActivity {
     public void afficherVersement(){
 
         ClientModel client = versement.getClient();
-        String texte1 = client.getNom() + " " + client.getPrenoms()+" "+client.getCodeclient() ;
-        String date = "Date : "+ MesOutils.convertDateToString(new Date(versement.getDateversement()));
-        String texte2 = "Somme : "+versement.getSommeverse();
-        String texte3 = "Account numero : " + versement.getAccount().getNumeroaccount();
+        if (client != null){
+            String texte1 = client.getNom() + " " + client.getPrenoms()+" "+client.getCodeclient() ;
+            String date = "Date : "+ MesOutils.convertDateToString(new Date(versement.getDateversement()));
+            String texte2 = "Somme : "+versement.getSommeverse();
+            String texte3 = "Account numero : " + versement.getAccount().getNumeroaccount();
 
-        binding.textViewAfVersmaccClient.setText(texte1);
-        binding.textViewAfVersmaccDate.setText(date);
-        binding.textViewAfVersmaccSomme.setText(texte2);
-        binding.textViewAfVersmaccNumeroCredit.setText(texte3);
+            binding.textViewAfVersmaccClient.setText(texte1);
+            binding.textViewAfVersmaccDate.setText(date);
+            binding.textViewAfVersmaccSomme.setText(texte2);
+            binding.textViewAfVersmaccNumeroCredit.setText(texte3);
+        }
+
 
         binding.afVersmaccToClient.setText(R.string.le_client);
 
@@ -109,7 +111,6 @@ public class AfficherversementaccActivity extends AppCompatActivity {
 
     public void modifierVersement(){
         binding.afficheVersaccModifButton.setOnClickListener(v->{
-
             Intent intent = new Intent(this, ModifierVersementaccActivity.class);
             startActivity(intent);
 
@@ -125,11 +126,14 @@ public class AfficherversementaccActivity extends AppCompatActivity {
             builder.setMessage("êtes vous sûre de vouloir annuller le versement"+"\n");
             builder.setPositiveButton(
                     "oui",(dialog,which)->{
-                        if (ActivityCompat.checkSelfPermission(this,
-                                android.Manifest.permission.SEND_SMS) !=
-                                PackageManager.PERMISSION_GRANTED) {
+                        boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                        boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                        if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                             ActivityCompat.requestPermissions(this,
-                                    new String[]{android.Manifest.permission.SEND_SMS},
+                                    new String[]{
+                                            android.Manifest.permission.SEND_SMS,
+                                            android.Manifest.permission.READ_PHONE_STATE
+                                    },
                                     MY_PERMISSIONS_REQUEST_SEND_SMS);
                             binding.afficheVersaccCancelButton.setEnabled(true);
                         } else {
@@ -146,14 +150,11 @@ public class AfficherversementaccActivity extends AppCompatActivity {
                                 int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
                                 int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                                String destinationAdress = "+225"+clientModel.getTelephone();
-//                            String destinationAdress = "5556";
-                                String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                        + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                        +"vous avez annuller le versement de "+versement.getSommeverse()+" de votre account"+"\n"
-                                        +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                        +"total account : "+total_account_client+"\n"
-                                        +"reste a payer : "+total_reste_client;
+                                String messageBody = appKessModel.getOwner() +"\n"
+                                        + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                        +" paiement account annuller de "+versement.getSommeverse()
+                                        +" total : "+total_account_client
+                                        +" reste a payer : "+total_reste_client;
 
                                 SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
                                 MesOutils.redirectToSmsSender(this,lesms, 0 );

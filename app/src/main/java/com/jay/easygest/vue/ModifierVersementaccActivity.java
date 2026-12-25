@@ -105,14 +105,26 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                     bouton_modifier.setEnabled(true);
                 } else {
 //                if (Integer.parseInt(edt_somme) >= 1000) {
-                    if (ActivityCompat.checkSelfPermission(this,
-                            android.Manifest.permission.SEND_SMS) !=
-                            PackageManager.PERMISSION_GRANTED) {
+//                    if (ActivityCompat.checkSelfPermission(this,
+//                            android.Manifest.permission.SEND_SMS) !=
+//                            PackageManager.PERMISSION_GRANTED) {
+//                        ActivityCompat.requestPermissions(this,
+//                                new String[]{android.Manifest.permission.SEND_SMS},
+//                                MY_PERMISSIONS_REQUEST_SEND_SMS);
+//                        bouton_modifier.setEnabled(true);
+//                    }
+
+                    boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                    boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                    if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                         ActivityCompat.requestPermissions(this,
-                                new String[]{android.Manifest.permission.SEND_SMS},
+                                new String[]{
+                                        android.Manifest.permission.SEND_SMS,
+                                        android.Manifest.permission.READ_PHONE_STATE
+                                },
                                 MY_PERMISSIONS_REQUEST_SEND_SMS);
                         bouton_modifier.setEnabled(true);
-                    } else {
+                    }else {
 
                         try {
                             int nouvellesommeverse = Integer.parseInt(edt_somme);
@@ -136,13 +148,11 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                         int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
                                         int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                                        String destinationAdress = "+225"+client.getTelephone();
-                                        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                                + client.getNom() + " "+client.getPrenoms() +"\n"
-                                                +"vous avez modifier un versement pour votre account"+"\n"
-                                                +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                                +"total account : "+total_account_client+"\n"
-                                                +"reste a payer : "+total_reste_client;
+                                        String messageBody = appKessModel.getOwner() +"\n"
+                                                + client.getNom() + " "+client.getPrenoms()
+                                                +" paiement account modifier"
+                                                +" total : "+total_account_client
+                                                +" reste a payer : "+total_reste_client;
 
                                         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier versement");
                                         MesOutils.redirectToSmsSender(this,lesms, 0 );

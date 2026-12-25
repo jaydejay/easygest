@@ -21,13 +21,11 @@ import com.jay.easygest.databinding.ActivityAfficherclientBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.ClientModel;
 import com.jay.easygest.model.CreditModel;
-import com.jay.easygest.model.VersementsModel;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.vue.ui.account.AccountViewModel;
 import com.jay.easygest.vue.ui.clients.ClientViewModel;
 import com.jay.easygest.vue.ui.credit.CreditViewModel;
-import com.jay.easygest.vue.ui.versement.VersementViewModel;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -40,9 +38,7 @@ public class AfficherclientActivity extends AppCompatActivity {
     private  Creditcontrolleur creditcontrolleur;
     private Accountcontroller accountcontrolleur;
     private Versementacccontrolleur versementacccontrolleur;
-    private Versementcontrolleur versementcontrolleur;
     private ClientViewModel clientViewModel;
-    private VersementViewModel versementViewModel;
     private AccountViewModel accountViewModel;
     private ClientModel client;
     private int id ;
@@ -58,10 +54,9 @@ public class AfficherclientActivity extends AppCompatActivity {
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(this);
-        versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
-
+        Versementcontrolleur versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
+        versementcontrolleur.listeversements();
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
-        versementViewModel = new ViewModelProvider(this).get(VersementViewModel.class);
         CreditViewModel creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
         accountViewModel = new ViewModelProvider(this).get(AccountViewModel.class);
         client = clientViewModel.getClient().getValue();
@@ -352,13 +347,12 @@ public class AfficherclientActivity extends AppCompatActivity {
     public void afficherListeVersementacc(){
 
         binding.afClientListeVersmAccounts.setOnClickListener(view -> {
-                    versementacccontrolleur.listeversementsClient(client);
+            versementacccontrolleur.listeversementsClient(client);
             id = R.id.af_client_liste_versm_accounts;
             Intent intent = new Intent(AfficherclientActivity.this, AfficherCreditsClientActivity.class);
             intent.putExtra("fragmentid",id);
             intent.putExtra("titre","versements d'accounts");
             startActivity(intent);
-
         });
 
     }
@@ -401,10 +395,6 @@ public class AfficherclientActivity extends AppCompatActivity {
         });
     }
 
-
-    /**
-     * Affiche le formulaire pour faire un versement d'un credit
-     */
     public void afficherAjouterVersement(){
 
         binding.afClientTextVersements.setOnClickListener(view -> {
@@ -424,9 +414,6 @@ public class AfficherclientActivity extends AppCompatActivity {
     public void afficherListeVersement(){
 
         binding.afClientListeVersements.setOnClickListener(view -> {
-            versementcontrolleur.listeversements();
-            ArrayList<VersementsModel> liste_versements =  versementViewModel.getVersementsClient(client);
-            versementViewModel.getMversements().setValue(liste_versements);
             id = R.id.af_client_liste_versements;
             Intent intent = new Intent(AfficherclientActivity.this, AfficherCreditsClientActivity.class);
             intent.putExtra("fragmentid",id);
@@ -452,7 +439,6 @@ public class AfficherclientActivity extends AppCompatActivity {
 
     public void ajouterCredit(){
         binding.afClientAjouterCredit.setOnClickListener(view -> {
-
             Intent intent = new Intent(AfficherclientActivity.this,AjouterCreditActivity.class);
             startActivity(intent);
         });

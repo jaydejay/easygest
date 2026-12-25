@@ -170,14 +170,12 @@ public class ModifiercreditActivity extends AppCompatActivity {
                                 creditcontrolleur.setRecapTcreditClient(clientModel);
 
                                 int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
-//                                String destinationAdress = "+225"+clientModel.getTelephone();
                                 String messageBody = appKessModel.getOwner() +"\n"
-                                        + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                        +"vous avez modifier le credit "+creditModel.getNumerocredit()+"\n"
-                                        +"le "+MesOutils.convertDateToString(new Date())+"\n"
-                                        +"ancien credit : "+credit.getSommecredit()+"\n"
-                                        +"nouveau credit : "+credit_modifier.getSommecredit()+"\n"
-                                        +"reste à payer : "+total_reste_client;
+                                        + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                        +" vous avez modifier le credit "+creditModel.getNumerocredit()
+                                        +" ancien : "+credit.getSommecredit()
+                                        +" nouveau : "+credit_modifier.getSommecredit()
+                                        +" reste a payer : "+total_reste_client;
 
                                 SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier credit");
                                 MesOutils.redirectToSmsSender(this,lesms, 0 );

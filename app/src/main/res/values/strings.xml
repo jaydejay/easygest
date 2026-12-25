@@ -260,4 +260,6 @@
     <string name="credits">crédits</string>
     <string name="retour_articles">retour aux articles</string>
     <string name="envoyer_un_rappel_tous_les_clients">Envoyer un rappel à tous les clients</string>
+    <string name="switch_envoyer_msg">envoyer msg</string>
+    <string name="switch_ne_pas_envoyer_msg">ne pas envoyer msg</string>
 </resources>

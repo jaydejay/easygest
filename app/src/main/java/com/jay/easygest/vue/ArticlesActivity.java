@@ -26,7 +26,6 @@ import com.jay.easygest.databinding.ActivityArticlesBinding;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.Image;
 import com.jay.easygest.outils.MesOutils;
-import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.vue.viewmodels.ImageViewModel;
 
 import java.io.FileDescriptor;

@@ -30,23 +30,8 @@
                 android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                 android:textColor="@color/black"
                 android:textStyle="bold|italic"
-                android:textSize="12sp"/>
+                android:textSize="16sp"/>
 
-            <LinearLayout
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"
-                android:orientation="vertical"
-                app:layout_constraintTop_toTopOf="parent" >
-                <TextView
-
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minWidth="120dp"
-                    android:fontFamily="sans-serif-condensed-medium"
-                    android:gravity="center_horizontal"
-                    android:textSize="14sp"
-                    android:textStyle="bold|italic"
-                    android:text="@string/somme"/>
                 <TextView
                     android:id="@+id/txtlisteversementsomme"
                     android:layout_width="wrap_content"
@@ -56,11 +41,7 @@
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textColor="@color/dark_green"
                     android:textStyle="bold|italic"
-                    android:textSize="12sp"/>
-
-            </LinearLayout>
-
-
+                    android:textSize="16sp"/>
         </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

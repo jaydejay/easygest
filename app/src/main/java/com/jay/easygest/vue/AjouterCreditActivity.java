@@ -273,9 +273,7 @@ public class AjouterCreditActivity extends AppCompatActivity {
                                                                         int total_credit_client = creditcontroller.getRecapTcreditClient().getValue() != null ? creditcontroller.getRecapTcreditClient().getValue() : 0;
                                                                         int total_reste_client = creditcontroller.getRecapTresteClient().getValue() != null ? creditcontroller.getRecapTresteClient().getValue() : 0;
 
-//                            String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-
-                                                                        messageSender(clientModel, creditModel, date, total_credit_client, total_reste_client);
+                                                                        messageSender(clientModel, creditModel, total_credit_client, total_reste_client);
                                                                     }else {
                                                                         Toast.makeText(this, "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                         binding.btnajoutcredit.setEnabled(true);
@@ -309,14 +307,12 @@ public class AjouterCreditActivity extends AppCompatActivity {
         });
     }
 
-    private void messageSender(ClientModel clientModel, CreditModel creditModel, String date, int total_credit_client, int total_reste_client) {
-//        String destinationAdress = "+225"+ clientModel.getTelephone();
-        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                + clientModel.getNom() + " "+ clientModel.getPrenoms() +"\n"
-                +"vous avez pris un autre credit de "+ creditModel.getSommecredit()+" FCFA"+"\n"
-                +"le "+ date +"\n"
-                +"total credit "+ total_credit_client +"\n"
-                +"reste à payer : "+ total_reste_client;
+    private void messageSender(ClientModel clientModel, CreditModel creditModel, int total_credit_client, int total_reste_client) {
+        String messageBody = appKessModel.getOwner() +"\n"
+                + clientModel.getNom() + " "+ clientModel.getPrenoms()
+                +" vous avez pris un autre credit de "+ creditModel.getSommecredit()
+                +" total credit "+ total_credit_client
+                +" reste a payer : "+ total_reste_client;
 
         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
         MesOutils.redirectToSmsSender(this,lesms, 0 );

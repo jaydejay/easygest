@@ -34,7 +34,6 @@ import com.jay.easygest.controleur.Articlescontrolleur;
 import com.jay.easygest.controleur.Clientcontrolleur;
 import com.jay.easygest.controleur.Creditcontrolleur;
 import com.jay.easygest.controleur.Usercontrolleur;
-import com.jay.easygest.controleur.Versementcontrolleur;
 import com.jay.easygest.databinding.ActivityGestionBinding;
 import com.jay.easygest.model.AccountModel;
 import com.jay.easygest.model.AppKessModel;
@@ -77,8 +76,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     private AccountViewModel accountViewModel;
     private ArticlesViewModel articlesViewModel;
 
-    private NavController navController;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -90,7 +87,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         binding = ActivityGestionBinding.inflate(getLayoutInflater());
         sessionManagement = new SessionManagement(this);
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
-        Versementcontrolleur versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(this);
         clientcontrolleur = Clientcontrolleur.getClientcontrolleurInstance(this);
         accountcontrolleur = Accountcontroller.getAccountcontrolleurInstance(this);
         usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(this);
@@ -110,7 +106,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
             articlescontrolleur.listeArticles();
             clientViewModel.getListeClients().setValue(clientcontrolleur.listeClients());
             creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
-            versementViewModel.getMversements().setValue(versementcontrolleur.listeversements());
+//            versementViewModel.getMversements().setValue(versementcontrolleur.listeversements());
 
         }catch (Exception e){
             //
@@ -127,7 +123,7 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 .build();
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
         assert navHostFragment != null;
-         navController = navHostFragment.getNavController();
+        NavController navController = navHostFragment.getNavController();
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
         checkProductKey(navController);
@@ -240,14 +236,8 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
                 || super.onSupportNavigateUp();
     }
 
-    public void afficheRecap(){
+    private void afficheRecap(){
         try {
-            NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment_content_gestion);
-           MesOutils.checkFragment(navHostFragment);
-
-//             if ( navController.getCurrentDestination().getId() == R.id.nav_account  || navController.getCurrentDestination().getId() == R.id.nav_listeaccount ){
-//                 Log.d("TAG", "afficheRecap: navController.getCurrentDestination().getId() ");
-//             }
             accountViewModel.getAccounts().observe(this, accounts -> {
                 NavigationView navigationView = binding.navView;
                 MenuItem nbr_account_menuItem = navigationView.getMenu().findItem(R.id.nav_listeaccount);
@@ -428,21 +418,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
         startActivity(intent);
     }
 
-//    public void redirectToModifierArticleActivity(ArticlesModel articlesModel) {
-//        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-//        articlescontrolleur.setMarticle(articlesModel);
-//        Intent intent = new Intent(this, ModifierArticleActivity.class);
-//        startActivity(intent);
-//    }
-
-//    public void redirectToModifierArticleImgesActivity(ArticlesModel articlesModel) {
-//        Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-//        articlescontrolleur.setMarticle(articlesModel);
-//        Intent intent = new Intent(this, ModifierArticleActivity.class);
-////        intent.putExtra("articleid",articlesModel.getId());
-//        startActivity(intent);
-//    }
-
     public void redirectToArticleDetailsActivity(ArticlesModel articlesModel) {
         Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
         articlescontrolleur.setMarticle(articlesModel);
@@ -455,7 +430,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onResume() {
         super.onResume();
-        Log.d("TAG", "onResume: invoked");
         if (!sessionManagement.getSession()){
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
@@ -465,8 +439,6 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onRestart() {
         super.onRestart();
-        Log.d("TAG", "onRestart: invoked");
-//        sessionManagement.removeSession();
         creditViewModel.getCredits().setValue(creditcontrolleur.listecredits());
         if (getIntent().getExtras() != null && getIntent().getExtras().getString("smssentmessge") != null){
             Toast.makeText(this, getIntent().getExtras().getString("smssentmessge"), Toast.LENGTH_LONG).show();
@@ -476,16 +448,13 @@ public class GestionActivity extends AppCompatActivity implements CheckProductKe
     @Override
     protected void onStart() {
         super.onStart();
-        Log.d("TAG", "onStart: invoked");
         supprimerCreditsSoldes();
         supprimerAccounttsSoldes();
-//        smsresender();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        Log.d("TAG", "onDestroy: invoked");
         binding = null;
     }
 

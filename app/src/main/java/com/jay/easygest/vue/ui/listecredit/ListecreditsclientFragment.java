@@ -43,7 +43,6 @@ public class ListecreditsclientFragment extends Fragment {
     }
 
     public void creerListe() {
-
         clientViewModel.getClient().observe(getViewLifecycleOwner(),clientModel -> {
             adapter = new ListecreditClientAdapter(getContext(), listecredits);
             adapter.notifyDataSetChanged();

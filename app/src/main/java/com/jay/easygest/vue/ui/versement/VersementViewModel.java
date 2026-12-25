@@ -14,6 +14,8 @@ public class VersementViewModel extends ViewModel {
 
    private final MutableLiveData<VersementsModel> mversement ;
     private final MutableLiveData<ArrayList<VersementsModel>> mversements;
+    private final ArrayList<VersementsModel> versements= new ArrayList<>();
+    private final MutableLiveData<ArrayList<VersementsModel>> Mliste_versements_client = new MutableLiveData<>();
 
     public VersementViewModel() {
         Versementcontrolleur versementcontrolleur = Versementcontrolleur.getVersementcontrolleurInstance(null);
@@ -30,14 +32,20 @@ public class VersementViewModel extends ViewModel {
         return mversements;
     }
 
-    public ArrayList<VersementsModel> getVersementsClient(ClientModel client){
-        ArrayList<VersementsModel> liste_versements_client = new ArrayList<>();
+    public void getVersementsClient(ClientModel client){
         for (VersementsModel versement : Objects.requireNonNull(mversements.getValue())) {
             if (Objects.equals(versement.getClient().getId(), client.getId())){
-                liste_versements_client.add(versement);
+                versements.add(versement);
+                Mliste_versements_client.setValue(versements);
             }
         }
-        return liste_versements_client;
     }
 
+    public ArrayList<VersementsModel> getVersements() {
+        return versements;
+    }
+
+    public MutableLiveData<ArrayList<VersementsModel>> getListeversementsclient() {
+        return Mliste_versements_client;
+    }
 }

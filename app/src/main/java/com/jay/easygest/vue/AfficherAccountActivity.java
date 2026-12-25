@@ -95,32 +95,39 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     public void afficheraccount(){
         try {
-            assert account != null;
-            c_article1 = account.getArticle1();
-             c_article2 = account.getArticle2();
+           if (account != null ){
+               c_article1 = account.getArticle1();
+               c_article2 = account.getArticle2();
 
-            Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
-            ArticlesModel articlesModel1 = articlescontrolleur.getArticleById(c_article1.getId());
-            ArticlesModel articlesModel2 = articlescontrolleur.getArticleById(c_article2.getId());
+               Articlescontrolleur articlescontrolleur = Articlescontrolleur.getArticlescontrolleurInstance(this);
+               ArticlesModel articlesModel1 = articlescontrolleur.getArticleById(c_article1.getId());
+               ArticlesModel articlesModel2 = articlescontrolleur.getArticleById(c_article2.getId());
 
-            String article1 = "ARTICLE 1  "+articlesModel1.getDesignation() +"\n "+" quantite : "+c_article1.getNbrarticle()+"\n "+"somme : "+c_article1.getSomme();
-            String article2 = "ARTICLE 2  "+articlesModel2.getDesignation() +"\n "+" quantite : "+c_article2.getNbrarticle()+"\n "+"somme : "+c_article2.getSomme();
-            String account1 = "ACCOUNT: "+account.getSommeaccount();
-            String versement ="VERSEMENT : "+account.getVersement();
-            String reste ="RESTE : "+account.getReste();
+               String article1 = "ARTICLE 1  "+articlesModel1.getDesignation() +"\n "+" quantite : "+c_article1.getNbrarticle()+"\n "+"somme : "+c_article1.getSomme();
+               String article2 = "ARTICLE 2  "+articlesModel2.getDesignation() +"\n "+" quantite : "+c_article2.getNbrarticle()+"\n "+"somme : "+c_article2.getSomme();
+               String account1 = "ACCOUNT: "+account.getSommeaccount();
+               String versement ="VERSEMENT : "+account.getVersement();
+               String reste ="RESTE : "+account.getReste();
 
-            binding.cardafficheraccounttitle.setText(account.toString3());
-            binding.cardafficheraccountarticle1.setText(article1);
-            binding.cardafficheraccountarticle2 .setText(article2);
+               binding.cardafficheraccounttitle.setText(account.toString3());
+               binding.cardafficheraccountarticle1.setText(article1);
+               binding.cardafficheraccountarticle2 .setText(article2);
 
-            binding.cardafficheraccountaccount.setText(account1);
-            binding.cardafficheraccountreste.setText(reste);
-            binding.cardafficheraccountverement.setText(versement);
+               binding.cardafficheraccountaccount.setText(account1);
+               binding.cardafficheraccountreste.setText(reste);
+               binding.cardafficheraccountverement.setText(versement);
 
-            if (c_article2.getNbrarticle() == 0 ){
-                binding.layoutaccountarticle2.setVisibility(View.GONE);
-                binding.accountArticleDivider.setVisibility(View.GONE);
-            }
+               if (account.getReste() == 0){
+                   binding.btnmodifaccountarticle1.setEnabled(false);
+                   binding.btnmodifaccountarticle2.setEnabled(false);
+               }
+
+               if (c_article2.getNbrarticle() == 0 ){
+                   binding.layoutaccountarticle2.setVisibility(View.GONE);
+                   binding.accountArticleDivider.setVisibility(View.GONE);
+               }
+           }
+
         } catch (Exception e) {
             Toast.makeText(this, "une erreur c'est produite", Toast.LENGTH_SHORT).show();
         }
@@ -189,7 +196,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
     @NonNull
     private AlertDialog.Builder getBuilderModifierArticleAccount(View view, String title, String message, String positiveButtonText, String negativeeButtonText, String article_a_modifier, int quantite_articles_dispo) {
 
-
         AlertDialog.Builder builder = new AlertDialog.Builder(this) ;
         builder.setTitle(title);
         builder.setMessage(message);
@@ -223,7 +229,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
                                         accountViewModel.getAccount().setValue(accountModel);
                                         MesOutils.grantSmsPermission(this);
                                         ClientModel client = account.getClient();
-                                        this.messageSender(client,accountModel,MesOutils.convertDateToString(new Date()));
+                                        this.messageSender(client,accountModel);
                                     }
                                 }
 
@@ -239,16 +245,14 @@ public class AfficherAccountActivity extends AppCompatActivity {
         builder.setNegativeButton(negativeeButtonText, (dialog, which)-> Toast.makeText(this, "modification annuler", Toast.LENGTH_SHORT).show());
         return builder;
     }
-    private void messageSender(ClientModel client, AccountModel accountModel,String date) {
-//        String destinationAdress = "+225"+client.getTelephone();
-        // String destinationAdress = VariablesStatique.EMULATEUR_2_TELEPHONE;
-        String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                + client.getNom() + " "+client.getPrenoms() +"\n"
-                +"vous avez modifier l'account "+account.getNumeroaccount()+"\n"
-                +"le "+date+"\n"
-                +"ancien account : "+accountModel.getSommeaccount()+"\n"
-                +"nouveau account : "+account.getSommeaccount()+"\n"
-                +"reste à payer : "+accountModel.getReste();
+    private void messageSender(ClientModel client, AccountModel accountModel) {
+
+        String messageBody = appKessModel.getOwner() +"\n"
+                + client.getNom() + " "+client.getPrenoms()
+                +" vous avez modifier l'account "+account.getNumeroaccount()
+                +" ancien : "+accountModel.getSommeaccount()
+                +" nouveau : "+account.getSommeaccount()
+                +" reste a payer : "+accountModel.getReste();
         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
         MesOutils.redirectToSmsSender(this,lesms, 0 );
     }
@@ -303,7 +307,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
         binding.recapaccListecredits.setOnClickListener(v -> {
             Intent intent = new Intent(AfficherAccountActivity.this, GestionActivity.class);
             startActivity(intent);
-
         });
     }
     public void redirectAfficherClient(){
@@ -375,13 +378,16 @@ public class AfficherAccountActivity extends AppCompatActivity {
                         +"de la somme de l'account");
 
                 builder.setPositiveButton("oui", (dialog, which) -> {
-                    if (ActivityCompat.checkSelfPermission(this,
-                            android.Manifest.permission.SEND_SMS) !=
-                            PackageManager.PERMISSION_GRANTED) {
+                    boolean hasSendSmsPermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+                    boolean hasReadPhoneStatePermission = ActivityCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+                    if (!hasSendSmsPermission || !hasReadPhoneStatePermission) {
                         ActivityCompat.requestPermissions(this,
-                                new String[]{android.Manifest.permission.SEND_SMS},
+                                new String[]{
+                                        android.Manifest.permission.SEND_SMS,
+                                        android.Manifest.permission.READ_PHONE_STATE
+                                },
                                 MY_PERMISSIONS_REQUEST_SEND_SMS);
-                        binding.supAccount.setEnabled(true);
+                        binding.supAccount.setEnabled(false);
                     } else {
                         boolean success = accountcontroller.annullerAccount(account);
                         if (success){
@@ -393,13 +399,11 @@ public class AfficherAccountActivity extends AppCompatActivity {
                             int total_account_client = accountViewModel.getTotalaccountsclient().getValue() != null ? accountViewModel.getTotalaccountsclient().getValue() : 0;
                             int total_reste_client = accountViewModel.getTotalrestesclient().getValue() != null ? accountViewModel.getTotalrestesclient().getValue() : 0;
 
-//                            String destinationAdress = "+225"+clientModel.getTelephone();
-                            String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                    + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                    +"vous avez annullé l'account  "+account.getNumeroaccount()+"\n"
-                                    +"le "+ MesOutils.convertDateToString(new Date())+"\n"
-                                    +"total account "+total_account_client+"\n"
-                                    +"reste à payer : "+total_reste_client;
+                            String messageBody = appKessModel.getOwner() +"\n"
+                                    + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                    +" vous avez annulle l'account "+account.getNumeroaccount()
+                                    +" total account "+total_account_client
+                                    +" reste a payer : "+total_reste_client;
 
                             SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller account");
                             MesOutils.redirectToSmsSender(this,lesms, 0 );

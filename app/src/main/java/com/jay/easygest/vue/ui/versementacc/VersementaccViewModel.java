@@ -10,8 +10,8 @@ import java.util.ArrayList;
 
 public class VersementaccViewModel extends ViewModel {
 
-    private MutableLiveData<ArrayList<VersementsaccModel>> mlisteversementacc;
-    private MutableLiveData<VersementsaccModel> mversementacc;
+    private final MutableLiveData<ArrayList<VersementsaccModel>> mlisteversementacc;
+    private final MutableLiveData<VersementsaccModel> mversementacc;
 
     public VersementaccViewModel() {
         Versementacccontrolleur versementacccontrolleur = Versementacccontrolleur.getVersementacccontrolleurInstance(null);

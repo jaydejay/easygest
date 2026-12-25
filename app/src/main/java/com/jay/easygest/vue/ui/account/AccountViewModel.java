@@ -17,7 +17,7 @@ public class AccountViewModel extends ViewModel {
     private final MutableLiveData<Integer> totalversements;
     private final MutableLiveData<Integer> totalaccounts;
 
-    private  MutableLiveData<Integer> totalrestes ;
+    private final MutableLiveData<Integer> totalrestes ;
 
     public AccountViewModel() {
         Accountcontroller accountcontroller = Accountcontroller.getAccountcontrolleurInstance(null);

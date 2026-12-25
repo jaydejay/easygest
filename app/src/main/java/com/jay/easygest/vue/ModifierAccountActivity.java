@@ -164,14 +164,12 @@ public class ModifierAccountActivity extends AppCompatActivity {
                             accountcontroller.setRecapTaccountClient(clientModel);
                             int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                            String destinationAdress = "+225"+clientModel.getTelephone();
-                            String messageBody = appKessModel.getOwner() +"\n"+"\n"
-                                    + clientModel.getNom() + " "+clientModel.getPrenoms() +"\n"
-                                    +"vous avez modifié l'account "+account_modifier.getNumeroaccount()+"\n"
-                                    +"le "+MesOutils.convertDateToString(new Date())+"\n"
-                                    +"ancien account : "+account.getSommeaccount()+"\n"
-                                    +"nouveau account : "+account_modifier.getSommeaccount()+"\n"
-                                    +"reste a payer : "+total_reste_client;
+                            String messageBody = appKessModel.getOwner() +"\n"
+                                    + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                    +" vous avez modifié l'account "+account_modifier.getNumeroaccount()
+                                    +" ancien : "+account.getSommeaccount()
+                                    +" nouveau : "+account_modifier.getSommeaccount()
+                                    +" reste a payer : "+total_reste_client;
 
                             SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
                             MesOutils.redirectToSmsSender(this,lesms, 0 );

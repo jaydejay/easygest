@@ -130,7 +130,6 @@ public static final String MESSAGE = "message";
             Cursor cursor = db.query(SMSFAILLED,null, "id = ?" ,new String[]{String.valueOf(id)},null,null,null,null);
             if (cursor.moveToFirst()) {
                 do {
-
                     int clientId = cursor.getInt(cursor.getColumnIndexOrThrow(CLIENTID));
                     String message = cursor.getString(cursor.getColumnIndexOrThrow(MESSAGE));
                     String objet = cursor.getString(cursor.getColumnIndexOrThrow(OBJET));
