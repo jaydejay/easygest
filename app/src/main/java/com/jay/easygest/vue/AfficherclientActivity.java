@@ -103,7 +103,7 @@ public class AfficherclientActivity extends AppCompatActivity {
 
         redirectToModifierClient();
         redirectToArticles();
-        afficherclient();
+        afficherclientInfo();
         afficherListeVersementacc();
         afficherAjouterVersementacc();
         afficherListeAccounts();
@@ -142,10 +142,12 @@ public class AfficherclientActivity extends AppCompatActivity {
 
     public void clientMenuDisabledAndRecpShow(Integer TcreditClient, Integer TresteCreditClient,Integer TaccountClient, Integer TresteAccClient){
 
+        if (TcreditClient == 0){
+            binding.layoutAfClientRecapCredit.setVisibility(View.GONE);
+        }
         if (TresteCreditClient == 0){
             binding.afClientTextVersements.setVisibility(View.GONE);
             binding.afClientListeCredits.setVisibility(View.GONE);
-
         }
         if (client.getNbrcredit() == 0){
             binding.afClientListeCredits.setVisibility(View.GONE);
@@ -153,6 +155,9 @@ public class AfficherclientActivity extends AppCompatActivity {
             binding.afClientListeVersements.setVisibility(View.GONE);
             binding.afClientListeHistoCredits.setVisibility(View.GONE);
 
+        }
+        if (TaccountClient == 0){
+            binding.layoutAfClientRecapAccount.setVisibility(View.GONE);
         }
         if (TresteAccClient == 0){
             binding.afClientListeAccounts.setVisibility(View.GONE);
@@ -179,7 +184,7 @@ public class AfficherclientActivity extends AppCompatActivity {
         binding.textViewAfClientRecapAccountReste.setText(text_Totalreste_acc);
     }
 
-    public void afficherclient(){
+    public void afficherclientInfo(){
         try {
             client = clientViewModel.getClient().getValue();
                 if (client !=null){

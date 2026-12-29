@@ -46,17 +46,22 @@ public class ActiverProduitActivity extends AppCompatActivity implements AuthInt
     }
 
     private void init(){
-        int  code_msg =  getIntent().getExtras().getInt("code_msg");
-        String msg_expire = "votre licence a expirer contacter le proprietaire pour la renouveller";
-        String activation_texte = "ACTIVATION DU PRODUIT";
-        if (code_msg == 1 ){
-            binding.txtMsgExpired.setText(msg_expire);
-        }else {
-            binding.txtMsgExpired.setText(activation_texte);
-            binding.txtMsgExpired.setTextColor(getColor(R.color.bleue_brillant) );
+        try {
+            int  code_msg =  Objects.requireNonNull(getIntent().getExtras()).getInt("code_msg");
+            String msg_expire = "votre licence a expirer contacter le proprietaire pour la renouveller";
+            String activation_texte = "ACTIVATION DU PRODUIT";
+            if (code_msg == 1 ){
+                binding.txtMsgExpired.setText(msg_expire);
+            }else {
+                binding.txtMsgExpired.setText(activation_texte);
+                binding.txtMsgExpired.setTextColor(getColor(R.color.bleue_brillant) );
+            }
+
+            binding.txtCompteFree.setVisibility(View.GONE);
+        }catch (NullPointerException e){
+            Toast.makeText(this, "resource introuvable", Toast.LENGTH_SHORT).show();
         }
 
-        binding.txtCompteFree.setVisibility(View.GONE);
 
     }
 

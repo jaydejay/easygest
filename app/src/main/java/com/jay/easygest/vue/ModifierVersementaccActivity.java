@@ -145,17 +145,20 @@ public class ModifierVersementaccActivity extends AppCompatActivity {
                                         accountcontroller.setRecapTresteClient(client);
                                         accountcontroller.setRecapTaccountClient(client);
 
-                                        int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
-                                        int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
+                                        if (accountViewModel.getTotalaccountsclient().getValue() != null && accountViewModel.getTotalrestesclient().getValue() != null ){
+                                            int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
+                                            int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                                        String messageBody = appKessModel.getOwner() +"\n"
-                                                + client.getNom() + " "+client.getPrenoms()
-                                                +" paiement account modifier"
-                                                +" total : "+total_account_client
-                                                +" reste a payer : "+total_reste_client;
+                                            String messageBody = appKessModel.getOwner() +"\n"
+                                                    + client.getNom() + " "+client.getPrenoms()
+                                                    +" paiement account modifier"
+                                                    +" total : "+total_account_client
+                                                    +" reste a payer : "+total_reste_client;
 
-                                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier versement");
-                                        MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier versement");
+                                            MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                        }
+
 
                                     }else {
                                         Intent intent = new Intent(ModifierVersementaccActivity.this, AfficherversementaccActivity.class);

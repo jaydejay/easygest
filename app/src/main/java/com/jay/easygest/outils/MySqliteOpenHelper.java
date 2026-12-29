@@ -227,7 +227,4 @@ public class MySqliteOpenHelper extends SQLiteOpenHelper {
     }
 
 
-
-
-
 }

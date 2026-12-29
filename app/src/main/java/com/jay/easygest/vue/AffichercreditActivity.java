@@ -79,7 +79,6 @@ public class AffichercreditActivity extends AppCompatActivity {
         sessionManagement = new SessionManagement(this);
         binding = ActivityAffichercreditBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-//        smsSender = new SmsSender(this, this);
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
         creditcontrolleur = Creditcontrolleur.getCreditcontrolleurInstance(this);
         creditViewModel = new ViewModelProvider(this).get(CreditViewModel.class);
@@ -99,7 +98,8 @@ public class AffichercreditActivity extends AppCompatActivity {
         btnmodifarticle1 = findViewById(R.id.btnmodifarticle1);
         btnmodifarticle2 = findViewById(R.id.btnmodifarticle2);
 
-        affichercredit();
+        init();
+        affichercreditInfos();
         annullerCredit();
         modifierdateCredit();
         redirectListeCredits();
@@ -109,8 +109,15 @@ public class AffichercreditActivity extends AppCompatActivity {
 
     }
 
+    private void init(){
+        if (credit.getReste() == 0 ){
+            binding.llayoutmodifierCreditBtn.setVisibility(View.GONE);
+        }
 
-    public void affichercredit(){
+    }
+
+
+    public void affichercreditInfos(){
         try {
 
             if (credit != null){

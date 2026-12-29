@@ -117,8 +117,7 @@
             android:parentActivityName=".vue.AfficherclientActivity" />
         <activity
             android:name=".vue.AfficherAccountActivity"
-            android:label="@string/recap_account"
-            android:parentActivityName=".vue.AfficherclientActivity" />
+            android:label="@string/recap_account" />
         <activity
             android:name=".vue.ModifierVersementActivity"
             android:label="@string/modif_versement"

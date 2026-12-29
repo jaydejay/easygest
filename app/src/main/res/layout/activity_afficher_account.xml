@@ -146,6 +146,7 @@
             </com.google.android.material.card.MaterialCardView>
             <!-- Buttons -->
             <LinearLayout
+                android:id="@+id/llayoutmodifier_account_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

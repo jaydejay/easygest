@@ -68,10 +68,7 @@ class SmsSenderActivity : AppCompatActivity() {
     private val smsSentReceiver = object : BroadcastReceiver() {
 
         override fun onReceive(context: Context, intent: Intent) {
-//            var status = when (resultCode) {
-//                RESULT_OK -> SMS_ENVOYE
-//                else -> SMS_NON_ENVOYE
-//            }
+
             val statusText = when (resultCode) {
                 RESULT_OK ->
                     "${OK_BUTTON}SMS envoyé avec succès"
@@ -196,6 +193,7 @@ class SmsSenderActivity : AppCompatActivity() {
                     recyclerView.setAdapter(adapter)
                 })
         } catch (e: Exception) {
+            Log.e("smsnoSentModels: ", e.message.toString())
             Toast.makeText(this, "un problème rencontré", Toast.LENGTH_SHORT).show()
         }
     }

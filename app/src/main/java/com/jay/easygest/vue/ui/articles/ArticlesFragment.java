@@ -14,25 +14,19 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jay.easygest.R;
 import com.jay.easygest.controleur.Articlescontrolleur;
-import com.jay.easygest.controleur.Usercontrolleur;
 import com.jay.easygest.databinding.FragmentArticlesBinding;
-import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
-import com.jay.easygest.outils.CheckProductKey;
-import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PreferedServiceHelper;
 import com.jay.easygest.vue.ArticlesActivity;
 
 import java.util.ArrayList;
 
-public class ArticlesFragment extends Fragment implements CheckProductKey {
+public class ArticlesFragment extends Fragment {
     private ArticlesViewModel articlesViewModel;
     private RecyclerView recyclerView;
     private RecyclerView.Adapter adapter;
@@ -61,8 +55,6 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
         recyclerView.setLayoutManager(layoutManager);
         recyclerView.setHasFixedSize(true);
 
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
         initNotification();
         creerliste();
         getArticles();
@@ -74,12 +66,6 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
 
     private void initNotification() {
         PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(getContext());
-        if (!preferedServiceHelper.isDevNotified()){
-            String dev_notif = "gestionnaire non notifié";
-
-            binding.notificationDevTextview.setVisibility(VISIBLE);
-            binding.notificationDevTextview.setText(dev_notif);
-        }
 
         if (!preferedServiceHelper.isDriveFileSynced()){
             String drive_file_synced = "opérations non synchronisées";
@@ -90,13 +76,6 @@ public class ArticlesFragment extends Fragment implements CheckProductKey {
         }
 
 
-    }
-
-    @Override
-    public void checkProductKey(NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
     }
 
     private void setupStockToggle() {

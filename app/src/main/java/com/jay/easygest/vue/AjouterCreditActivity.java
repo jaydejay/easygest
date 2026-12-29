@@ -263,17 +263,19 @@ public class AjouterCreditActivity extends AppCompatActivity {
                                                                         MesOutils.saveDriveFileSyncedState(this,false);
                                                                         ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                                                                         CreditModel credit_ajoute = creditViewModel.getCredit().getValue();
-                                                                        CreditModel creditModel = new CreditModel(credit_ajoute.getId(),clientModel,credit_ajoute.getArticle1(),credit_ajoute.getArticle2(),credit_ajoute.getVersement(),credit_ajoute.getDatecredit(),credit_ajoute.getNumerocredit());
+                                                                        if (credit_ajoute != null){
+                                                                            CreditModel creditModel = new CreditModel(credit_ajoute.getId(),clientModel,credit_ajoute.getArticle1(),credit_ajoute.getArticle2(),credit_ajoute.getVersement(),credit_ajoute.getDatecredit(),credit_ajoute.getNumerocredit());
+                                                                            creditViewModel.getCredit().setValue(creditModel);
+                                                                            clientViewModel.getClient().setValue(clientModel);
+                                                                            creditcontroller.setRecapTresteClient(clientModel);
+                                                                            creditcontroller.setRecapTcreditClient(clientModel);
 
-                                                                        creditViewModel.getCredit().setValue(creditModel);
-                                                                        clientViewModel.getClient().setValue(clientModel);
-                                                                        creditcontroller.setRecapTresteClient(clientModel);
-                                                                        creditcontroller.setRecapTcreditClient(clientModel);
+                                                                            int total_credit_client = creditcontroller.getRecapTcreditClient().getValue() != null ? creditcontroller.getRecapTcreditClient().getValue() : 0;
+                                                                            int total_reste_client = creditcontroller.getRecapTresteClient().getValue() != null ? creditcontroller.getRecapTresteClient().getValue() : 0;
 
-                                                                        int total_credit_client = creditcontroller.getRecapTcreditClient().getValue() != null ? creditcontroller.getRecapTcreditClient().getValue() : 0;
-                                                                        int total_reste_client = creditcontroller.getRecapTresteClient().getValue() != null ? creditcontroller.getRecapTresteClient().getValue() : 0;
+                                                                            messageSender(clientModel, creditModel, total_credit_client, total_reste_client);
+                                                                        }
 
-                                                                        messageSender(clientModel, creditModel, total_credit_client, total_reste_client);
                                                                     }else {
                                                                         Toast.makeText(this, "un problème est survenu : crédit non enregistrer", Toast.LENGTH_SHORT).show();
                                                                         binding.btnajoutcredit.setEnabled(true);

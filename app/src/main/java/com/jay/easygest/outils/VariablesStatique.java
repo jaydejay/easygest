@@ -10,15 +10,22 @@ public abstract class VariablesStatique {
             + "et surtout faite attention à qui vous remettez votre telephone" + "\n"
             + "il est recommandé de toujours configurer le verrouillage" + "\n"
             + "de votre téléphone avec un mot de passe ou un schema";
+public static final String shared_prefs_dir = "/data/data/com.jay.easygest/shared_prefs";
 
-
+    public static final String DATABASE_NAME = "gestioncredit.db";
+    public static final String BACKUP_DATABASE_NAME = "easygestdata.db";
     public static final String DRIVE_FILE_ID = "drive_file_id";
-    public static final String DRIVE_FILE_STATE = "drive_file_state";
     public static final String DEV_NOTIFY_STATE = "dev_notify_state";
     public static final String DRIVE_SHARED_PREF_NAME = "drive_uploaded_data";
+    public static final String DRIVE_FILE_STATE = "drive_file_state";
 
+    public static final String SETTING_SHARED_PREF_NAME = "setting_shared";
+    public static final String SETTING_SHARED_PREF_VARIABLE = "setting_password";
+    public static final String AUTH_SHARED_PREF_NAME = "auth_shared";
     public static final String AUTH_SHARED_PREF_COMPTE_CREATED = "is_compte_utilisateur_created";
     public static final String AUTH_SHARED_PREF_KEY_ACTIVATED = "is_key_activated";
+    public static final String AUTH_SHARED_PREF_AGENCE_CREATED = "is_agence_created";
+    public static final String AUTH_SHARED_PREF_IS_AUTHENTICATED = "is_authenticated";
 
     public static final String AUTH_SHARED_PREF_LICENCE_STATUS = "is_licence_expired";
     public static final String APPNUMBER = "appnumber";
@@ -55,22 +62,14 @@ public abstract class VariablesStatique {
     public static final String PRIX = "prix";
     public static final String QUANTITE = "quantite";
     public static final String DESCRIPTION = "description";
-    public static final String SETTING_SHARED_PREF_NAME = "setting_shared";
-    public static final String AUTH_SHARED_PREF_NAME = "auth_shared";
-    public static final String AUTH_SHARED_PREF_IS_AUTHENTICATED = "is_authenticated";
-    public static final String SETTING_SHARED_PREF_VARIABLE = "setting_password";
+
     public static final String CHOISIR_UN_ARTICLE = "Choisir un article";
     public static final int MY_PERMISSIONS_REQUEST_SEND_SMS = 1;
-    public static final int MY_PERMISSIONS_REQUEST_SEND_SMS_2 = 2;
     public static final String MY_SALT = "h4tTC5iHP75EdcLf";
     public static final String EMULATEUR_2_TELEPHONE = "5556";
     public static final String EMULATEUR_1_TELEPHONE = "5554";
-    public static final String DATABASE_NAME = "gestioncredit.db";
-    public static final String BACKUP_DATABASE_NAME = "easygestdata.db";
-    public static final String DEVELOPER_PHONE = "+2250556287703";
-//    public static final String DEVELOPER_PHONE = "+2250707156601";
-    public static final String AUTH_SHARED_PREF_AGENCE_CREATED = "is_agence_created";
 
+    public static final String DEVELOPER_PHONE = "+2250556287703";
     public static String  STR = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789";
     public static String STR_MDP = "ABCD1EF3GH0IJKL2MNOP4QRST6UVWX5YZ789abcdefghijklmnopqrstuvwxyz";
     public static String OK_BUTTON = "✅";

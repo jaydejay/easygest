@@ -1,5 +1,6 @@
 package com.jay.easygest.vue;
 
+import static android.view.View.GONE;
 import static com.jay.easygest.outils.VariablesStatique.MY_PERMISSIONS_REQUEST_SEND_SMS;
 
 import android.content.Intent;
@@ -67,7 +68,6 @@ public class AfficherAccountActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAfficherAccountBinding.inflate(getLayoutInflater());
         sessionManagement = new SessionManagement(this);
-//        smsSender = new SmsSender(this, this);
 
         AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(this);
         accountcontroller = Accountcontroller.getAccountcontrolleurInstance(this);
@@ -78,14 +78,14 @@ public class AfficherAccountActivity extends AppCompatActivity {
         appKessModel = accessLocalAppKes.getAppkes();
         account = accountViewModel.getAccount().getValue();
 
-        afficheraccount();
+        init();
+        afficheraccountInfos();
         modifierdateaccont();
+        annullerAccount();
         affichermodifarticle1Form();
         affichermodifarticle2Form();
-        annullerAccount();
         redirectAfficherClient();
         redirectListeArticles();
-        desactiverButtum();
         setContentView(binding.getRoot());
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -93,7 +93,13 @@ public class AfficherAccountActivity extends AppCompatActivity {
 
     }
 
-    public void afficheraccount(){
+    private void init (){
+        if (account.getReste() == 0 ){
+            binding.llayoutmodifierAccountBtn.setVisibility(GONE);
+        }
+    }
+
+    public void afficheraccountInfos(){
         try {
            if (account != null ){
                c_article1 = account.getArticle1();
@@ -123,8 +129,8 @@ public class AfficherAccountActivity extends AppCompatActivity {
                }
 
                if (c_article2.getNbrarticle() == 0 ){
-                   binding.layoutaccountarticle2.setVisibility(View.GONE);
-                   binding.accountArticleDivider.setVisibility(View.GONE);
+                   binding.layoutaccountarticle2.setVisibility(GONE);
+                   binding.accountArticleDivider.setVisibility(GONE);
                }
            }
 
@@ -319,12 +325,7 @@ public class AfficherAccountActivity extends AppCompatActivity {
         });
     }
 
-    public void desactiverButtum(){
-        if (account.getReste() == 0){
-            binding.supAccount.setVisibility(View.GONE);
-            binding.modifierAccountDate.setVisibility(View.GONE);
-        }
-    }
+
 
 
     public void modifierdateaccont(){

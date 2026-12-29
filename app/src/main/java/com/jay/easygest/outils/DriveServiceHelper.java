@@ -31,13 +31,13 @@ public class DriveServiceHelper {
      * @param path chemin de la base de donnee
      * @return un fichier
      */
-    public Task<File> createFile(String path){
+    public Task<File> createFile(String path,String backupname,String type){
 
         return Tasks.call(executor,()->{
             File fileMetadata = new File();
-            fileMetadata.setName(VariablesStatique.BACKUP_DATABASE_NAME);
+            fileMetadata.setName(backupname);
             java.io.File file = new java.io.File(path);
-            FileContent mediaContent = new FileContent("application/db", file);
+            FileContent mediaContent = new FileContent(type, file);
             File myfile;
             try {
                 myfile = mdriveservice.files().create(fileMetadata, mediaContent).execute();

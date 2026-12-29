@@ -28,6 +28,7 @@ import com.jay.easygest.vue.ui.articles.ArticlesViewModel;
 import java.io.FileDescriptor;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class ArticleDetailsActivity extends AppCompatActivity {
     private static final int MY_PERMISSIONS_REQUEST_READ_WRITE = 100;
@@ -233,11 +234,16 @@ public class ArticleDetailsActivity extends AppCompatActivity {
 
 
     private Bitmap getBitmapFromUri(Uri uri) throws IOException {
-        ParcelFileDescriptor parcelFileDescriptor = this.getContentResolver().openFileDescriptor(uri, "r");
-        FileDescriptor fileDescriptor = parcelFileDescriptor.getFileDescriptor();
-        Bitmap image = BitmapFactory.decodeFileDescriptor(fileDescriptor);
-        parcelFileDescriptor.close();
-        return image;
+        try {
+            ParcelFileDescriptor parcelFileDescriptor = this.getContentResolver().openFileDescriptor(uri, "r");
+            FileDescriptor fileDescriptor = Objects.requireNonNull(parcelFileDescriptor).getFileDescriptor();
+            Bitmap image = BitmapFactory.decodeFileDescriptor(fileDescriptor);
+            parcelFileDescriptor.close();
+            return image;
+        }catch (Exception e){
+            return null;
+        }
+
     }
 
 

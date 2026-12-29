@@ -161,30 +161,33 @@ public class ModifiercreditActivity extends AppCompatActivity {
                             MesOutils.saveDriveFileSyncedState(this,false);
                             ClientModel clientModel = clientcontrolleur.recupererClient(client.getId());
                             CreditModel credit_modifier = creditViewModel.getCredit().getValue();
-                            CreditModel creditModel = new CreditModel(credit_modifier.getId(),clientModel,credit_modifier.getArticle1(),credit_modifier.getArticle2(),credit_modifier.getVersement(),credit_modifier.getDatecredit(),credit_modifier.getNumerocredit());
-                            creditViewModel.getCredit().setValue(creditModel);
-                            clientViewModel.getClient().setValue(clientModel);
+                            if (credit_modifier != null){
+                                CreditModel creditModel = new CreditModel(credit_modifier.getId(),clientModel,credit_modifier.getArticle1(),credit_modifier.getArticle2(),credit_modifier.getVersement(),credit_modifier.getDatecredit(),credit_modifier.getNumerocredit());
+                                creditViewModel.getCredit().setValue(creditModel);
+                                clientViewModel.getClient().setValue(clientModel);
 
-                            if (sommecredit != ancienne_somme_credit){
-                                creditcontrolleur.setRecapTresteClient(clientModel);
-                                creditcontrolleur.setRecapTcreditClient(clientModel);
+                                if (sommecredit != ancienne_somme_credit){
+                                    creditcontrolleur.setRecapTresteClient(clientModel);
+                                    creditcontrolleur.setRecapTcreditClient(clientModel);
 
-                                int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
-                                String messageBody = appKessModel.getOwner() +"\n"
-                                        + clientModel.getNom() + " "+clientModel.getPrenoms()
-                                        +" vous avez modifier le credit "+creditModel.getNumerocredit()
-                                        +" ancien : "+credit.getSommecredit()
-                                        +" nouveau : "+credit_modifier.getSommecredit()
-                                        +" reste a payer : "+total_reste_client;
+                                    int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
+                                    String messageBody = appKessModel.getOwner() +"\n"
+                                            + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                            +" vous avez modifier le credit "+creditModel.getNumerocredit()
+                                            +" ancien : "+credit.getSommecredit()
+                                            +" nouveau : "+credit_modifier.getSommecredit()
+                                            +" reste a payer : "+total_reste_client;
 
-                                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier credit");
-                                MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                    SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier credit");
+                                    MesOutils.redirectToSmsSender(this,lesms, 0 );
 
-                            }else {
-                                Intent intent = new Intent(ModifiercreditActivity.this, AffichercreditActivity.class);
-                                startActivity(intent);
-                                finish();
+                                }else {
+                                    Intent intent = new Intent(ModifiercreditActivity.this, AffichercreditActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
                             }
+
 
                         } else {
                             Toast.makeText(this, "un problème est survenu : modification avortée", Toast.LENGTH_SHORT).show();

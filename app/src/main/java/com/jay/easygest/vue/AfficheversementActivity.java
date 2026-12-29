@@ -139,17 +139,20 @@ public class AfficheversementActivity extends AppCompatActivity {
                         creditcontrolleur.setRecapTresteClient(clientModel);
                         creditcontrolleur.setRecapTcreditClient(clientModel);
 
-                        int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue();
-                        int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
+                        if ( creditcontrolleur.getRecapTcreditClient().getValue() != null && creditcontrolleur.getRecapTresteClient().getValue() != null){
+                            int total_credit_client = creditcontrolleur.getRecapTcreditClient().getValue();
+                            int total_reste_client = creditcontrolleur.getRecapTresteClient().getValue();
 
-                        String messageBody = appKessModel.getOwner() +"\n"
-                                + clientModel.getNom() + " "+clientModel.getPrenoms()
-                                +" versement credit annuller de "+versement.getSommeverse()
-                                +"total : "+total_credit_client
-                                +"reste a payer : "+total_reste_client;
+                            String messageBody = appKessModel.getOwner() +"\n"
+                                    + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                    +" versement credit annuller de "+versement.getSommeverse()
+                                    +"total : "+total_credit_client
+                                    +"reste a payer : "+total_reste_client;
 
-                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
-                        MesOutils.redirectToSmsSender(this,lesms, 0 );
+                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
+                            MesOutils.redirectToSmsSender(this,lesms, 0 );
+                        }
+
                     }
                 }
 

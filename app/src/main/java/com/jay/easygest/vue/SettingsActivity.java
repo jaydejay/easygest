@@ -50,7 +50,7 @@ public class SettingsActivity extends AppCompatActivity {
         settingsViewModel.getBase_code().setValue(appkess.getBasecode());
         settingsViewModel.getTelephone().setValue(appkess.getTelephone());
         settingsViewModel.getEmail().setValue(appkess.getAdresseelectro());
-        settingsViewModel.getSetting_password().setValue(Objects.requireNonNull(getIntent().getExtras().get("mdp")).toString());
+        settingsViewModel.getSetting_password().setValue(Objects.requireNonNull(Objects.requireNonNull(getIntent().getExtras()).getString("mdp")).toString());
 
         setContentView(binding.getRoot());
         if (getSupportActionBar() != null) {

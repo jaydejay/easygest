@@ -131,30 +131,36 @@ public class ModifierVersementActivity extends AppCompatActivity {
                             boolean success = versementcontrolleur.modifierVersement(credit,versement,nouveau_total_versement,nouvellesommeverse,dateversement);
                             if (success) {
                                 MesOutils.saveDriveFileSyncedState(this,false);
-                                VersementsModel versementsModel = new VersementsModel(versement.getId(),client,credit,(long)nouvellesommeverse,credit.getId(), date.getTime());
-                                versementViewModel.getMversement().setValue(versementsModel);
-                                if (annciennesommeverse != nouvellesommeverse ){
-                                    appKessModel = accessLocalAppKes.getAppkes();
-                                    creditcontrolleur.setRecapTresteClient(client);
-                                    creditcontrolleur.setRecapTcreditClient(client);
+                                if (credit != null) {
+                                    VersementsModel versementsModel = new VersementsModel(versement.getId(),client,credit,(long)nouvellesommeverse,credit.getId(), date.getTime());
+                                    versementViewModel.getMversement().setValue(versementsModel);
+                                    if (annciennesommeverse != nouvellesommeverse ){
+                                        appKessModel = accessLocalAppKes.getAppkes();
+                                        creditcontrolleur.setRecapTresteClient(client);
+                                        creditcontrolleur.setRecapTcreditClient(client);
 
-                                    int total_credit_client = creditViewModel.getTotalcreditsclient().getValue();
-                                    int total_reste_client = creditViewModel.getTotalrestesclient().getValue();
+                                        if (creditViewModel.getTotalcreditsclient().getValue() != null && creditViewModel.getTotalrestesclient().getValue() != null ){
+                                            int total_credit_client = creditViewModel.getTotalcreditsclient().getValue();
+                                            int total_reste_client = creditViewModel.getTotalrestesclient().getValue();
 
-                                    String messageBody = appKessModel.getOwner() +"\n"
-                                            + client.getNom() + " "+client.getPrenoms()
-                                            +" versement credit modifier"
-                                            +" total : "+total_credit_client
-                                            +" reste a payer : "+total_reste_client;
+                                            String messageBody = appKessModel.getOwner() +"\n"
+                                                    + client.getNom() + " "+client.getPrenoms()
+                                                    +" versement credit modifier"
+                                                    +" total : "+total_credit_client
+                                                    +" reste a payer : "+total_reste_client;
 
-                                    SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
-                                    MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"credit");
+                                            MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                        }
 
-                                }else {
-                                    Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);
-                                    startActivity(intent);
-                                    finish();
+
+                                    }else {
+                                        Intent intent = new Intent(ModifierVersementActivity.this, AfficheversementActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
                                 }
+
 
                             } else {
                                 Toast.makeText(this, "revoyez le versement ", Toast.LENGTH_SHORT).show();

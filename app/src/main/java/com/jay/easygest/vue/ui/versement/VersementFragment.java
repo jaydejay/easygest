@@ -112,7 +112,7 @@ public void ajouterversement(){
                                         String messageBody = expediteurName + "\n"
                                                 + client.getNom() + " "+client.getPrenoms() + ", votre paiement de " + sommeverse
                                                 + " pour credit effectue. Solde restant " + resteAPayer + " Merci.";
-//
+
                                         SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(getContext(),client, messageBody,"versement");
                                         MesOutils.redirectToSmsSender(getContext(),lesms,0);
 

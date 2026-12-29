@@ -75,7 +75,6 @@ public class  AccountFragment extends Fragment  {
         clientViewModel = new ViewModelProvider(this).get(ClientViewModel.class);
         articlesViewModel = new ViewModelProvider(this).get(ArticlesViewModel.class);
         appKessModel = accessLocalAppKes.getAppkes();
-//        smsSender = new SmsSender(getContext(), getActivity());
         spinnerArt1 =  binding.spinneraccArticle1;
         spinnerArt2 = binding.spinneraccArticle2;
         initFragment();
@@ -84,7 +83,6 @@ public class  AccountFragment extends Fragment  {
         getSelectedArticle1();
         getSelectedArticle2();
         checkEnvoyerMsg();
-//        afficheRecap(view);
         return binding.getRoot();
 
     }

@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
@@ -140,25 +141,31 @@ public class AfficherversementaccActivity extends AppCompatActivity {
 
                             boolean success =  versementacccontrolleur.annullerversement(versement,account);
                             if (success){
-                                MesOutils.saveDriveFileSyncedState(this,false);
-                                ClientModel clientModel = clientcontrolleur.recupererClient(versement.getClient().getId());
-                                appKessModel = accessLocalAppKes.getAppkes();
-                                clientViewModel.getClient().setValue(clientModel);
-                                accountcontroller.setRecapTresteClient(clientModel);
-                                accountcontroller.setRecapTaccountClient(clientModel);
+                                try {
+                                    MesOutils.saveDriveFileSyncedState(this,false);
+                                    ClientModel clientModel = clientcontrolleur.recupererClient(versement.getClient().getId());
+                                    appKessModel = accessLocalAppKes.getAppkes();
+                                    clientViewModel.getClient().setValue(clientModel);
+                                    accountcontroller.setRecapTresteClient(clientModel);
+                                    accountcontroller.setRecapTaccountClient(clientModel);
 
-                                int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
-                                int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
+                                    if (accountViewModel.getTotalaccountsclient().getValue() != null && accountViewModel.getTotalrestesclient().getValue() != null){
+                                        int total_account_client = accountViewModel.getTotalaccountsclient().getValue();
+                                        int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
 
-                                String messageBody = appKessModel.getOwner() +"\n"
-                                        + clientModel.getNom() + " "+clientModel.getPrenoms()
-                                        +" paiement account annuller de "+versement.getSommeverse()
-                                        +" total : "+total_account_client
-                                        +" reste a payer : "+total_reste_client;
+                                        String messageBody = appKessModel.getOwner() +"\n"
+                                                + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                                +" paiement account annuller de "+versement.getSommeverse()
+                                                +" total : "+total_account_client
+                                                +" reste a payer : "+total_reste_client;
 
-                                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
-                                MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                        SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,clientModel, messageBody,"annuller versement");
+                                        MesOutils.redirectToSmsSender(this,lesms, 0 );
+                                    }
 
+                                }catch (NullPointerException e){
+                                    Toast.makeText(this, "erreur inattendue", Toast.LENGTH_SHORT).show();
+                                }
 
                             }
                         }

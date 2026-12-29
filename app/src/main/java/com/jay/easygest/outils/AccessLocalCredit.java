@@ -23,7 +23,6 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
-import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -371,7 +370,6 @@ public class AccessLocalCredit {
         }catch(Exception e){
             return credits;
         }
-        Log.d("TAG", "listeCreditsclient: "+credits);
         return credits;
 
     }
@@ -399,7 +397,6 @@ public class AccessLocalCredit {
         }catch(Exception e){
             return credits;
         }
-        Log.d("TAG", "listeDEScreditsSoldesClient: "+credits);
         return credits;
     }
 
@@ -625,7 +622,6 @@ public class AccessLocalCredit {
             client_cv.put(TOTALCREDIT,nouveau_total_credit_du_client);
             nouvel_article_cv.put(QUANTITE,(nouvel_articlemodel.getQuantite() - nouvel_article.getNbrarticle()));
 
-//            bd.update(TABLE_CREDIT,credit_cv, ID + "=" +nouveau_creditModel.getId(),null);
             bd.updateWithOnConflict(TABLE_CREDIT,credit_cv, ID + "= ?" ,new String[] {String.valueOf(nouveau_creditModel.getId())},1);
             bd.updateWithOnConflict(TABLE_CLIENT, client_cv, ID + "= ?", new String[] {String.valueOf(client.getId())},1);
             bd.updateWithOnConflict(TABLE_ARTICLE,nouvel_article_cv,ID+ "= ?", new String[] {String.valueOf(nouvel_articlemodel.getId())},1);
@@ -634,7 +630,6 @@ public class AccessLocalCredit {
             ancien_article_cv.put(QUANTITE,(ancien_articlemodel.getQuantite() + ancien_article.getNbrarticle()));
             bd.updateWithOnConflict(TABLE_ARTICLE,ancien_article_cv,ID+ "= ?", new String[] {String.valueOf(ancien_articlemodel.getId())},1);
 
-//            InfosModel infosModel = this.getInfo(bd);
             Cursor info_cursor =  bd.query(TABLE_INFO,null,null,null,null,null,null);
             if (info_cursor.moveToFirst()){
                 int nouveau_total_credit_info = ( info_cursor.getInt(info_cursor.getColumnIndexOrThrow(TOTALCREDIT)) - ancien_creditModel.getSommecredit()) + nouveau_creditModel.getSommecredit();

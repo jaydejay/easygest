@@ -162,17 +162,19 @@ public class ModifierAccountActivity extends AppCompatActivity {
                         if (sommeaccount != ancienne_somme_account){
                             accountcontroller.setRecapTresteClient(clientModel);
                             accountcontroller.setRecapTaccountClient(clientModel);
-                            int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
+                            if (accountViewModel.getTotalrestesclient().getValue() != null){
+                                int total_reste_client = accountViewModel.getTotalrestesclient().getValue();
+                                String messageBody = appKessModel.getOwner() +"\n"
+                                        + clientModel.getNom() + " "+clientModel.getPrenoms()
+                                        +" vous avez modifié l'account "+account_modifier.getNumeroaccount()
+                                        +" ancien : "+account.getSommeaccount()
+                                        +" nouveau : "+account_modifier.getSommeaccount()
+                                        +" reste a payer : "+total_reste_client;
 
-                            String messageBody = appKessModel.getOwner() +"\n"
-                                    + clientModel.getNom() + " "+clientModel.getPrenoms()
-                                    +" vous avez modifié l'account "+account_modifier.getNumeroaccount()
-                                    +" ancien : "+account.getSommeaccount()
-                                    +" nouveau : "+account_modifier.getSommeaccount()
-                                    +" reste a payer : "+total_reste_client;
+                                SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
+                                MesOutils.redirectToSmsSender(this,lesms, 0 );
+                            }
 
-                            SmsnoSentModel lesms = MesOutils.getSmsnoSentModel(this,client, messageBody,"modifier account");
-                            MesOutils.redirectToSmsSender(this,lesms, 0 );
 
                         }else {
                             Intent intent = new Intent(ModifierAccountActivity.this, AfficherAccountActivity.class);

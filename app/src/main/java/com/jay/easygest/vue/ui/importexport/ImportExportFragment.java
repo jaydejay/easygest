@@ -4,6 +4,8 @@ import static android.app.Activity.RESULT_OK;
 
 import android.Manifest;
 import android.app.PendingIntent;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,12 +19,9 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 //import androidx.annotation.NonNull;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -40,12 +39,14 @@ import com.jay.easygest.databinding.FragmentImportExportBinding;
 import com.jay.easygest.model.AppKessModel;
 import com.jay.easygest.model.ArticlesModel;
 import com.jay.easygest.model.ClientModel;
+import com.jay.easygest.model.UserModel;
+import com.jay.easygest.outils.AccessLocalAppKes;
 import com.jay.easygest.outils.AccessLocalArticles;
 import com.jay.easygest.outils.AccessLocalClient;
-import com.jay.easygest.outils.CheckProductKey;
 import com.jay.easygest.outils.DriveServiceHelper;
 import com.jay.easygest.outils.MesOutils;
 import com.jay.easygest.outils.PreferedServiceHelper;
+import com.jay.easygest.outils.SessionManagement;
 import com.jay.easygest.outils.VariablesStatique;
 
 import java.io.IOException;
@@ -58,7 +59,7 @@ import java.util.Objects;
  * A simple {@link Fragment} subclass.
  * create an instance of this fragment.
  */
-public class ImportExportFragment extends Fragment implements CheckProductKey {
+public class ImportExportFragment extends Fragment {
 
     private static final String IMPORT_CONSIGNE = "suite a un problème une " +"\n"
             +"restoration permet d'avoir" +"\n"
@@ -72,6 +73,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
             +"La restoration ne conserne que" + "\n"
             +"la dernière version sauvegardée." +"\n"
             +"cliquer sur sauvegarder pour amorcer une sauvegarde";
+
     private static final int MY_PERMISSIONS_REQUEST_UPLOAD_DRIVE_FILE = 10;
 
     private String drive_db_key = "" ;
@@ -81,6 +83,10 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
     private PreferedServiceHelper preferedServiceHelper;
 
     private FragmentImportExportBinding binding;
+    /**
+     * 1 = recupere la derniere sauvegarde apres une suppression de donnees involontaire
+     * 2 = ecupere la derniere sauvegarde apres reintallation complete
+     */
     private int main_restore_btn_clicked;
     private ActivityResultLauncher<IntentSenderRequest> activityResultLaunchersave;
     private ActivityResultLauncher<IntentSenderRequest> activityResultLauncherrestore;
@@ -96,13 +102,13 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
                              Bundle savedInstanceState) {
 
         binding = FragmentImportExportBinding.inflate(inflater,container,false);
+//        String shared_prefs_dir = requireContext().getFilesDir().getPath();
+
         preferedServiceHelper = new PreferedServiceHelper(requireContext());
         transport = new NetHttpTransport();
         binding.exportConsigne.setText(EXPORT_CONSIGNE);
         binding.importConsigne.setText(IMPORT_CONSIGNE);
 
-        NavController navController = NavHostFragment.findNavController(this) ;
-        checkProductKey(navController);
         init();
         mainUploadMethod();
         mainRestoreMethod();
@@ -114,21 +120,14 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
     }
 
     private void init(){
+
         AccessLocalClient accessLocalClient = new AccessLocalClient(getContext());
         AccessLocalArticles accessLocalArticles = new AccessLocalArticles(getContext());
         ArrayList<ClientModel> clients = accessLocalClient.listeClients();
         ArrayList<ArticlesModel> articles = accessLocalArticles.listeArticles();
         if (!MesOutils.isDataPresent(clients,articles)){
             binding.btnexport.setVisibility(View.GONE);
-            binding.btnimport.setVisibility(View.VISIBLE);
         }
-    }
-
-    @Override
-    public void checkProductKey(@Nullable NavController navController) {
-        Usercontrolleur usercontrolleur = Usercontrolleur.getUsercontrolleurInstance(getContext()) ;
-        AppKessModel appKessModel = usercontrolleur.getAppCredentials();
-        MesOutils.checkProductKey(navController,appKessModel);
     }
 
 
@@ -392,7 +391,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
             try {
                 String drive_file_id = preferedServiceHelper.getDriveSession();
                 if (!drive_file_id.isEmpty()){
-                    retriveFileToDrive(drive_file_id);
+                    retriveFileFromDrive(drive_file_id);
                 }else {
                     binding.layoutBtnReinsta.setVisibility(View.VISIBLE);
                     binding.btnimport.setEnabled(false);
@@ -420,7 +419,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
             driveServiceHelper = new DriveServiceHelper(driveService, preferedServiceHelper);
 
             try {
-                retriveFileToDrive(drive_db_key);
+                retriveFileFromDrive(drive_db_key);
 
             }catch (Exception e){
                 Toast.makeText(requireContext(), "echec : ", Toast.LENGTH_LONG).show() ;
@@ -429,25 +428,22 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
         }
     }
     //### end 4. Handle the Sign-In Result
-
     private void uploadFileToDrive() {
-        String mon_fichier = new java.io.File(getDatabasePath()).getPath();
-        driveServiceHelper.createFile(mon_fichier)
-                .addOnSuccessListener(s -> {
-//                    try {
+        String mon_fichier_database = new java.io.File(getDatabasePath()).getPath();
+        driveServiceHelper.createFile(mon_fichier_database,VariablesStatique.BACKUP_DATABASE_NAME,"application/db")
+                .addOnSuccessListener(sdatabase -> {
+                    preferedServiceHelper.saveDriveFileSyncedState(true);
+                    preferedServiceHelper.saveDriveSession(sdatabase.getId());
+                    AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+                    builder.setTitle("sauvegarde de donnees");
+                    builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
+                            +" database id " + sdatabase.getId()
+                    );
 
-                        preferedServiceHelper.saveDriveFileSyncedState(true);
-                        preferedServiceHelper.saveDriveSession(s.getId());
-
-                        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-                        builder.setTitle("sauvegarde de donnees");
-                        builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
-                                +s.getId() );
-
-
-                        builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show());
+                    builder.setPositiveButton("ok", (dialog, which) -> Toast.makeText(requireContext(), "succes de la sauvegarde ", Toast.LENGTH_SHORT).show());
                     builder.create().show();
-                        binding.btnexport.setEnabled(true);
+                    binding.btnexport.setEnabled(true);
+
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(requireContext(), "echec de la sauvegarde ", Toast.LENGTH_SHORT).show();
@@ -463,12 +459,12 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
                 +"app id "+ appKessModel.getAppnumber() +"\n"
                 +"tel "+ appKessModel.getTelephone() +"\n"
                 +"drive "+ s.getId()+"\n";
-
     }
 
     private void updateDriveFile() {
 
         String mon_fichier = new java.io.File(getDatabasePath()).getPath();
+
         driveServiceHelper.updateFile(mon_fichier)
                 .addOnSuccessListener(s -> {
                     try {
@@ -476,20 +472,16 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
                         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
                         builder.setTitle("sauvegarde de donnees");
                         builder.setMessage("ces donnees sont necessaires , notées et les conservées." +"\n"
-                                +s.getId() );
+                                +"database id " +s.getId() );
 
                         builder.setPositiveButton("ok", (dialog, which) ->{
                             Toast.makeText(requireContext(), "succes de la mise  a jour ", Toast.LENGTH_SHORT).show();
-//                           PreferedServiceHelper preferedServiceHelper = new PreferedServiceHelper(getContext());
-//                           if (!preferedServiceHelper.isDevNotified()){
-//                               String messageBody = getSmsMessage(s, appKessModel);
-////                               String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
-//                               String destinationAddress = VariablesStatique.DEVELOPER_PHONE;
-//                               MesOutils.redirectToSmsSender(getContext(),destinationAddress,messageBody,0,"notification du developper", 0, true);
-//                           }
+//
                         });
                         builder.create().show();
                         binding.btnexport.setEnabled(true);
+
+
                     }catch (Exception e){
                         Toast.makeText(requireContext(), "echec de la synchronisation : "+e.getMessage(), Toast.LENGTH_SHORT).show();
                         binding.btnexport.setEnabled(true);
@@ -519,7 +511,7 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
             builder.setMessage("vous etes sur le point de restorer des donnees." +"\n"
                     +"si vous avez fait des modifications sans les enregistrées " +"\n"
                     +"ses modifications seront perdues" +"\n"
-                    +"voulez vous continuer ?" +"\n"
+                    +"voulez vous continuer ?"
             );
             builder.setPositiveButton("oui", (dialog, which) -> {
                 main_restore_btn_clicked = 1;
@@ -549,11 +541,30 @@ public class ImportExportFragment extends Fragment implements CheckProductKey {
 
         }); }
 
-    private void retriveFileToDrive(String drive_file_id) {
+    private void retriveFileFromDrive(String drive_file_id) {
         driveServiceHelper.retriveFile(drive_file_id,getDatabasePath())
                 .addOnSuccessListener(s -> {
                     if ( main_restore_btn_clicked ==  2){
                         preferedServiceHelper.saveDriveSession(drive_file_id);
+                        SessionManagement sessionManagement = new SessionManagement(requireContext());
+                        AccessLocalAppKes accessLocalAppKes = new AccessLocalAppKes(requireContext());
+                        Usercontrolleur usercontrolleur= Usercontrolleur.getUsercontrolleurInstance(requireActivity());
+                        UserModel user = usercontrolleur.recupProprietaire();
+                        AppKessModel appKessModel = accessLocalAppKes.getAppkes();
+                        sessionManagement.saveSession(false);
+                        if (user != null){
+                            SharedPreferences sharedPreferences = requireContext().getSharedPreferences(VariablesStatique.SETTING_SHARED_PREF_NAME, Context.MODE_PRIVATE);
+                            SharedPreferences.Editor editor = sharedPreferences.edit();
+                            editor.putString(VariablesStatique.SETTING_SHARED_PREF_VARIABLE,user.getPassword()).apply();
+                            sessionManagement.saveUtilisateurCreated(true);
+                        }
+                        if (!appKessModel.getApppkey().isEmpty()){
+                            sessionManagement.savekeyActivated(true);
+                        }
+
+                        if (!appKessModel.getOwner().isEmpty()){
+                            sessionManagement.saveAgenceCreated(true);
+                        }
                     }
                     binding.btnimport.setEnabled(true);
                     binding.btnImportReinsta.setEnabled(true);

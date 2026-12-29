@@ -2,6 +2,7 @@ package com.jay.easygest.outils;
 
 import static com.jay.easygest.outils.VariablesStatique.DEV_NOTIFY_STATE;
 import static com.jay.easygest.outils.VariablesStatique.DRIVE_FILE_ID;
+import static com.jay.easygest.outils.VariablesStatique.SETTING_SHARED_PREF_VARIABLE;
 import static com.jay.easygest.outils.VariablesStatique.DRIVE_FILE_STATE;
 import static com.jay.easygest.outils.VariablesStatique.DRIVE_SHARED_PREF_NAME;
 
@@ -18,16 +19,11 @@ private final SharedPreferences sharedPreferences;
         editor = sharedPreferences.edit();
     }
 
-    public void saveDriveSession(String driveFileId){
-        editor.putString(DRIVE_FILE_ID,driveFileId).commit();
+    public void saveDriveSession(String drivedatabaseFileId){
+        editor.putString(DRIVE_FILE_ID,drivedatabaseFileId).commit();
     }
-
     public String getDriveSession(){
         return sharedPreferences.getString(DRIVE_FILE_ID,"");
-    }
-
-    public void deleteDriveSession(){
-        editor.remove(DRIVE_FILE_ID);
     }
 
     public void saveDriveFileSyncedState(boolean state){
